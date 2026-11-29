@@ -14,8 +14,8 @@
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.Keycloak" Version="13.6.5-preview.1.26559.7" />
     <PackageVersion Include="Aspire.Hosting.SqlServer" Version="13.6.5" />
-    <PackageVersion Include="Dapper" Version="2.1.89" />
-    <PackageVersion Include="Dapper.SqlBuilder" Version="2.1.89" />
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <PackageVersion Include="Dapper.SqlBuilder" Version="2.1.100" />
     <PackageVersion Include="Hangfire.AspNetCore" Version="1.8.25" />
     <PackageVersion Include="Hangfire.Core" Version="1.8.25" />
     <PackageVersion Include="Hangfire.SqlServer" Version="1.8.25" />
@@ -38,7 +38,7 @@
     </PackageVersion>
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.0.1" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
@@ -46,14 +46,14 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
     <PackageVersion Include="Schick.Keycloak.RestApiClient" Version="26.7.4" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />
-    <PackageVersion Include="WolverineFx" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.AzureServiceBus" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.SqlServer" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.64.0" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.0" />
+    <PackageVersion Include="WolverineFx" Version="6.64.2" />
+    <PackageVersion Include="WolverineFx.AzureServiceBus" Version="6.64.2" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.64.2" />
+    <PackageVersion Include="WolverineFx.SqlServer" Version="6.64.2" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.64.2" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
