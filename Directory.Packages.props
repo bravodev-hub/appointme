@@ -30,7 +30,7 @@
          Mixed versions break `dotnet ef migrations add` (ReflectionTypeLoadException in the VB workspaces).
          Drop once JasperFx.RuntimeCompiler references Roslyn >= 5.9 itself. -->
     <PackageVersion Include="Microsoft.CodeAnalysis" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
       <PrivateAssets>all</PrivateAssets>
