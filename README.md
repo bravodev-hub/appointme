@@ -220,6 +220,22 @@ Deeper write-ups on how specific parts of AppointMe are designed:
 - **Frontend:** React 19, TypeScript 7, Vite+ (Vite 8, Oxlint, Oxfmt), Tailwind CSS 4, TanStack Query
 - **Infrastructure:** SQL Server 2022/2025, Keycloak, orchestrated with .NET Aspire
 
+### Make the UI your own
+
+The frontend uses [shadcn/ui](https://ui.shadcn.com) components (the `new-york` style on Radix UI), vendored
+under `src/AppointMe.Frontend/src/components/ui`. To give a generated project its own look, build a preset on
+[shadcn/create](https://ui.shadcn.com/create) and apply only its theme and fonts, which leaves the components
+untouched:
+
+```bash
+cd src/AppointMe.Frontend
+npx shadcn@latest apply --preset <code> --only theme,font
+```
+
+Without `--only`, `apply` reinstalls every component in the preset's style and can overwrite the ones this
+template customises (the data table set and the calendar views among them), so run that on a branch and review
+the diff.
+
 ## Releases
 
 Version history and release notes live in [`CHANGELOG.md`](./CHANGELOG.md) and on the
