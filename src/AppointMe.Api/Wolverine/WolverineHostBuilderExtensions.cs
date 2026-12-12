@@ -45,7 +45,6 @@ public static class HostBuilderExtensions
                 options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
                 options.Durability.MessageStorageSchemaName = "wolverine";
-                options.MultipleHandlerBehavior = MultipleHandlerBehavior.Separated;
                 options.Durability.MessageIdentity = MessageIdentity.IdAndDestination;
 
                 options.Policies.Add<TenantContextPolicy>();

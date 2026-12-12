@@ -1,22 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="Aspire.AppHost.Sdk" Version="13.6.5" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsAspireHost>true</IsAspireHost>
     <UserSecretsId>edaf3021-5220-4b07-baff-a801291f250e</UserSecretsId>
-    <!-- ASPIRE010: the dashboard and DCP come from NuGet packages (the SDK's AspireUseCliBundle=false
-         default), so building and running need no Aspire CLI install - for IDE F5, dotnet run, CI and
-         generated projects alike. Opting into the CLI bundle would make every build depend on a
-         version-matched `aspire` on PATH (or a DNX download). -->
-    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+    <!-- Since Aspire 17 a C# AppHost runs through the Aspire CLI bundle (dashboard and DCP included): `dotnet run`
+         hands over to a version-matched `aspire` from PATH, or fetches the Aspire.Cli package itself when there is
+         none. Nothing has to be installed by hand; the first build or run needs NuGet access. -->
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.JavaScript" />
     <PackageReference Include="Aspire.Hosting.Keycloak" />
     <PackageReference Include="Aspire.Hosting.SqlServer" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\AppointMe.Api\AppointMe.Api.csproj" />
   </ItemGroup>
 </Project>

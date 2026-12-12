@@ -216,7 +216,7 @@ Deeper write-ups on how specific parts of AppointMe are designed:
 
 ## Tech stack
 
-- **Backend:** .NET 11, C# 15, EF Core 11, Wolverine 6, Dapper
+- **Backend:** .NET 11, C# 15, EF Core 11, Wolverine 7, Dapper
 - **Frontend:** React 19, TypeScript 6, Vite+ (Vite 8, Oxlint, Oxfmt), Tailwind CSS 4, TanStack Query
 - **Infrastructure:** SQL Server 2022/2025, Keycloak, orchestrated with .NET Aspire
 

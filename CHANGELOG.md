@@ -20,6 +20,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aspire 13.6.5**, for the AppHost SDK and the hosting packages. It clears the two
   advisories reported against 13.6.4 (GHSA-4g86-54fm-h9h8 in the dashboard,
   GHSA-f7vh-h5g3-7jrh in `Aspire.Hosting`).
+- **Wolverine 7.0.1.** `MultipleHandlerBehavior.Separated` is gone from the Wolverine setup
+  because 7.0 always behaves that way. The first start on 7.0 upgrades the message-storage
+  tables in place (new columns, two deduplication tables, an updated stored procedure); the
+  change is additive, but a 6.x node older than 6.67.1 must not run against the same database
+  afterwards. Dead letters now expire after 10 days by default.
+- **Aspire 17.0.1.** The AppHost is a plain `Microsoft.NET.Sdk` project: the obsolete
+  `Aspire.AppHost.Sdk` and the project reference to the API are replaced by the
+  `Aspire.Hosting.Dotnet` package and `AddDotnetProject("appointme-api", "../AppointMe.Api/AppointMe.Api.csproj")`.
+  Aspire 17 runs a C# AppHost through the Aspire CLI bundle: `dotnet run` uses a matching
+  `aspire` from `PATH` or fetches the `Aspire.Cli` package itself, so nothing needs
+  installing, but the first build or run needs NuGet access. The CLI records the AppHost
+  path in a new `aspire.config.json` at the repository root.
+- **.NET 11.0.1 servicing and SqlClient 8.** ASP.NET Core and EF Core packages move to 11.0.1,
+  `Microsoft.Extensions.Caching.Hybrid` and `TimeProvider.Testing` to 11.1.0,
+  `Microsoft.Data.SqlClient` to 8.0.0, Dapper to 2.1.100, Microsoft Graph to 6.12,
+  the Keycloak REST client to 26.8.2, and the test packages to their latest patches.
+  The `Microsoft.CodeAnalysis` pin is dropped: Wolverine 7's runtime compiler references
+  Roslyn 5.9 itself, so `dotnet ef` works without it.
+- **OpenAPI generation skips the JasperFx command line.** The build-time OpenAPI step fails
+  on anything written to standard error, and JasperFx 3 reports command discovery there, so
+  `Program.cs` runs the host directly in that mode.
+
 - **Remaining dependencies refreshed.** Wolverine 6.64, OpenTelemetry 1.21, SqlClient 7.1.2,
   Microsoft Graph 6.10, `Microsoft.NET.Test.Sdk` 18.12, `xunit.v3.mtp-off` 4.0.3 and the
   ASP.NET Core 2.3.14 abstractions, with no code changes.
@@ -86,6 +108,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The `System.Security.Cryptography.Pkcs` transitive pin.** SqlClient 7.1.2 and the Aspire
   13.6.5 SQL Server host both reference patched versions themselves, so GHSA-846f-f764-76mx
   no longer needs a central pin.
+
+### Security
+
+- **GHSA-jhxf-6qff-p2jg (CVE-2026-128145, .NET denial of service).** `Microsoft.Bcl.Cryptography`
+  is pinned to the fixed 10.0.16; SqlClient and `Microsoft.IdentityModel` still resolve an
+  affected 10.0.x. The runtime fix is .NET 11.0.1, which the `aspnet:11.0` image tag picks up
+  on the next image build.
 
 ## [1.3.0] — 2026-11-08
 

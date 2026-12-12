@@ -22,17 +22,22 @@ using AppointMe.Shared.Endpoints;
 using JasperFx;
 using Microsoft.AspNetCore.HttpOverrides;
 
-// Code-generation runs boot the app without its real configuration; the Codegen environment's
-// appsettings.Codegen.json supplies placeholder values. The build-time OpenAPI document gets that environment
-// from <OpenApiGenerationEnvironment> in the project file; Wolverine's `codegen` command is detected from the
-// command line, so it works without ASPNETCORE_ENVIRONMENT being set.
+// Two kinds of run boot the app without its real configuration, both in the Codegen environment, whose
+// appsettings.Codegen.json supplies placeholder values:
+//   1. Wolverine's `codegen` command (`codegen write`, `codegen test`), detected from the command line, so it
+//      works without ASPNETCORE_ENVIRONMENT being set.
+//   2. The OpenAPI document written on every build, which gets the environment from
+//      <OpenApiGenerationEnvironment> in the project file.
+var isWolverineCodegenCommand = CodeGenerationDetection.IsRunningCodegenCommand();
+
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-    EnvironmentName = CodeGenerationDetection.IsRunningCodegenCommand() ? "Codegen" : null,
+    EnvironmentName = isWolverineCodegenCommand ? "Codegen" : null,
 });
 
 var isCodegen = builder.Environment.IsEnvironment("Codegen");
+var isOpenApiGeneration = isCodegen && !isWolverineCodegenCommand;
 
 builder.Services
     .AddAppointMeErrorHandling()
@@ -117,5 +122,13 @@ if (!isCodegen)
 }
 
 app.MapFallbackToFile("index.html").AllowAnonymous();
+
+// The OpenAPI build step only needs a running host, and it fails the build on anything written to standard
+// error. RunJasperFxCommands reports its command discovery there, so this run starts the host without it.
+if (isOpenApiGeneration)
+{
+    await app.RunAsync();
+    return 0;
+}
 
 return await app.RunJasperFxCommands(args);

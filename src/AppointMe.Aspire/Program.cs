@@ -1,5 +1,4 @@
 using AppointMe.Aspire;
-using Projects;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -38,7 +37,7 @@ var mailpit = builder.AddContainer("Mailpit", "axllent/mailpit", "v1.32.0")
     .WithEndpoint(1026, 1025, name: "smtp-server")
     .WithLifetime(ContainerLifetime.Persistent);
 
-var appointmeApi = builder.AddProject<AppointMe_Api>("appointme-api", launchProfileName: "https")
+var appointmeApi = builder.AddDotnetProject("appointme-api", "../AppointMe.Api/AppointMe.Api.csproj", options => options.LaunchProfileName = "https")
     .WithReference(database)
     .WithReference(keycloak)
     .WithEnvironment("Authentication__Keycloak__Authority", ReferenceExpression.Create($"{keycloakEndpoint}/realms/appointme"))
