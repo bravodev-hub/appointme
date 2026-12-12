@@ -4,11 +4,11 @@ import { SubmitButton } from '@/components/form';
 import { Button, Input } from '@/components/ui';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
-import { toast } from 'sonner';
 import * as z from 'zod';
 
 const formSchema = z.object({
@@ -49,7 +49,7 @@ export const CreateCustomer = () => {
             },
         });
         await queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
-        toast.success('Customer created successfully');
+        toast.add({ type: 'success', title: 'Customer created successfully' });
         void navigate('/customers');
     };
 

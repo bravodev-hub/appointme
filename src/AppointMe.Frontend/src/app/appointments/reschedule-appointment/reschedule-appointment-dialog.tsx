@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import * as z from 'zod';
 
 const formSchema = z.object({
@@ -55,7 +55,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
             id: appointment.id,
             data: { providerId: data.providerId, start, end },
         });
-        toast.success('Appointment rescheduled.');
+        toast.add({ type: 'success', title: 'Appointment rescheduled.' });
         resolve(true);
     };
 

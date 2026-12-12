@@ -23,11 +23,11 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import * as z from 'zod';
 
 const NOTES_MAX_LENGTH = 4000;
@@ -91,7 +91,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                 notes: data.notes || null,
             },
         });
-        toast.success('Appointment scheduled.');
+        toast.add({ type: 'success', title: 'Appointment scheduled.' });
         resolve(true);
     };
 

@@ -12,6 +12,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { ColumnVisibilityState, RowSelectionState, useTable } from '@tanstack/react-table';
@@ -19,7 +20,6 @@ import { PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 export const Customers = () => {
     const navigate = useNavigate();
@@ -48,7 +48,10 @@ export const Customers = () => {
         await Promise.all(selectedRows.map(row => deleteCustomer({ id: row.original.id })));
         await queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
         setRowSelection({});
-        toast.success(`${selectedRows.length} ${selectedRows.length === 1 ? 'customer' : 'customers'} deleted.`);
+        toast.add({
+            type: 'success',
+            title: `${selectedRows.length} ${selectedRows.length === 1 ? 'customer' : 'customers'} deleted.`,
+        });
     };
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
     const [debouncedSearch] = useDebouncedValue(search, {

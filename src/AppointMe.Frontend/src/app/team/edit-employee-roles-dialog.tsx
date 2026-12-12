@@ -15,10 +15,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
+import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import * as z from 'zod';
 
 const formSchema = z.object({
@@ -52,7 +52,7 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
     const onSubmit = async (data: EditRolesFormValues) => {
         try {
             await updateRoles({ id: employee.id, data: { roles: data.roles } });
-            toast.success(`Roles updated for ${employee.fullName ?? employee.email}.`);
+            toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` });
             resolve();
         } catch {
             setError('root', {

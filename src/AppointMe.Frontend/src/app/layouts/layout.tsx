@@ -7,7 +7,7 @@ import { Outlet } from 'react-router';
 export const Layout = () => {
     return (
         <div className='flex h-dvh flex-col bg-gray-50'>
-            <Toaster position='top-center' />
+            <Toaster />
             <main className='flex-1'>
                 <SidebarProvider>
                     <AppSidebar />

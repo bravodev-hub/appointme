@@ -11,9 +11,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { EllipsisVerticalIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
     const modalDialog = useModalDialog();
@@ -68,7 +68,7 @@ export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
                             ));
                             if (confirmed) {
                                 await deleteCustomer({ id: row.original.id });
-                                toast.success(`${row.original.fullName} has been deleted.`);
+                                toast.add({ type: 'success', title: `${row.original.fullName} has been deleted.` });
                             }
                         }}
                     >

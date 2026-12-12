@@ -6,6 +6,7 @@ import { getGetAppointmentsQueryKey, useCancelAppointment, useGetAppointments } 
 import { AppointmentDto } from '@/api/client.schemas';
 import { useTimeZone } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
+import { toast } from '@/components/ui/toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
     type DateSelectInfo,
@@ -17,7 +18,6 @@ import {
 } from '@fullcalendar/react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 export const Appointments = () => {
     const modalDialog = useModalDialog();
@@ -104,9 +104,9 @@ export const Appointments = () => {
             try {
                 await cancelAppointmentMutation({ id: appointment.id });
                 await invalidateAppointments();
-                toast.success('Appointment cancelled.');
+                toast.add({ type: 'success', title: 'Appointment cancelled.' });
             } catch {
-                toast.error('Failed to cancel appointment.');
+                toast.add({ type: 'error', title: 'Failed to cancel appointment.' });
             }
         }
     };

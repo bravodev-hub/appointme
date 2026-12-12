@@ -202,7 +202,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 - **React Router 8**.
 - **react-hook-form 7** + **zod 4**.
 - **FullCalendar 7** (`@fullcalendar/react` with its `/daygrid`, `/timegrid` and `/interaction` entry points). Themed by `components/ui/event-calendar-views.tsx`, FullCalendar's shadcn registry component (classic flavor, vendored as-is apart from formatting); `calendar.tsx` overrides its class hooks for this app's look. FullCalendar 7 emits no `fc-*` classes, and its `skeleton.css` is unlayered, so it outranks Tailwind utilities on layout properties: use options such as `slotMinHeight` rather than utility classes for those.
-- **sonner** for toasts.
+- **Base UI toasts** via `components/ui/toast.tsx`: `toast.add({ type: 'success', title })`.
 - **lucide-react** for icons.
 - **Base UI** primitives (`@base-ui/react`: Dialog, Popover, Select, Tabs, …) via shadcn's `base-vega` style.
 

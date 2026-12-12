@@ -115,7 +115,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unused `form.tsx` wrapper is removed (shadcn's Base UI registry has no `form`; the app
   uses `Field`). The Client field of the schedule dialog and the header company switcher
   use shadcn's `Combobox` in place of a popover around a command list, and select lists open
-  below their field. `chart.tsx` and `resizable.tsx` keep their previous code, because the
+  below their field. Every component in shadcn's Base UI registry is now vendored, including
+  the ones the app does not use yet (attachment, bubble, code-block, direction, marker,
+  message, message-scroller, native-select, questionnaire, toast, trace); unused ones add
+  nothing to the bundle. Toasts move from sonner to the Base UI `toast` component, which
+  shadcn documents in its place: `toast.add({ type, title })` replaces `toast.success(...)`,
+  and toasts stay top centre (the vendored `toast.tsx` is repositioned from its bottom-right
+  default). `vaul`, `sonner`, `next-themes` and `openapi-types`
+  are removed as unused. `chart.tsx` and `resizable.tsx` keep their previous code, because the
   registry versions target older Recharts and react-resizable-panels releases. The vendored
   shadcn agent skill is refreshed. `src/AppointMe.Frontend/CLAUDE.md` documents the Base UI
   call-site rules.

@@ -15,13 +15,13 @@ import {
     InputGroupInput,
     Separator,
 } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { RowSelectionState, useTable } from '@tanstack/react-table';
 import { PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { Fragment, useState } from 'react';
-import { toast } from 'sonner';
 
 export const Team = () => {
     const modalDialog = useModalDialog();
@@ -108,9 +108,12 @@ export const Team = () => {
             setRowSelection({});
 
             const count = selectedRows.length;
-            toast.success(`${count} ${count === 1 ? 'member' : 'members'} removed successfully.`);
+            toast.add({
+                type: 'success',
+                title: `${count} ${count === 1 ? 'member' : 'members'} removed successfully.`,
+            });
         } catch {
-            toast.error('Something went wrong. Please try again.');
+            toast.add({ type: 'error', title: 'Something went wrong. Please try again.' });
         }
     };
 

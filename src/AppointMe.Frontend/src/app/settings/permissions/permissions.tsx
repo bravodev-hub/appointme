@@ -10,12 +10,12 @@ import {
 } from '@/api/client.ts';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
 import { useNavigationGuard } from '@/hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import { SearchIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
 
 export const Permissions = () => {
     const queryClient = useQueryClient();
@@ -58,7 +58,7 @@ export const Permissions = () => {
         await savePermissions({ data: { grants: editor.buildGrants() } });
         await queryClient.invalidateQueries({ queryKey: getGetPermissionsQueryKey() });
         editor.reset();
-        toast.success('Permissions saved.');
+        toast.add({ type: 'success', title: 'Permissions saved.' });
     };
 
     const handleReset = async () => {
@@ -77,7 +77,7 @@ export const Permissions = () => {
         await resetPermissions();
         await queryClient.invalidateQueries({ queryKey: getGetPermissionsQueryKey() });
         editor.reset();
-        toast.success('Permissions reset to defaults.');
+        toast.add({ type: 'success', title: 'Permissions reset to defaults.' });
     };
 
     return (

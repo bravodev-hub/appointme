@@ -15,9 +15,9 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { EllipsisVerticalIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const modalDialog = useModalDialog();
@@ -46,7 +46,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
 
     const handleResendInvitation = async () => {
         await resendInvitation({ id: row.original.id });
-        toast.success(`Invitation resent to ${row.original.email}.`);
+        toast.add({ type: 'success', title: `Invitation resent to ${row.original.email}.` });
     };
 
     const handleCancelInvitation = async () => {
@@ -61,7 +61,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
         ));
         if (confirmed) {
             await cancelInvitation({ id: row.original.id });
-            toast.success(`Invitation for ${row.original.email} has been canceled.`);
+            toast.add({ type: 'success', title: `Invitation for ${row.original.email} has been canceled.` });
         }
     };
 
@@ -76,7 +76,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
         ));
         if (confirmed) {
             await deleteEmployee({ id: row.original.id });
-            toast.success(`${row.original.fullName ?? row.original.email} has been removed.`);
+            toast.add({ type: 'success', title: `${row.original.fullName ?? row.original.email} has been removed.` });
         }
     };
 

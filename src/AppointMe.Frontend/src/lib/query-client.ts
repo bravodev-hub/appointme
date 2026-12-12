@@ -1,6 +1,6 @@
+import { toast } from '@/components/ui/toast';
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { toast } from 'sonner';
 
 // Network errors and 5xx responses get the global toast — they're systemic and
 // the message is always "something on our side broke". 4xx responses are
@@ -33,14 +33,14 @@ export const queryClient = new QueryClient({
     queryCache: new QueryCache({
         onError: error => {
             if (isServerError(error)) {
-                toast.error(extractErrorMessage(error));
+                toast.add({ type: 'error', title: extractErrorMessage(error) });
             }
         },
     }),
     mutationCache: new MutationCache({
         onError: error => {
             if (isServerError(error)) {
-                toast.error(extractErrorMessage(error));
+                toast.add({ type: 'error', title: extractErrorMessage(error) });
             }
         },
     }),

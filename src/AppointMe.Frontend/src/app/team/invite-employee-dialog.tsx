@@ -16,11 +16,11 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import * as z from 'zod';
 
 const formSchema = z.object({
@@ -54,7 +54,7 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
     const onSubmit = async (data: InviteFormValues) => {
         try {
             await inviteEmployee({ data: { email: data.email, roles: data.roles } });
-            toast.success('Invitation sent successfully');
+            toast.add({ type: 'success', title: 'Invitation sent successfully' });
             reset();
             resolve();
         } catch (error) {

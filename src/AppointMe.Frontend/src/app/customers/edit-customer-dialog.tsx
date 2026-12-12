@@ -13,11 +13,11 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import * as z from 'zod';
 
 const formSchema = z.object({
@@ -70,7 +70,7 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
             queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() }),
             queryClient.invalidateQueries({ queryKey: getGetCustomerQueryKey(customerId) }),
         ]);
-        toast.success(`${customer?.fullName} has been updated.`);
+        toast.add({ type: 'success', title: `${customer?.fullName} has been updated.` });
         resolve();
     };
 

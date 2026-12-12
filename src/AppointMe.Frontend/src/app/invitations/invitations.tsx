@@ -2,11 +2,11 @@ import { useAcceptInvitation, useGetPendingInvitations } from '@/api/client';
 import { ErrorWidget } from '@/components/error/error-widget';
 import { Badge, Button, Spinner } from '@/components/ui';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { toast } from '@/components/ui/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { GalleryVerticalEnd } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 export const Invitations = () => {
     const navigate = useNavigate();
@@ -43,11 +43,11 @@ export const Invitations = () => {
         setAcceptingId(id);
         try {
             await acceptInvitation({ id });
-            toast.success('Invitation accepted');
+            toast.add({ type: 'success', title: 'Invitation accepted' });
             await queryClient.invalidateQueries();
             void navigate('/', { replace: true });
         } catch {
-            toast.error('Failed to accept invitation. Please try again.');
+            toast.add({ type: 'error', title: 'Failed to accept invitation. Please try again.' });
         } finally {
             setAcceptingId(null);
         }
