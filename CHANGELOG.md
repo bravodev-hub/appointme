@@ -129,6 +129,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Telemetry reaches Application Insights.** The API exports traces, metrics and logs
+  through the Azure Monitor exporter when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set, and
+  over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (Aspire sets it for its dashboard); with
+  neither set nothing is exported. The service name is left to Aspire when it supplies one
+  (`OTEL_SERVICE_NAME`), so the dashboard ties the telemetry to the `appointme-api` resource. Before, the App Service pointed the OTLP exporter at an
+  Application Insights ingestion URL that does not accept OTLP, so nothing arrived, and logs
+  were not exported at all. `infra/modules/app-service.bicep` no longer sets
+  `OTEL_EXPORTER_OTLP_ENDPOINT`; remove that app setting from an existing deployment.
 - **An Owner no longer loses a permission denied to another of their roles.** Role overrides
   are resolved deny-wins, so denying `appointments:view` to Staff also took it from an Owner
   who was Staff too (the default for the person who registers a company). The new

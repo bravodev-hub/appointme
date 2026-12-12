@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "10200956314397828994"
+      "templateHash": "1458365145731920872"
     }
   },
   "parameters": {
@@ -854,7 +854,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "1849111634811141655"
+              "templateHash": "4270522599147014912"
             }
           },
           "parameters": {
@@ -897,7 +897,7 @@
             "appInsightsConnectionString": {
               "type": "string",
               "metadata": {
-                "description": "Application Insights connection string for OTLP exporter."
+                "description": "Application Insights connection string; the API exports traces, metrics and logs to it."
               }
             },
             "aspNetCoreEnvironment": {
@@ -998,10 +998,6 @@
                     {
                       "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
                       "value": "[parameters('appInsightsConnectionString')]"
-                    },
-                    {
-                      "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                      "value": "[format('https://{0}.in.applicationinsights.azure.com/v2/track', parameters('location'))]"
                     }
                   ]
                 }

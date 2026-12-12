@@ -16,7 +16,7 @@ param containerImage string
 @description('Key Vault URI (with trailing slash, e.g. https://kv-foo.vault.azure.net/). Use the key-vault module output rather than constructing this here.')
 param keyVaultUri string
 
-@description('Application Insights connection string for OTLP exporter.')
+@description('Application Insights connection string; the API exports traces, metrics and logs to it.')
 param appInsightsConnectionString string
 
 @description('ASP.NET Core environment name. Selects which appsettings.<Env>.json overlays appsettings.json.')
@@ -96,10 +96,6 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
         {
           name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
           value: appInsightsConnectionString
-        }
-        {
-          name: 'OTEL_EXPORTER_OTLP_ENDPOINT'
-          value: 'https://${location}.in.applicationinsights.azure.com/v2/track'
         }
       ]
     }

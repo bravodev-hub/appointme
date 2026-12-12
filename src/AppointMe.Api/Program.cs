@@ -48,7 +48,7 @@ builder.Services
     .AddAppointMeAntiforgery()
     .AddAppointMeJsonOptions()
     .AddAppointMeOpenApi()
-    .AddAppointMeOpenTelemetry();
+    .AddAppointMeOpenTelemetry(builder.Configuration);
 
 if (!isCodegen)
 {
