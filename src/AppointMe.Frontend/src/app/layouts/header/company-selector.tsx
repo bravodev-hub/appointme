@@ -1,61 +1,49 @@
 import { useCurrentCompany, useCurrentUser } from '@/components/auth';
+import { Button } from '@/components/ui';
 import {
-    Button,
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui';
-import { cn } from '@/lib/utils';
-import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
-import { useState } from 'react';
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+    ComboboxTrigger,
+    ComboboxValue,
+} from '@/components/ui/combobox';
 
 export const CompanySelector = () => {
     const { companies } = useCurrentUser();
     const { currentCompany, setCurrentCompany } = useCurrentCompany();
-    const [open, setOpen] = useState(false);
+    type Company = NonNullable<typeof companies>[number];
 
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger render={<Button variant='outline' size='sm' className='gap-2' />}>
-                <span className='truncate'>{currentCompany.companyName}</span>
-                <ChevronsUpDownIcon className='text-muted-foreground size-4' />
-            </PopoverTrigger>
-            <PopoverContent align='end' className='w-56 p-0'>
-                <Command>
-                    <CommandInput placeholder='Search companies...' />
-                    <CommandList>
-                        <CommandEmpty>No companies found.</CommandEmpty>
-                        <CommandGroup>
-                            {companies?.map(company => (
-                                <CommandItem
-                                    key={company.companyId}
-                                    value={company.companyName}
-                                    onSelect={async () => {
-                                        await setCurrentCompany(company.companyId);
-                                        setOpen(false);
-                                    }}
-                                >
-                                    {company.companyName}
-                                    <CheckIcon
-                                        className={cn(
-                                            'ml-auto size-4',
-                                            company.companyId === currentCompany.companyId
-                                                ? 'opacity-100'
-                                                : 'opacity-0',
-                                        )}
-                                    />
-                                </CommandItem>
-                            ))}
-                        </CommandGroup>
-                    </CommandList>
-                </Command>
-            </PopoverContent>
-        </Popover>
+        <Combobox
+            items={companies ?? []}
+            value={currentCompany}
+            onValueChange={async (company: Company | null) => {
+                if (company && company.companyId !== currentCompany.companyId) {
+                    await setCurrentCompany(company.companyId);
+                }
+            }}
+            itemToStringLabel={(company: Company) => company.companyName}
+            isItemEqualToValue={(company: Company, selected: Company) => company.companyId === selected.companyId}
+        >
+            <ComboboxTrigger render={<Button variant='outline' size='sm' className='gap-2' />}>
+                <span className='truncate'>
+                    <ComboboxValue />
+                </span>
+            </ComboboxTrigger>
+            <ComboboxContent align='end' className='w-56'>
+                <ComboboxInput showTrigger={false} placeholder='Search companies...' />
+                <ComboboxEmpty>No companies found.</ComboboxEmpty>
+                <ComboboxList>
+                    {(company: Company) => (
+                        <ComboboxItem key={company.companyId} value={company}>
+                            {company.companyName}
+                        </ComboboxItem>
+                    )}
+                </ComboboxList>
+            </ComboboxContent>
+        </Combobox>
     );
 };

@@ -4,7 +4,14 @@ import { SubmitButton } from '@/components/form';
 import { parseInputDateTime, toDateInputValue, toTimeInputValue, useTimeZone } from '@/components/format';
 import { IModalProps } from '@/components/modal-dialog';
 import { Avatar, AvatarFallback, Button, Input } from '@/components/ui';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import {
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+} from '@/components/ui/combobox';
 import {
     Dialog,
     DialogContent,
@@ -14,13 +21,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
-import { ChevronsUpDownIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -51,7 +55,6 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
     const timeZone = useTimeZone();
     const [clientSearch, setClientSearch] = useState('');
     const [debouncedSearch] = useDebouncedValue(clientSearch, { wait: 300 });
-    const [clientPopoverOpen, setClientPopoverOpen] = useState(false);
     const [selectedClient, setSelectedClient] = useState<CustomerDto | null>(null);
 
     const { data: providers } = useGetServiceProviders();
@@ -109,65 +112,50 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                     <FieldLabel htmlFor='client'>
                                         Client <span className='text-destructive'>*</span>
                                     </FieldLabel>
-                                    <Popover open={clientPopoverOpen} onOpenChange={setClientPopoverOpen}>
-                                        <PopoverTrigger
-                                            render={
-                                                <Button
-                                                    id='client'
-                                                    type='button'
-                                                    variant='outline'
-                                                    role='combobox'
-                                                    aria-expanded={clientPopoverOpen}
-                                                    className={cn(
-                                                        'w-full justify-between font-normal',
-                                                        !selectedClient && 'text-muted-foreground',
-                                                    )}
-                                                />
-                                            }
-                                        >
-                                            {selectedClient ? selectedClient.fullName : 'Select client...'}
-                                            <ChevronsUpDownIcon className='opacity-50' />
-                                        </PopoverTrigger>
-                                        <PopoverContent className='w-(--anchor-width) p-0' align='start'>
-                                            <Command shouldFilter={false}>
-                                                <CommandInput
-                                                    placeholder='Search by name or email...'
-                                                    value={clientSearch}
-                                                    onValueChange={setClientSearch}
-                                                />
-                                                <CommandList>
-                                                    <CommandEmpty>No clients found.</CommandEmpty>
-                                                    <CommandGroup>
-                                                        {customers.map(customer => (
-                                                            <CommandItem
-                                                                key={customer.id}
-                                                                value={customer.id}
-                                                                onSelect={() => {
-                                                                    field.onChange(customer.id);
-                                                                    setSelectedClient(customer);
-                                                                    setClientPopoverOpen(false);
-                                                                }}
-                                                            >
-                                                                <Avatar className='size-7'>
-                                                                    <AvatarFallback className='text-xs'>
-                                                                        {customer.initials}
-                                                                    </AvatarFallback>
-                                                                </Avatar>
-                                                                <div className='flex flex-col'>
-                                                                    <span>{customer.fullName}</span>
-                                                                    {customer.email && (
-                                                                        <span className='text-muted-foreground text-xs'>
-                                                                            {customer.email}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            </CommandItem>
-                                                        ))}
-                                                    </CommandGroup>
-                                                </CommandList>
-                                            </Command>
-                                        </PopoverContent>
-                                    </Popover>
+                                    <Combobox
+                                        items={customers}
+                                        // The API does the searching; the list shows what it returns.
+                                        filter={null}
+                                        value={selectedClient}
+                                        onValueChange={(customer: CustomerDto | null) => {
+                                            setSelectedClient(customer);
+                                            field.onChange(customer?.id ?? '');
+                                        }}
+                                        onInputValueChange={setClientSearch}
+                                        itemToStringLabel={(customer: CustomerDto) => customer.fullName ?? ''}
+                                        isItemEqualToValue={(customer: CustomerDto, selected: CustomerDto) =>
+                                            customer.id === selected.id
+                                        }
+                                    >
+                                        <ComboboxInput
+                                            id='client'
+                                            placeholder='Search by name or email...'
+                                            aria-invalid={fieldState.invalid}
+                                            className='w-full'
+                                        />
+                                        <ComboboxContent>
+                                            <ComboboxEmpty>No clients found.</ComboboxEmpty>
+                                            <ComboboxList>
+                                                {(customer: CustomerDto) => (
+                                                    <ComboboxItem key={customer.id} value={customer}>
+                                                        <Avatar className='size-7'>
+                                                            <AvatarFallback className='text-xs'>
+                                                                {customer.initials}
+                                                            </AvatarFallback>
+                                                        </Avatar>
+                                                        <div className='flex flex-col'>
+                                                            <span>{customer.fullName}</span>
+                                                            {customer.email && (
+                                                                <span className='text-muted-foreground text-xs'>
+                                                                    {customer.email}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </ComboboxItem>
+                                                )}
+                                            </ComboboxList>
+                                        </ComboboxContent>
+                                    </Combobox>
                                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}

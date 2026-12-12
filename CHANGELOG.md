@@ -113,7 +113,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drop their hidden trigger; selects pass `items`; menu labels sit inside groups; the
   series toggle and the select-all checkbox use array values and `indeterminate`. The
   unused `form.tsx` wrapper is removed (shadcn's Base UI registry has no `form`; the app
-  uses `Field`). `chart.tsx` and `resizable.tsx` keep their previous code, because the
+  uses `Field`). The Client field of the schedule dialog and the header company switcher
+  use shadcn's `Combobox` in place of a popover around a command list, and select lists open
+  below their field. `chart.tsx` and `resizable.tsx` keep their previous code, because the
   registry versions target older Recharts and react-resizable-panels releases. The vendored
   shadcn agent skill is refreshed. `src/AppointMe.Frontend/CLAUDE.md` documents the Base UI
   call-site rules.
