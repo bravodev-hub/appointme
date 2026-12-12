@@ -106,7 +106,7 @@ A controlled Base UI `<Dialog>` needs no trigger, so these dialogs render `<Dial
 The `components/ui` wrappers sit on Base UI (`@base-ui/react`), not Radix. The wrapper names are the same; these call-site rules differ:
 
 - **`render`, not `asChild`.** `<DialogTrigger render={<Button variant='outline' />}>Open</DialogTrigger>`; the trigger's children become the rendered element's children. When `render` turns a `Button` or a popover/menu trigger into a non-button (`<Link>`, `<a>`, `<span>`), add `nativeButton={false}`.
-- **`<Select>` needs `items`** (`{ value, label }[]`) whenever a label differs from its value; without it the trigger shows the raw value. The empty value is `null`, not `''`.
+- **`<Select>` needs `items`** (`{ value, label }[]`) whenever a label differs from its value; without it the trigger shows the raw value. The empty value is `null`, not `''`. Pass `alignItemWithTrigger={false}` to `<SelectContent>` so the list drops below the field; by default Base UI lays the selected item over the trigger.
 - **Menu labels live inside a group.** `<DropdownMenuLabel>` outside `<DropdownMenuGroup>` / `<DropdownMenuRadioGroup>` throws at runtime.
 - **Array values.** `<ToggleGroup>` and `<Accordion>` take and return arrays (`value={[series]}`), with `multiple` instead of `type='multiple'`.
 - **`<Checkbox indeterminate>`** is its own prop; `checked` is a plain boolean.

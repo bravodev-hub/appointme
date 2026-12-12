@@ -144,7 +144,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                                         <SelectTrigger id='timeZone'>
                                             <SelectValue placeholder='Select timezone' />
                                         </SelectTrigger>
-                                        <SelectContent className='max-h-75'>
+                                        <SelectContent alignItemWithTrigger={false} className='max-h-75'>
                                             {timeZones.map(timeZone => (
                                                 <SelectItem key={timeZone} value={timeZone}>
                                                     {formatTimeZoneLabel(timeZone)}

@@ -236,7 +236,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                         <SelectTrigger id='providerId' aria-label='Staff' className='w-full'>
                                             <SelectValue placeholder='Select staff' />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent alignItemWithTrigger={false}>
                                             {(providers ?? []).map(provider => (
                                                 <SelectItem key={provider.id} value={provider.id}>
                                                     {provider.fullName}

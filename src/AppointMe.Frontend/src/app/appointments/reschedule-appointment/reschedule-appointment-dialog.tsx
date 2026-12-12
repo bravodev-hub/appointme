@@ -88,7 +88,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                         <SelectTrigger id='providerId' aria-label='Service provider' className='w-full'>
                                             <SelectValue placeholder='Select provider' />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent alignItemWithTrigger={false}>
                                             {(providers ?? []).map(p => (
                                                 <SelectItem key={p.id} value={p.id}>
                                                     {p.fullName}

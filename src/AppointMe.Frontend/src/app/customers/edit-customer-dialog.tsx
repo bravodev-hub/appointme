@@ -163,7 +163,7 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                             <SelectTrigger id='gender' className='w-full'>
                                                 <SelectValue placeholder='Select gender' />
                                             </SelectTrigger>
-                                            <SelectContent>
+                                            <SelectContent alignItemWithTrigger={false}>
                                                 <SelectItem value={Gender.Male}>Male</SelectItem>
                                                 <SelectItem value={Gender.Female}>Female</SelectItem>
                                                 <SelectItem value={Gender.Other}>Other</SelectItem>

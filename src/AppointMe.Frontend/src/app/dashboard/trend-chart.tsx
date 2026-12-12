@@ -171,7 +171,7 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
                         <SelectTrigger size='sm' className='w-full'>
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent alignItemWithTrigger={false}>
                             {seriesOptions.map(option => (
                                 <SelectItem key={option} value={option}>
                                     {SERIES_LABELS[option]}

@@ -130,7 +130,7 @@ export const CreateCustomer = () => {
                                         <SelectTrigger id='gender' className='w-full'>
                                             <SelectValue placeholder='Select gender' />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent alignItemWithTrigger={false}>
                                             <SelectItem value='Male'>Male</SelectItem>
                                             <SelectItem value='Female'>Female</SelectItem>
                                             <SelectItem value='Other'>Other</SelectItem>
