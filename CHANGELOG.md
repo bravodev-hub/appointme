@@ -91,6 +91,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An Owner no longer loses a permission denied to another of their roles.** Role overrides
+  are resolved deny-wins, so denying `appointments:view` to Staff also took it from an Owner
+  who was Staff too (the default for the person who registers a company). The new
+  `SystemRoleGrantWinsPolicy` wraps `DenyWinsPolicy`: what a held system role grants stays
+  granted, and every other conflict is still decided deny-wins.
 - **`dotnet ef migrations add` works again on .NET 11.** EF Core Design 11 brings the Roslyn
   workspaces at 5.9.0 while `JasperFx.RuntimeCompiler` (through Wolverine) asked for 5.0.0,
   and the mix failed with a `ReflectionTypeLoadException`. `Microsoft.CodeAnalysis` is now

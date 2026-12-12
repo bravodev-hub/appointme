@@ -43,7 +43,7 @@ public static class OrganizationsModule
                 .AddScoped<RolePermissionOverridesCache>()
                 .AddScoped<ICompanyRehydrationSource, CompanyRehydrationSource>()
                 .AddScoped<IEmployeeRehydrationSource, EmployeeRehydrationSource>()
-                .AddSingleton<IOverrideConflictPolicy, DenyWinsPolicy>()
+                .AddSingleton<IOverrideConflictPolicy>(new SystemRoleGrantWinsPolicy(new DenyWinsPolicy()))
                 .AddSingleton<PermissionResolver>()
                 .AddPermissions(ModuleAssembly.Instance);
         }
