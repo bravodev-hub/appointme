@@ -25,15 +25,19 @@ export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button
-                    variant='ghost'
-                    className='data-[state=open]:bg-muted text-muted-foreground flex size-8 cursor-pointer'
-                    size='icon'
-                >
-                    <EllipsisVerticalIcon />
-                    <span className='sr-only'>Open menu</span>
-                </Button>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        variant='ghost'
+                        className='data-popup-open:bg-muted text-muted-foreground flex size-8 cursor-pointer'
+                        size='icon'
+                        // The row itself is clickable; keep opening the menu from navigating to the profile.
+                        onClick={event => event.stopPropagation()}
+                    />
+                }
+            >
+                <EllipsisVerticalIcon />
+                <span className='sr-only'>Open menu</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-32'>
                 <Can permission='customers:update'>

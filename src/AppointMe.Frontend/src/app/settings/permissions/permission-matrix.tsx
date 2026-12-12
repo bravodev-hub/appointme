@@ -42,11 +42,13 @@ export const PermissionMatrix = ({ roles, groups, isLoading }: Readonly<Permissi
                                           roleDto.role
                                       ) : (
                                           <Tooltip>
-                                              <TooltipTrigger asChild>
-                                                  <span className='inline-flex cursor-default items-center gap-1.5'>
-                                                      {roleDto.role}
-                                                      <LockIcon className='text-muted-foreground size-3' />
-                                                  </span>
+                                              <TooltipTrigger
+                                                  render={
+                                                      <span className='inline-flex cursor-default items-center gap-1.5' />
+                                                  }
+                                              >
+                                                  {roleDto.role}
+                                                  <LockIcon className='text-muted-foreground size-3' />
                                               </TooltipTrigger>
                                               <TooltipContent className='max-w-48 text-center'>
                                                   This role always has full access and cannot be restricted.

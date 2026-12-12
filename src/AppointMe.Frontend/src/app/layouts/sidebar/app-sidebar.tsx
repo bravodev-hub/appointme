@@ -23,13 +23,14 @@ export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild className='data-[slot=sidebar-menu-button]:p-1.5!'>
-                            <Link to='/' onClick={() => isMobile && setOpenMobile(false)}>
-                                <AppLogo className='size-5.5! shrink-0' />
-                                <span className='text-base'>
-                                    Appoint<span className='font-semibold'>Me</span>
-                                </span>
-                            </Link>
+                        <SidebarMenuButton
+                            className='data-[slot=sidebar-menu-button]:p-1.5!'
+                            render={<Link to='/' onClick={() => isMobile && setOpenMobile(false)} />}
+                        >
+                            <AppLogo className='size-5.5! shrink-0' />
+                            <span className='text-base'>
+                                Appoint<span className='font-semibold'>Me</span>
+                            </span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

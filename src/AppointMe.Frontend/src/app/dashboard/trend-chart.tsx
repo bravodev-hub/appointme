@@ -163,7 +163,11 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
                 </div>
                 {/* The full toggle row does not fit a phone, so it collapses into a select. */}
                 {isMobile ? (
-                    <Select value={series} onValueChange={value => setSeries(value as SeriesKey)}>
+                    <Select
+                        items={seriesOptions.map(option => ({ value: option, label: SERIES_LABELS[option] }))}
+                        value={series}
+                        onValueChange={value => value && setSeries(value)}
+                    >
                         <SelectTrigger size='sm' className='w-full'>
                             <SelectValue />
                         </SelectTrigger>
@@ -177,11 +181,10 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
                     </Select>
                 ) : (
                     <ToggleGroup
-                        type='single'
                         variant='outline'
                         size='sm'
-                        value={series}
-                        onValueChange={value => value && setSeries(value as SeriesKey)}
+                        value={[series]}
+                        onValueChange={([value]) => value && setSeries(value as SeriesKey)}
                     >
                         {seriesOptions.map(option => (
                             <ToggleGroupItem key={option} value={option}>

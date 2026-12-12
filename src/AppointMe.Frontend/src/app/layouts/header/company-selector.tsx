@@ -22,11 +22,9 @@ export const CompanySelector = () => {
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <Button variant='outline' size='sm' className='gap-2'>
-                    <span className='truncate'>{currentCompany.companyName}</span>
-                    <ChevronsUpDownIcon className='text-muted-foreground size-4' />
-                </Button>
+            <PopoverTrigger render={<Button variant='outline' size='sm' className='gap-2' />}>
+                <span className='truncate'>{currentCompany.companyName}</span>
+                <ChevronsUpDownIcon className='text-muted-foreground size-4' />
             </PopoverTrigger>
             <PopoverContent align='end' className='w-56 p-0'>
                 <Command>

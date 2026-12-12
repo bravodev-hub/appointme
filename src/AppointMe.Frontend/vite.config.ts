@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => {
             // Oxlint's defaults (oxc, typescript, unicorn) plus React, with every correctness rule failing CI.
             plugins: ['oxc', 'typescript', 'unicorn', 'react'],
             categories: { correctness: 'error' },
-            ignorePatterns: ['dist'],
+            // .agents and .claude hold vendored agent skills, some with example .tsx files; they are not app code.
+            ignorePatterns: ['dist', '.agents', '.claude'],
             rules: {
                 'react/rules-of-hooks': 'error',
                 'react/only-export-components': ['warn', { allowConstantExport: true }],

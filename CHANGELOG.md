@@ -102,6 +102,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `minimatch`/`brace-expansion` overrides are removed: `minimatch` is no longer in the tree,
   and `npm audit` is clean without forcing `undici`.
 
+- **The UI components move from Radix UI to Base UI, in shadcn's Vega style.** shadcn/ui
+  made Base UI its default for new projects, so the starter follows: `components.json` is
+  `base-vega`, every stock wrapper under `components/ui` is the Base UI variant, and all
+  `@radix-ui/*` packages are gone. `index.css` matches a fresh shadcn project
+  (`tw-animate-css`, `shadcn/tailwind.css`, Inter, the proportional radius scale), and `cn`
+  comes from the `cn` package in place of `clsx` + `tailwind-merge`. The app's look changes
+  with the style: tinted destructive buttons, tighter padding, a blurred dialog backdrop.
+  Call sites change as Base UI requires: `render` replaces `asChild`; controlled dialogs
+  drop their hidden trigger; selects pass `items`; menu labels sit inside groups; the
+  series toggle and the select-all checkbox use array values and `indeterminate`. The
+  unused `form.tsx` wrapper is removed (shadcn's Base UI registry has no `form`; the app
+  uses `Field`). `chart.tsx` and `resizable.tsx` keep their previous code, because the
+  registry versions target older Recharts and react-resizable-panels releases. The vendored
+  shadcn agent skill is refreshed. `src/AppointMe.Frontend/CLAUDE.md` documents the Base UI
+  call-site rules.
+
 ### Fixed
 
 - **An Owner no longer loses a permission denied to another of their roles.** Role overrides

@@ -60,18 +60,21 @@ export const NavMain = ({ items, label, separated }: NavMainProps) => {
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton
                                         tooltip={item.title}
-                                        asChild
                                         isActive={activeNavIds.has(item.navId)}
+                                        render={
+                                            item.external ? (
+                                                <a
+                                                    href={item.url}
+                                                    target='_blank'
+                                                    rel='noreferrer'
+                                                    onClick={closeOnMobile}
+                                                />
+                                            ) : (
+                                                <Link to={item.url} onClick={closeOnMobile} />
+                                            )
+                                        }
                                     >
-                                        {item.external ? (
-                                            <a href={item.url} target='_blank' rel='noreferrer' onClick={closeOnMobile}>
-                                                {content}
-                                            </a>
-                                        ) : (
-                                            <Link to={item.url} onClick={closeOnMobile}>
-                                                {content}
-                                            </Link>
-                                        )}
+                                        {content}
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             );

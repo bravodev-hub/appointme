@@ -115,11 +115,13 @@ export const Customers = () => {
                         </Can>
                     ) : (
                         <Can permission='customers:create'>
-                            <Button asChild size='sm'>
-                                <Link to='/customers/new' aria-label='Add customer'>
-                                    <PlusIcon />
-                                    <span className='hidden sm:inline'>Add customer</span>
-                                </Link>
+                            <Button
+                                size='sm'
+                                render={<Link to='/customers/new' aria-label='Add customer' />}
+                                nativeButton={false}
+                            >
+                                <PlusIcon />
+                                <span className='hidden sm:inline'>Add customer</span>
                             </Button>
                         </Can>
                     )}

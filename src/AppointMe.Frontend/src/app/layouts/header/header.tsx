@@ -28,12 +28,8 @@ export const Header = () => {
                             {index > 0 && <BreadcrumbSeparator />}
                             <BreadcrumbItem>
                                 {index < breadcrumbs.length - 1 ? (
-                                    <BreadcrumbLink asChild>
-                                        {crumb.url ? (
-                                            <Link to={crumb.url}>{crumb.title}</Link>
-                                        ) : (
-                                            <span>{crumb.title}</span>
-                                        )}
+                                    <BreadcrumbLink render={crumb.url ? <Link to={crumb.url} /> : <span />}>
+                                        {crumb.title}
                                     </BreadcrumbLink>
                                 ) : (
                                     <BreadcrumbPage>{crumb.title}</BreadcrumbPage>

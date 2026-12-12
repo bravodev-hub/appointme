@@ -10,7 +10,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -77,9 +76,6 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
 
     return (
         <Dialog open={visible} onOpenChange={open => !open && resolve()}>
-            <DialogTrigger asChild>
-                <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-            </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Edit customer</DialogTitle>
@@ -159,7 +155,11 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='gender'>Gender</FieldLabel>
-                                        <Select name='gender' value={field.value ?? ''} onValueChange={field.onChange}>
+                                        <Select
+                                            name='gender'
+                                            value={field.value ?? null}
+                                            onValueChange={field.onChange}
+                                        >
                                             <SelectTrigger id='gender' className='w-full'>
                                                 <SelectValue placeholder='Select gender' />
                                             </SelectTrigger>

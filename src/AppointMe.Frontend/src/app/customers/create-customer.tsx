@@ -126,7 +126,7 @@ export const CreateCustomer = () => {
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='gender'>Gender</FieldLabel>
-                                    <Select name='gender' value={field.value ?? ''} onValueChange={field.onChange}>
+                                    <Select name='gender' value={field.value ?? null} onValueChange={field.onChange}>
                                         <SelectTrigger id='gender' className='w-full'>
                                             <SelectValue placeholder='Select gender' />
                                         </SelectTrigger>
@@ -143,8 +143,14 @@ export const CreateCustomer = () => {
                     </div>
 
                     <div className='flex justify-end gap-3 pt-2'>
-                        <Button type='button' size='sm' variant='outline' asChild>
-                            <Link to='/customers'>Cancel</Link>
+                        <Button
+                            type='button'
+                            size='sm'
+                            variant='outline'
+                            render={<Link to='/customers' />}
+                            nativeButton={false}
+                        >
+                            Cancel
                         </Button>
                         <SubmitButton size='sm' isSubmitting={formState.isSubmitting} submittingLabel='Creating…'>
                             Create customer

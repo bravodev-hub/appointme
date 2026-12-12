@@ -27,8 +27,8 @@ export const ErrorScreen = () => {
                         >
                             Try again
                         </Button>
-                        <Button variant='outline' asChild>
-                            <a href='/'>Go home</a>
+                        <Button variant='outline' render={<a href='/' />} nativeButton={false}>
+                            Go home
                         </Button>
                     </div>
                 </EmptyContent>

@@ -17,22 +17,20 @@ interface PeriodPickerProps {
 
 export const PeriodPicker = ({ period }: PeriodPickerProps) => (
     <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-            <Button variant='outline' size='sm'>
-                <CalendarIcon />
-                {PERIOD_LABELS[period.preset]}
-                <span className='text-muted-foreground hidden font-mono text-xs font-normal sm:inline'>
-                    {period.rangeLabel}
-                </span>
-                <ChevronDownIcon className='text-muted-foreground' />
-            </Button>
+        <DropdownMenuTrigger render={<Button variant='outline' size='sm' />}>
+            <CalendarIcon />
+            {PERIOD_LABELS[period.preset]}
+            <span className='text-muted-foreground hidden font-mono text-xs font-normal sm:inline'>
+                {period.rangeLabel}
+            </span>
+            <ChevronDownIcon className='text-muted-foreground' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-56'>
-            <DropdownMenuLabel className='text-muted-foreground text-xs'>Period</DropdownMenuLabel>
             <DropdownMenuRadioGroup
                 value={period.preset}
                 onValueChange={value => period.setPreset(value as PeriodPreset)}
             >
+                <DropdownMenuLabel className='text-muted-foreground text-xs'>Period</DropdownMenuLabel>
                 {PERIOD_PRESETS.map(preset => (
                     <DropdownMenuRadioItem key={preset} value={preset}>
                         {PERIOD_LABELS[preset]}
@@ -40,11 +38,11 @@ export const PeriodPicker = ({ period }: PeriodPickerProps) => (
                 ))}
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className='text-muted-foreground text-xs'>Compare to</DropdownMenuLabel>
             <DropdownMenuRadioGroup
                 value={period.compare}
                 onValueChange={value => period.setCompare(value as CompareMode)}
             >
+                <DropdownMenuLabel className='text-muted-foreground text-xs'>Compare to</DropdownMenuLabel>
                 <DropdownMenuRadioItem value='previous'>Previous period</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value='none'>No comparison</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>

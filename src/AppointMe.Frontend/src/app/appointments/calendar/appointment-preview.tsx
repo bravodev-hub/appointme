@@ -18,16 +18,11 @@ export const AppointmentPreview = ({ appointment, x, y, onClose, onReschedule, o
     const isCancelled = appointment.status === 'Cancelled';
     return (
         <Popover open onOpenChange={open => !open && onClose()}>
-            <PopoverTrigger asChild>
-                <span className='pointer-events-none fixed' style={{ left: x, top: y, width: 1, height: 1 }} />
-            </PopoverTrigger>
-            <PopoverContent
-                side='bottom'
-                align='start'
-                sideOffset={8}
-                collisionPadding={16}
-                className='w-76 overflow-hidden p-0'
-            >
+            <PopoverTrigger
+                render={<span className='pointer-events-none fixed' style={{ left: x, top: y, width: 1, height: 1 }} />}
+                nativeButton={false}
+            />
+            <PopoverContent side='bottom' align='start' sideOffset={8} className='w-76 overflow-hidden p-0'>
                 <div className='border-border border-b p-4'>
                     <div className='mb-2 flex items-center justify-between'>
                         <span className='bg-muted border-border inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium'>

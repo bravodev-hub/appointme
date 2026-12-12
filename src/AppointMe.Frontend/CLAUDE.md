@@ -47,7 +47,7 @@ src/
 ├── hooks/              # global hooks (use-mobile.ts, …)
 ├── lib/
 │   ├── axios.ts        # axios instance + X-Company-Id interceptor + 401 redirect
-│   ├── utils.ts        # cn() — clsx + tailwind-merge
+│   ├── utils.ts        # cn() — re-exported from the `cn` package
 │   └── query-client.ts
 └── assets/             # static images
 ```
@@ -97,18 +97,21 @@ const ok = await modalDialog.open<boolean>(props => (
 
 The dialog component receives `{ resolve, visible }` from `IModalProps<T>`. It controls itself via `visible` and calls `resolve(value)` to close.
 
-**Radix `<Dialog>` controlled-mode quirk**: every programmatically-opened dialog needs a hidden trigger to silence Radix's "missing required child" warning:
+A controlled Base UI `<Dialog>` needs no trigger, so these dialogs render `<Dialog open={visible} onOpenChange={…}>` with only `<DialogContent>` inside.
 
-```tsx
-<Dialog open={visible} onOpenChange={open => !open && resolve(false)}>
-    <DialogTrigger asChild>
-        <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-    </DialogTrigger>
-    <DialogContent>…</DialogContent>
-</Dialog>
-```
+**`<Popover>` positioned at click coords**: give `<PopoverTrigger>` a `pointer-events-none fixed` 1×1 `<span>` through `render` (with `nativeButton={false}`); Base UI uses it as the anchor. See `app/appointments/calendar/appointment-preview.tsx`.
 
-**Radix `<Popover>` positioned at click coords**: use `<PopoverTrigger asChild>` wrapping a `pointer-events-none fixed` 1×1 `<span>` — Radix uses it as both trigger and anchor. See `app/appointments/calendar/appointment-preview.tsx`.
+### Base UI composition (shadcn `base-vega`)
+
+The `components/ui` wrappers sit on Base UI (`@base-ui/react`), not Radix. The wrapper names are the same; these call-site rules differ:
+
+- **`render`, not `asChild`.** `<DialogTrigger render={<Button variant='outline' />}>Open</DialogTrigger>`; the trigger's children become the rendered element's children. When `render` turns a `Button` or a popover/menu trigger into a non-button (`<Link>`, `<a>`, `<span>`), add `nativeButton={false}`.
+- **`<Select>` needs `items`** (`{ value, label }[]`) whenever a label differs from its value; without it the trigger shows the raw value. The empty value is `null`, not `''`.
+- **Menu labels live inside a group.** `<DropdownMenuLabel>` outside `<DropdownMenuGroup>` / `<DropdownMenuRadioGroup>` throws at runtime.
+- **Array values.** `<ToggleGroup>` and `<Accordion>` take and return arrays (`value={[series]}`), with `multiple` instead of `type='multiple'`.
+- **`<Checkbox indeterminate>`** is its own prop; `checked` is a plain boolean.
+- **State selectors.** `data-open:`, `data-closed:`, `data-checked:`, `data-pressed:`, and `data-popup-open:` on a trigger whose popup is open; sizing variables are `--anchor-width` and `--available-height`.
+- **Clicks bubble.** A menu trigger inside a clickable table row needs `onClick={event => event.stopPropagation()}` (see `app/customers/actions-cell.tsx`).
 
 ### Forms — react-hook-form + zod + shadcn Field
 
@@ -193,14 +196,14 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 
 - **React 19** + **TypeScript 7** (strict, `noUnusedLocals`, `noUnusedParameters`).
 - **Vite+ 1.10** (Vite 8 + Oxlint + Oxfmt + bundled Vitest) with `@tailwindcss/vite`, `vite-plugin-svgr`, `vite-plugin-mkcert` (auto-HTTPS).
-- **Tailwind CSS 4**, **shadcn/ui** (vendored under `components/ui/`).
+- **Tailwind CSS 4** with `tw-animate-css`, **shadcn/ui** (`base-vega` style, vendored under `components/ui/`), Inter via `@fontsource-variable/inter`.
 - **TanStack Query 5** (suspense mode) + **orval** for OpenAPI codegen → axios mutator.
 - **React Router 8**.
 - **react-hook-form 7** + **zod 4**.
 - **FullCalendar 7** (`@fullcalendar/react` with its `/daygrid`, `/timegrid` and `/interaction` entry points). Themed by `components/ui/event-calendar-views.tsx`, FullCalendar's shadcn registry component (classic flavor, vendored as-is apart from formatting); `calendar.tsx` overrides its class hooks for this app's look. FullCalendar 7 emits no `fc-*` classes, and its `skeleton.css` is unlayered, so it outranks Tailwind utilities on layout properties: use options such as `slotMinHeight` rather than utility classes for those.
 - **sonner** for toasts.
 - **lucide-react** for icons.
-- **Radix UI** primitives (Dialog, Popover, Select, Tabs, …) via shadcn.
+- **Base UI** primitives (`@base-ui/react`: Dialog, Popover, Select, Tabs, …) via shadcn's `base-vega` style.
 
 ## Project-specific gotchas
 
@@ -208,7 +211,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 - **Don't import `date-fns` or `luxon`** — use Temporal (`temporal-polyfill`) for date arithmetic and `Intl` / `components/format/` helpers for display.
 - **Don't use the browser's local timezone for appointment display** — always go through `useTimeZone()` / `<FormattedDate>` / `parseInputDateTime`. The browser tz is only used as a fallback when no company context is loaded yet.
 - **Don't mix component and non-component exports in a `.tsx` file** — Oxlint's `react/only-export-components` warns and HMR breaks. Split helpers into a sibling `.ts` file.
-- **Don't render Radix `<Dialog>` or `<Popover>` controlled-mode without a Trigger** — Radix logs a warning. Use the hidden-trigger pattern shown above.
+- **Don't use `asChild`, or put a `<DropdownMenuLabel>` outside a group** — the wrappers are Base UI; see "Base UI composition" above.
 - **Don't use raw hex colours** — use Tailwind theme tokens so dark mode / theme changes propagate.
 - **Don't put zod schemas in shared files** — co-locate with the dialog/form that uses them.
 - **Don't write `package-lock.json` with a different npm major than CI** — CI (GitHub runner) and the Dockerfile's `node:24-alpine` run Node 24 / npm 11, matching `.node-version`. Mixing majors churns the lockfile, and npm 10's `npm ci` has rejected npm-11-written lockfiles before (`Missing: @emnapi/core from lock file`). Change dependencies on Node 24, then verify the path CI takes with `npm ci`. Aspire installs with `npm install --no-save`, so launching it never rewrites the lockfile.

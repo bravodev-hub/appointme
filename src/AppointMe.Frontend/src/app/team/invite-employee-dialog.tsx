@@ -13,7 +13,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -90,9 +89,6 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
 
     return (
         <Dialog open={visible} onOpenChange={open => !open && resolve()}>
-            <DialogTrigger asChild>
-                <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-            </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Invite employee</DialogTitle>

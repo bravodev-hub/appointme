@@ -85,32 +85,32 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button
-                    variant='ghost'
-                    className='data-[state=open]:bg-muted text-muted-foreground flex size-8 cursor-pointer'
-                    size='icon'
-                >
-                    <EllipsisVerticalIcon />
-                    <span className='sr-only'>Open menu</span>
-                </Button>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        variant='ghost'
+                        className='data-popup-open:bg-muted text-muted-foreground flex size-8 cursor-pointer'
+                        size='icon'
+                    />
+                }
+            >
+                <EllipsisVerticalIcon />
+                <span className='sr-only'>Open menu</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-56'>
                 <Can permission='employees:update_roles'>
                     <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span className='inline-block w-full'>
-                                <DropdownMenuItem
-                                    disabled={isInvitation}
-                                    onClick={async () => {
-                                        await modalDialog.open(props => (
-                                            <EditEmployeeRolesDialog {...props} employee={row.original} />
-                                        ));
-                                    }}
-                                >
-                                    Manage roles
-                                </DropdownMenuItem>
-                            </span>
+                        <TooltipTrigger render={<span className='inline-block w-full' />}>
+                            <DropdownMenuItem
+                                disabled={isInvitation}
+                                onClick={async () => {
+                                    await modalDialog.open(props => (
+                                        <EditEmployeeRolesDialog {...props} employee={row.original} />
+                                    ));
+                                }}
+                            >
+                                Manage roles
+                            </DropdownMenuItem>
                         </TooltipTrigger>
                         {isInvitation && (
                             <TooltipContent side='left' className='max-w-56'>
@@ -131,18 +131,16 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
 
                 {canRemove && (
                     <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span className='inline-block w-full'>
-                                <DropdownMenuItem
-                                    variant='destructive'
-                                    disabled={row.original.isCurrentUser}
-                                    onClick={async () => {
-                                        await (isInvitation ? handleCancelInvitation() : handleRemoveEmployee());
-                                    }}
-                                >
-                                    {isInvitation ? 'Cancel invitation' : 'Remove'}
-                                </DropdownMenuItem>
-                            </span>
+                        <TooltipTrigger render={<span className='inline-block w-full' />}>
+                            <DropdownMenuItem
+                                variant='destructive'
+                                disabled={row.original.isCurrentUser}
+                                onClick={async () => {
+                                    await (isInvitation ? handleCancelInvitation() : handleRemoveEmployee());
+                                }}
+                            >
+                                {isInvitation ? 'Cancel invitation' : 'Remove'}
+                            </DropdownMenuItem>
                         </TooltipTrigger>
                         {row.original.isCurrentUser && <TooltipContent>You can't remove yourself</TooltipContent>}
                     </Tooltip>

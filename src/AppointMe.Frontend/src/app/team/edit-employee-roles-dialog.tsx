@@ -13,7 +13,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -65,9 +64,6 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
 
     return (
         <Dialog open={visible} onOpenChange={open => !open && resolve()}>
-            <DialogTrigger asChild>
-                <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-            </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Edit roles</DialogTitle>

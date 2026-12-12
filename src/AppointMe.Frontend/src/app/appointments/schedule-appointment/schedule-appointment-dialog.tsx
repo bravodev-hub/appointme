@@ -12,7 +12,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -95,9 +94,6 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
 
     return (
         <Dialog open={visible} onOpenChange={open => !open && resolve(false)}>
-            <DialogTrigger asChild>
-                <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-            </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Schedule appointment</DialogTitle>
@@ -114,23 +110,25 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                         Client <span className='text-destructive'>*</span>
                                     </FieldLabel>
                                     <Popover open={clientPopoverOpen} onOpenChange={setClientPopoverOpen}>
-                                        <PopoverTrigger asChild>
-                                            <Button
-                                                id='client'
-                                                type='button'
-                                                variant='outline'
-                                                role='combobox'
-                                                aria-expanded={clientPopoverOpen}
-                                                className={cn(
-                                                    'w-full justify-between font-normal',
-                                                    !selectedClient && 'text-muted-foreground',
-                                                )}
-                                            >
-                                                {selectedClient ? selectedClient.fullName : 'Select client...'}
-                                                <ChevronsUpDownIcon className='opacity-50' />
-                                            </Button>
+                                        <PopoverTrigger
+                                            render={
+                                                <Button
+                                                    id='client'
+                                                    type='button'
+                                                    variant='outline'
+                                                    role='combobox'
+                                                    aria-expanded={clientPopoverOpen}
+                                                    className={cn(
+                                                        'w-full justify-between font-normal',
+                                                        !selectedClient && 'text-muted-foreground',
+                                                    )}
+                                                />
+                                            }
+                                        >
+                                            {selectedClient ? selectedClient.fullName : 'Select client...'}
+                                            <ChevronsUpDownIcon className='opacity-50' />
                                         </PopoverTrigger>
-                                        <PopoverContent className='w-(--radix-popover-trigger-width) p-0' align='start'>
+                                        <PopoverContent className='w-(--anchor-width) p-0' align='start'>
                                             <Command shouldFilter={false}>
                                                 <CommandInput
                                                     placeholder='Search by name or email...'
@@ -226,7 +224,15 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                     <FieldLabel htmlFor='providerId'>
                                         Staff <span className='text-destructive'>*</span>
                                     </FieldLabel>
-                                    <Select name='providerId' value={field.value} onValueChange={field.onChange}>
+                                    <Select
+                                        name='providerId'
+                                        items={(providers ?? []).map(provider => ({
+                                            value: provider.id,
+                                            label: provider.fullName,
+                                        }))}
+                                        value={field.value}
+                                        onValueChange={field.onChange}
+                                    >
                                         <SelectTrigger id='providerId' aria-label='Staff' className='w-full'>
                                             <SelectValue placeholder='Select staff' />
                                         </SelectTrigger>

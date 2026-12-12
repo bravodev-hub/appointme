@@ -11,7 +11,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -62,9 +61,6 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
 
     return (
         <Dialog open={visible} onOpenChange={open => !open && resolve(false)}>
-            <DialogTrigger asChild>
-                <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-            </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Reschedule appointment</DialogTitle>
@@ -80,7 +76,15 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                     <FieldLabel htmlFor='providerId'>
                                         Service provider <span className='text-destructive'>*</span>
                                     </FieldLabel>
-                                    <Select name='providerId' value={field.value} onValueChange={field.onChange}>
+                                    <Select
+                                        name='providerId'
+                                        items={(providers ?? []).map(provider => ({
+                                            value: provider.id,
+                                            label: provider.fullName,
+                                        }))}
+                                        value={field.value}
+                                        onValueChange={field.onChange}
+                                    >
                                         <SelectTrigger id='providerId' aria-label='Service provider' className='w-full'>
                                             <SelectValue placeholder='Select provider' />
                                         </SelectTrigger>

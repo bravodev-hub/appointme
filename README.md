@@ -222,7 +222,7 @@ Deeper write-ups on how specific parts of AppointMe are designed:
 
 ### Make the UI your own
 
-The frontend uses [shadcn/ui](https://ui.shadcn.com) components (the `new-york` style on Radix UI), vendored
+The frontend uses [shadcn/ui](https://ui.shadcn.com) components (the Vega style on Base UI), vendored
 under `src/AppointMe.Frontend/src/components/ui`. To give a generated project its own look, build a preset on
 [shadcn/create](https://ui.shadcn.com/create) and apply only its theme and fonts, which leaves the components
 untouched:

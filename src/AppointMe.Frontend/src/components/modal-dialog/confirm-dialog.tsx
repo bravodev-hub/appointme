@@ -7,7 +7,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { ReactNode } from 'react';
 
@@ -29,9 +28,6 @@ export const ConfirmDialog = ({
     children,
 }: ConfirmDialogProps) => (
     <Dialog open={visible} onOpenChange={open => !open && resolve(false)}>
-        <DialogTrigger asChild>
-            <button type='button' aria-hidden tabIndex={-1} className='hidden' />
-        </DialogTrigger>
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
