@@ -26,8 +26,9 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # package.json pins vite-plus, the `vite` alias and the `vite` override to the same version; Dependabot
-      # can only move one of them, and the resulting EOVERRIDE would fail the whole group. Bump these by hand.
+      # package.json pins vite-plus, and pins the `vite` alias and the `vite` override to the vite-plus-core
+      # version that vite-plus release depends on (numbered after Vite in newer releases, e.g. 8.4.2000). Dependabot can
+      # only move one of them, and the resulting EOVERRIDE would fail the whole group. Bump these by hand.
       - dependency-name: vite-plus
       - dependency-name: vite
       - dependency-name: "@voidzero-dev/vite-plus-core"

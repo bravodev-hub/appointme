@@ -15,7 +15,7 @@ npm run format            # vp fmt — Oxfmt; `npx vp check --fix` also applies 
 npm run generate:api      # Build AppointMe.Api (writes its obj/openapi.json), then regenerate the API client
 ```
 
-**Type-checking** runs inside `vp lint` / `vp check` via tsgolint (TypeScript 7), enabled by `lint.options.typeCheck` in `vite.config.ts`. It follows the root `tsconfig.json` references, so it covers app and config sources. Type-check only: `npx vp check --no-fmt --no-lint`. TypeScript 6 stays installed for editor tooling; `npx tsc -b` still works but no script runs it.
+**Type-checking** runs inside `vp lint` / `vp check` via tsgolint (TypeScript 7), enabled by `lint.options.typeCheck` in `vite.config.ts`. It follows the root `tsconfig.json` references, so it covers app and config sources. Type-check only: `npx vp check --no-fmt --no-lint`. The `typescript` package (also 7) stays installed for editor tooling; `npx tsc -b` still works but no script runs it.
 
 Lint and format config both live in `vite.config.ts` (`lint` and `fmt` blocks) — there is no `eslint.config.js` or `.prettierrc`.
 
@@ -191,8 +191,8 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 
 ## Tech Stack
 
-- **React 19** + **TypeScript 6** (strict, `noUnusedLocals`, `noUnusedParameters`).
-- **Vite+ 1.4** (Vite 8 + Oxlint + Oxfmt + bundled Vitest) with `@tailwindcss/vite`, `vite-plugin-svgr`, `vite-plugin-mkcert` (auto-HTTPS).
+- **React 19** + **TypeScript 7** (strict, `noUnusedLocals`, `noUnusedParameters`).
+- **Vite+ 1.10** (Vite 8 + Oxlint + Oxfmt + bundled Vitest) with `@tailwindcss/vite`, `vite-plugin-svgr`, `vite-plugin-mkcert` (auto-HTTPS).
 - **Tailwind CSS 4**, **shadcn/ui** (vendored under `components/ui/`).
 - **TanStack Query 5** (suspense mode) + **orval** for OpenAPI codegen → axios mutator.
 - **React Router 8**.

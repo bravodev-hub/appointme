@@ -251,7 +251,7 @@ public class PermissionResolverTests
 
 ### Tech Stack
 - **Backend**: .NET 11, C# 15, EF Core 11, Wolverine 7.0, Dapper
-- **Frontend**: React 19, TypeScript 6, Vite+ 1.4 (Vite 8, Oxlint, Oxfmt), Tailwind CSS 4, TanStack Query
+- **Frontend**: React 19, TypeScript 7, Vite+ 1.10 (Vite 8, Oxlint, Oxfmt), Tailwind CSS 4, TanStack Query
 - **Infrastructure**: SQL Server 2025, Keycloak, Mailpit (local dev); Azure Service Bus for production messaging
 
 ## Local Development Services

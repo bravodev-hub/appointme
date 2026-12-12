@@ -89,6 +89,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Messages, levels and categories are unchanged; each entry now carries a generated event
   ID and an event name (the method name) where it used to be 0.
 
+- **Frontend dependencies refreshed.** Vite+ 1.10 (the `vite` alias now points at
+  `@voidzero-dev/vite-plus-core` 8.4.2000, the numbering Vite+ uses for its core since it
+  started tracking Vite's own version), TypeScript 7, `@hookform/resolvers` 7,
+  `react-day-picker` 10, `react-resizable-panels` 4, `@tanstack/react-hotkeys` 0.37, orval
+  8.53, and patch or minor updates for Radix UI, TanStack Query, React Router, axios,
+  Tailwind CSS and the rest. Two shadcn components follow their libraries' renames:
+  `resizable.tsx` uses `Group` and `Separator`, and `calendar.tsx` styles `month_grid`
+  instead of `table`. orval 8.53 regenerates `src/api/client.ts` with query keys typed by
+  the response type; the runtime keys are unchanged. The lockfile was regenerated from
+  scratch, which also updates transitive packages.
+
 ### Fixed
 
 - **An Owner no longer loses a permission denied to another of their roles.** Role overrides
@@ -120,6 +131,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is pinned to the fixed 10.0.16; SqlClient and `Microsoft.IdentityModel` still resolve an
   affected 10.0.x. The runtime fix is .NET 11.0.1, which the `aspnet:11.0` image tag picks up
   on the next image build.
+- **Frontend advisories cleared.** `npm audit` reported five (one critical, four high):
+  `react-router` (GHSA-qhgm-jj2j-75wj), `vite-plus` (GHSA-p79r-mf8q-r78h,
+  GHSA-5qr3-w62x-jmwx), and transitive `cross-spawn`, `follow-redirects` and `ws`. It now
+  reports none.
 
 ## [1.3.0] — 2026-11-08
 
