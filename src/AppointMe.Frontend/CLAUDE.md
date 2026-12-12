@@ -112,6 +112,7 @@ The `components/ui` wrappers sit on Base UI (`@base-ui/react`), not Radix. The w
 - **Array values.** `<ToggleGroup>` and `<Accordion>` take and return arrays (`value={[series]}`), with `multiple` instead of `type='multiple'`.
 - **`<Checkbox indeterminate>`** is its own prop; `checked` is a plain boolean.
 - **State selectors.** `data-open:`, `data-closed:`, `data-checked:`, `data-pressed:`, and `data-popup-open:` on a trigger whose popup is open; sizing variables are `--anchor-width` and `--available-height`.
+- **Tooltips need `<TooltipProvider>`**, mounted once in `app/providers/app-providers.tsx`; without it they wait 600 ms before opening.
 - **Clicks bubble.** A menu trigger inside a clickable table row needs `onClick={event => event.stopPropagation()}` (see `app/customers/actions-cell.tsx`).
 
 ### Forms — react-hook-form + zod + shadcn Field
