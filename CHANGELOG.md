@@ -98,7 +98,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `resizable.tsx` uses `Group` and `Separator`, and `calendar.tsx` styles `month_grid`
   instead of `table`. orval 8.53 regenerates `src/api/client.ts` with query keys typed by
   the response type; the runtime keys are unchanged. The lockfile was regenerated from
-  scratch, which also updates transitive packages.
+  scratch, which also updates transitive packages. The `undici` and
+  `minimatch`/`brace-expansion` overrides are removed: `minimatch` is no longer in the tree,
+  and `npm audit` is clean without forcing `undici`.
 
 ### Fixed
 
