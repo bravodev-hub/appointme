@@ -10,6 +10,7 @@ namespace AppointMe.Api.OpenTelemetry;
 internal static class OpenTelemetryExtensions
 {
     private const string ServiceNameKey = "OTEL_SERVICE_NAME";
+    private const string TraceSamplingRatioKey = "Telemetry:TraceSamplingRatio";
     private const string OtlpEndpointKey = "OTEL_EXPORTER_OTLP_ENDPOINT";
     private const string AzureMonitorConnectionStringKey = "APPLICATIONINSIGHTS_CONNECTION_STRING";
 
@@ -62,6 +63,15 @@ internal static class OpenTelemetryExtensions
                 {
                     options.ConnectionString = azureMonitorConnectionString;
                     options.EnableTraceBasedLogsSampler = false;
+
+                    // A fixed share of traces instead of the exporter's default limit of five a second,
+                    // which lets all of the background polling through on a quiet system.
+                    var traceSamplingRatio = configuration.GetValue<float?>(TraceSamplingRatioKey);
+                    if (traceSamplingRatio is not null)
+                    {
+                        options.SamplingRatio = traceSamplingRatio.Value;
+                        options.TracesPerSecond = null;
+                    }
                 });
             }
 

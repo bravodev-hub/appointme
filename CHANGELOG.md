@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Application Insights keeps 10% of traces.** `Telemetry:TraceSamplingRatio` (0.1 in
+  `appsettings.json`) replaces the exporter's default limit of five traces a second, which let
+  all of the idle Hangfire and Wolverine polling through, about 400 MB a day. Logs, exceptions
+  and metrics are not sampled. Remove the setting to go back to the exporter's default.
+
 - **.NET 11.** Every project targets `net11.0` with C# 15, and the Microsoft packages
   (ASP.NET Core, EF Core, `Microsoft.Extensions.*`) move to 11.0.0. `global.json`, the CI
   workflows and the API Dockerfile (`sdk:11.0`, `aspnet:11.0`) now need the .NET 11 SDK.
