@@ -129,6 +129,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Demo seeding no longer loses work or floods the log.** Seeding a demo company projects 150
+  attendees at once and every event updates the same `DemoSeedingSaga`; the updates collided
+  (`SagaConcurrencyException`), the failed events were not retried, so part of the demo
+  appointments was never created and the saga never completed. Those events are now handled one
+  at a time and a collision is retried. The saga also declares `NotFound` handlers, so a
+  service provider or attendee projected after seeding has finished, or with demo mode off, no
+  longer fails with `UnknownSagaException`.
 - **No more failing saga query after the Wolverine 7 upgrade.** `DemoSeedingSaga` is registered
   with `AddSagaType`, so Wolverine upgrades its table at startup. Before, a table created by
   Wolverine 6 kept its old shape until the saga was next used, and the new open-saga metric

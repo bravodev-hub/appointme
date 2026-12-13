@@ -1,5 +1,6 @@
 using AppointMe.Api.Demo;
 using AppointMe.Api.Wolverine.HandlerContext;
+using AppointMe.Booking.Contracts.Attendees.Events;
 using AppointMe.Shared.Domain;
 using AppointMe.Shared.Domain.Errors;
 using JasperFx.CodeGeneration;
@@ -66,6 +67,13 @@ public static class HostBuilderExtensions
                 options.Policies.AutoApplyTransactions();
 
                 options.OnException<ValidationException>().MoveToErrorQueue();
+
+                // Demo seeding projects 150 attendees at once, and every one of those events updates the
+                // same saga. One at a time keeps them from colliding on a single node; the retries cover
+                // the collisions that remain when several nodes share the queue.
+                options.LocalQueueFor<AttendeeProjected>().Sequential();
+                options.OnException<SagaConcurrencyException>()
+                    .RetryWithCooldown(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(250), TimeSpan.FromSeconds(1));
 
                 switch (transport)
                 {

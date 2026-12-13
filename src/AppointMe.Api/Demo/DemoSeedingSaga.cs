@@ -59,4 +59,15 @@ public sealed class DemoSeedingSaga : Saga
         return new SeedDemoAppointmentsCommand(@event.AttendeeId, AppointmentsPerAttendee)
             .WithCompany(@event.CompanyId);
     }
+
+    // Service providers and attendees keep being projected for as long as a company lives, while its
+    // saga exists only during the initial seeding (and never when demo mode is off). Wolverine calls
+    // these for an event whose saga is gone; without them every such event fails with UnknownSagaException.
+    public static void NotFound(ServiceProviderProjected @event)
+    {
+    }
+
+    public static void NotFound(AttendeeProjected @event)
+    {
+    }
 }
