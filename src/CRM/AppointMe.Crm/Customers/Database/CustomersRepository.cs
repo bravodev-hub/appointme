@@ -60,7 +60,7 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var (records, totalCount) = await connection
-            .QueryWithPaginationAsync<CustomerRecord>(template.RawSql, template.Parameters);
+            .QueryWithPaginationAsync<CustomerRecord>(template.RawSql, template.Parameters, cancellationToken);
         return records.Select(record => record.ToDto()).ToPagedResult(pagination, totalCount);
     }
 

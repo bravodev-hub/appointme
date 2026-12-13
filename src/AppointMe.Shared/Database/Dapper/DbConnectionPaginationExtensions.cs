@@ -7,15 +7,17 @@ public static class DbConnectionPaginationExtensions
 {
     extension(IDbConnection connection)
     {
-        public async Task<(IEnumerable<T>, int)> QueryWithPaginationAsync<T>(string sql, object? param = null)
+        public async Task<(IEnumerable<T>, int)> QueryWithPaginationAsync<T>(string sql, object? param,
+            CancellationToken cancellationToken)
         {
             var totalCount = 0;
+            var command = new CommandDefinition(sql, param, cancellationToken: cancellationToken);
             var result = await connection.QueryAsync<T, int, T>(
-                sql, (record, count) =>
+                command, (record, count) =>
                 {
                     totalCount = count;
                     return record;
-                }, param, splitOn: ExtSqlBuilder.TotalCountFieldName);
+                }, splitOn: ExtSqlBuilder.TotalCountFieldName);
             return (result, totalCount);
         }
     }

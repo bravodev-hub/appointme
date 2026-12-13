@@ -64,7 +64,7 @@ public sealed class TeamRepository(IDbConnectionFactory connectionFactory)
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var (records, totalCount) = await connection
-            .QueryWithPaginationAsync<TeamMemberRecord>(template.RawSql, template.Parameters);
+            .QueryWithPaginationAsync<TeamMemberRecord>(template.RawSql, template.Parameters, cancellationToken);
 
         return records.Select(record => record.ToDto()).ToPagedResult(filter.Pagination, totalCount);
     }
