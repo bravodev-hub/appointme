@@ -52,7 +52,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
       ftpsState: 'Disabled'
       http20Enabled: true
       acrUseManagedIdentityCreds: true
-      healthCheckPath: '/'
+      healthCheckPath: '/health'
       // App settings are intentionally minimal: only secrets, App Service plumbing, and the
       // environment selector. All non-secret configuration lives in appsettings.<Env>.json
       // (committed alongside the code), keyed by ASPNETCORE_ENVIRONMENT.

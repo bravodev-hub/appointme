@@ -1,3 +1,4 @@
+using AppointMe.Api.HealthChecks;
 using Azure.Monitor.OpenTelemetry.Exporter;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
@@ -28,7 +29,8 @@ internal static class OpenTelemetryExtensions
                 .WithTracing(tracing =>
                 {
                     tracing
-                        .AddAspNetCoreInstrumentation()
+                        .AddAspNetCoreInstrumentation(options =>
+                            options.Filter = context => !HealthCheckExtensions.IsHealthCheckPath(context.Request.Path))
                         .AddHttpClientInstrumentation()
                         .AddSqlClientInstrumentation(options => { options.RecordException = true; })
                         .AddSource("Wolverine");

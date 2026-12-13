@@ -45,6 +45,7 @@ var appointmeApi = builder.AddDotnetProject("appointme-api", "../AppointMe.Api/A
     .WaitFor(database)
     .WaitFor(keycloak)
     .WaitFor(mailpit)
+    .WithHttpHealthCheck("/health", endpointName: "https")
     .WithExternalHttpEndpoints();
 
 // AddViteApp runs `npm install` first and gives the app a single endpoint named "http". vite-plugin-mkcert makes

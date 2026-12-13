@@ -9,6 +9,7 @@ using AppointMe.Api.Hangfire;
 using AppointMe.Api.Json;
 using AppointMe.Api.MultiTenancy;
 using AppointMe.Api.OpenApi;
+using AppointMe.Api.HealthChecks;
 using AppointMe.Api.OpenTelemetry;
 using AppointMe.Api.SecurityHeaders;
 using AppointMe.Api.Wolverine;
@@ -48,7 +49,8 @@ builder.Services
     .AddAppointMeAntiforgery()
     .AddAppointMeJsonOptions()
     .AddAppointMeOpenApi()
-    .AddAppointMeOpenTelemetry(builder.Configuration);
+    .AddAppointMeOpenTelemetry(builder.Configuration)
+    .AddAppointMeHealthChecks();
 
 if (!isCodegen)
 {
@@ -115,6 +117,7 @@ app.UseAuthorization();
 app.UseAppointMeAntiforgery();
 
 app.MapEndpoints();
+app.MapAppointMeHealthChecks();
 
 if (!isCodegen)
 {

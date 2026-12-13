@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "1458365145731920872"
+      "templateHash": "344301239107322210"
     }
   },
   "parameters": {
@@ -854,7 +854,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "4270522599147014912"
+              "templateHash": "2830108557157030467"
             }
           },
           "parameters": {
@@ -957,7 +957,7 @@
                   "ftpsState": "Disabled",
                   "http20Enabled": true,
                   "acrUseManagedIdentityCreds": true,
-                  "healthCheckPath": "/",
+                  "healthCheckPath": "/health",
                   "appSettings": [
                     {
                       "name": "WEBSITES_PORT",

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Health endpoints.** `GET /alive` answers as soon as the process is up and checks no
+  dependency; `GET /health` also requires the database to answer a query within 5 seconds and
+  returns 503 otherwise. Both are anonymous, return only `Healthy` / `Unhealthy`, and are left
+  out of request tracing. The Aspire AppHost waits on `/health` before it reports the API as
+  running, and `infra/modules/app-service.bicep` points the App Service health check at
+  `/health` instead of the SPA page.
+
 ### Changed
 
 - **.NET 11.** Every project targets `net11.0` with C# 15, and the Microsoft packages
