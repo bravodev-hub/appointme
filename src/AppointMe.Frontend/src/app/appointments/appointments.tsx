@@ -2,7 +2,7 @@ import { AppointmentPreview, Calendar, CalendarToolbar, VIEW_MAP, ViewKey } from
 import { CancelAppointmentDialog } from './cancel-appointment';
 import { RescheduleAppointmentDialog } from './reschedule-appointment';
 import { ScheduleAppointmentDialog } from './schedule-appointment';
-import { getGetAppointmentsQueryKey, useCancelAppointment, useGetAppointments } from '@/api/client';
+import { useCancelAppointment, useGetAppointments } from '@/api/client';
 import { AppointmentDto } from '@/api/client.schemas';
 import { useTimeZone } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
@@ -16,12 +16,11 @@ import {
     type EventResizeDoneInfo,
     useCalendarController,
 } from '@fullcalendar/react';
-import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 
 export const Appointments = () => {
     const modalDialog = useModalDialog();
-    const queryClient = useQueryClient();
     const calendarController = useCalendarController();
     const timeZone = useTimeZone();
     const isMobile = useIsMobile();
@@ -40,24 +39,13 @@ export const Appointments = () => {
         queueMicrotask(() => setDateRange({ From: start.toISOString(), To: end.toISOString() }));
     }, []);
 
-    const invalidateAppointments = useCallback(async () => {
-        if (!dateRange) {
-            return;
-        }
-
-        await queryClient.invalidateQueries({ queryKey: getGetAppointmentsQueryKey(dateRange) });
-    }, [queryClient, dateRange]);
-
     const openScheduleDialog = useCallback(
         async (initialSlot?: { start: Date; end: Date }) => {
-            const result = await modalDialog.open<boolean>(props => (
+            await modalDialog.open<boolean>(props => (
                 <ScheduleAppointmentDialog {...props} initialSlot={initialSlot} />
             ));
-            if (result) {
-                await invalidateAppointments();
-            }
         },
-        [modalDialog, invalidateAppointments],
+        [modalDialog],
     );
 
     const handleSelect = async (info: DateSelectInfo) => {
@@ -72,13 +60,7 @@ export const Appointments = () => {
 
     const handleReschedule = async (appointment: AppointmentDto) => {
         setPreview(null);
-        const rescheduled = await modalDialog.open<boolean>(props => (
-            <RescheduleAppointmentDialog {...props} appointment={appointment} />
-        ));
-        if (rescheduled) {
-            await invalidateAppointments();
-        }
-        return rescheduled;
+        return modalDialog.open<boolean>(props => <RescheduleAppointmentDialog {...props} appointment={appointment} />);
     };
 
     const handleEventChange = async (info: EventDropInfo | EventResizeDoneInfo) => {
@@ -103,7 +85,6 @@ export const Appointments = () => {
         if (confirmed) {
             try {
                 await cancelAppointmentMutation({ id: appointment.id });
-                await invalidateAppointments();
                 toast.add({ type: 'success', title: 'Appointment cancelled.' });
             } catch {
                 toast.add({ type: 'error', title: 'Failed to cancel appointment.' });

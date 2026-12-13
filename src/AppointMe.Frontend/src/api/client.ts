@@ -4,12 +4,20 @@
  * AppointMe.Api | v1
  * OpenAPI spec version: 1.0.0
  */
-import { queryOptions as queryOptionsBuilder, useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import {
+    matchQuery,
+    queryOptions as queryOptionsBuilder,
+    useMutation,
+    useQuery,
+    useQueryClient,
+    useSuspenseQuery,
+} from '@tanstack/react-query';
 import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
     MutationFunction,
+    MutationFunctionContext,
     QueryClient,
     QueryFunction,
     QueryKey,
@@ -453,14 +461,18 @@ export const updatePermissions = (updatePermissionsRequest: UpdatePermissionsReq
 
 export const getUpdatePermissionsMutationKey = () => ['updatePermissions'] as const;
 
-export const getUpdatePermissionsMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof updatePermissions>>,
-        TError,
-        UpdatePermissionsMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getUpdatePermissionsMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof updatePermissions>>,
+            TError,
+            UpdatePermissionsMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof updatePermissions>>,
     TError,
     UpdatePermissionsMutationVariables,
@@ -482,7 +494,21 @@ export const getUpdatePermissionsMutationOptions = <TError = unknown, TContext =
         return updatePermissions(data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof updatePermissions>>,
+        variables: UpdatePermissionsMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetPermissionsQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type UpdatePermissionsMutationResult = NonNullable<Awaited<ReturnType<typeof updatePermissions>>>;
@@ -498,6 +524,7 @@ export const useUpdatePermissions = <TError = unknown, TContext = unknown>(
             UpdatePermissionsMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -506,7 +533,8 @@ export const useUpdatePermissions = <TError = unknown, TContext = unknown>(
     UpdatePermissionsMutationVariables,
     TContext
 > => {
-    return useMutation(getUpdatePermissionsMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getUpdatePermissionsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getPermissions = (signal?: AbortSignal) => {
@@ -650,9 +678,13 @@ export const resetPermissions = (signal?: AbortSignal) => {
 
 export const getResetPermissionsMutationKey = () => ['resetPermissions'] as const;
 
-export const getResetPermissionsMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext>;
-}): UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext> => {
+export const getResetPermissionsMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext>;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext> => {
     const mutationKey = getResetPermissionsMutationKey();
     const { mutation: mutationOptions } = options
         ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -664,7 +696,21 @@ export const getResetPermissionsMutationOptions = <TError = unknown, TContext = 
         return resetPermissions();
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof resetPermissions>>,
+        variables: void,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetPermissionsQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type ResetPermissionsMutationResult = NonNullable<Awaited<ReturnType<typeof resetPermissions>>>;
@@ -672,10 +718,14 @@ export type ResetPermissionsMutationResult = NonNullable<Awaited<ReturnType<type
 export type ResetPermissionsMutationError = unknown;
 
 export const useResetPermissions = <TError = unknown, TContext = unknown>(
-    options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext> },
+    options?: {
+        mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext>;
+        skipInvalidation?: boolean;
+    },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext> => {
-    return useMutation(getResetPermissionsMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getResetPermissionsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getCurrentUser = (signal?: AbortSignal) => {
@@ -819,14 +869,18 @@ export const resendInvitation = (id: string, signal?: AbortSignal) => {
 
 export const getResendInvitationMutationKey = () => ['resendInvitation'] as const;
 
-export const getResendInvitationMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof resendInvitation>>,
-        TError,
-        ResendInvitationMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getResendInvitationMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof resendInvitation>>,
+            TError,
+            ResendInvitationMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof resendInvitation>>,
     TError,
     ResendInvitationMutationVariables,
@@ -848,7 +902,19 @@ export const getResendInvitationMutationOptions = <TError = unknown, TContext = 
         return resendInvitation(id);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof resendInvitation>>,
+        variables: ResendInvitationMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation ? [] : [queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type ResendInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof resendInvitation>>>;
@@ -864,6 +930,7 @@ export const useResendInvitation = <TError = unknown, TContext = unknown>(
             ResendInvitationMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -872,7 +939,8 @@ export const useResendInvitation = <TError = unknown, TContext = unknown>(
     ResendInvitationMutationVariables,
     TContext
 > => {
-    return useMutation(getResendInvitationMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getResendInvitationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const inviteEmployee = (inviteEmployeeRequest: InviteEmployeeRequest, signal?: AbortSignal) => {
@@ -887,14 +955,18 @@ export const inviteEmployee = (inviteEmployeeRequest: InviteEmployeeRequest, sig
 
 export const getInviteEmployeeMutationKey = () => ['inviteEmployee'] as const;
 
-export const getInviteEmployeeMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof inviteEmployee>>,
-        TError,
-        InviteEmployeeMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getInviteEmployeeMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof inviteEmployee>>,
+            TError,
+            InviteEmployeeMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof inviteEmployee>>,
     TError,
     InviteEmployeeMutationVariables,
@@ -916,7 +988,19 @@ export const getInviteEmployeeMutationOptions = <TError = unknown, TContext = un
         return inviteEmployee(data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof inviteEmployee>>,
+        variables: InviteEmployeeMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation ? [] : [queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type InviteEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof inviteEmployee>>>;
@@ -932,10 +1016,12 @@ export const useInviteEmployee = <TError = unknown, TContext = unknown>(
             InviteEmployeeMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof inviteEmployee>>, TError, InviteEmployeeMutationVariables, TContext> => {
-    return useMutation(getInviteEmployeeMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getInviteEmployeeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getPendingInvitations = (signal?: AbortSignal) => {
@@ -1107,14 +1193,18 @@ export const cancelInvitation = (id: string, signal?: AbortSignal) => {
 
 export const getCancelInvitationMutationKey = () => ['cancelInvitation'] as const;
 
-export const getCancelInvitationMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof cancelInvitation>>,
-        TError,
-        CancelInvitationMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getCancelInvitationMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof cancelInvitation>>,
+            TError,
+            CancelInvitationMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof cancelInvitation>>,
     TError,
     CancelInvitationMutationVariables,
@@ -1136,7 +1226,19 @@ export const getCancelInvitationMutationOptions = <TError = unknown, TContext = 
         return cancelInvitation(id);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof cancelInvitation>>,
+        variables: CancelInvitationMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation ? [] : [queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type CancelInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelInvitation>>>;
@@ -1152,6 +1254,7 @@ export const useCancelInvitation = <TError = unknown, TContext = unknown>(
             CancelInvitationMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1160,7 +1263,8 @@ export const useCancelInvitation = <TError = unknown, TContext = unknown>(
     CancelInvitationMutationVariables,
     TContext
 > => {
-    return useMutation(getCancelInvitationMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getCancelInvitationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const acceptInvitation = (id: string, signal?: AbortSignal) => {
@@ -1241,14 +1345,18 @@ export const updateRoles = (
 
 export const getUpdateRolesMutationKey = () => ['updateRoles'] as const;
 
-export const getUpdateRolesMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof updateRoles>>,
-        TError,
-        UpdateRolesMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<Awaited<ReturnType<typeof updateRoles>>, TError, UpdateRolesMutationVariables, TContext> => {
+export const getUpdateRolesMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof updateRoles>>,
+            TError,
+            UpdateRolesMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<Awaited<ReturnType<typeof updateRoles>>, TError, UpdateRolesMutationVariables, TContext> => {
     const mutationKey = getUpdateRolesMutationKey();
     const { mutation: mutationOptions } = options
         ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -1265,7 +1373,19 @@ export const getUpdateRolesMutationOptions = <TError = unknown, TContext = unkno
         return updateRoles(id, data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof updateRoles>>,
+        variables: UpdateRolesMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation ? [] : [queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type UpdateRolesMutationResult = NonNullable<Awaited<ReturnType<typeof updateRoles>>>;
@@ -1281,10 +1401,12 @@ export const useUpdateRoles = <TError = unknown, TContext = unknown>(
             UpdateRolesMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof updateRoles>>, TError, UpdateRolesMutationVariables, TContext> => {
-    return useMutation(getUpdateRolesMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getUpdateRolesMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getTeam = (params?: GetTeamParams, signal?: AbortSignal) => {
@@ -1424,14 +1546,18 @@ export const deleteEmployee = (id: string, signal?: AbortSignal) => {
 
 export const getDeleteEmployeeMutationKey = () => ['deleteEmployee'] as const;
 
-export const getDeleteEmployeeMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof deleteEmployee>>,
-        TError,
-        DeleteEmployeeMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getDeleteEmployeeMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof deleteEmployee>>,
+            TError,
+            DeleteEmployeeMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof deleteEmployee>>,
     TError,
     DeleteEmployeeMutationVariables,
@@ -1453,7 +1579,19 @@ export const getDeleteEmployeeMutationOptions = <TError = unknown, TContext = un
         return deleteEmployee(id);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof deleteEmployee>>,
+        variables: DeleteEmployeeMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation ? [] : [queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type DeleteEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteEmployee>>>;
@@ -1469,10 +1607,12 @@ export const useDeleteEmployee = <TError = unknown, TContext = unknown>(
             DeleteEmployeeMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof deleteEmployee>>, TError, DeleteEmployeeMutationVariables, TContext> => {
-    return useMutation(getDeleteEmployeeMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getDeleteEmployeeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const onboarding = (onboardingRequest: OnboardingRequest, signal?: AbortSignal) => {
@@ -1487,14 +1627,18 @@ export const onboarding = (onboardingRequest: OnboardingRequest, signal?: AbortS
 
 export const getOnboardingMutationKey = () => ['onboarding'] as const;
 
-export const getOnboardingMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof onboarding>>,
-        TError,
-        OnboardingMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<Awaited<ReturnType<typeof onboarding>>, TError, OnboardingMutationVariables, TContext> => {
+export const getOnboardingMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof onboarding>>,
+            TError,
+            OnboardingMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<Awaited<ReturnType<typeof onboarding>>, TError, OnboardingMutationVariables, TContext> => {
     const mutationKey = getOnboardingMutationKey();
     const { mutation: mutationOptions } = options
         ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -1508,7 +1652,21 @@ export const getOnboardingMutationOptions = <TError = unknown, TContext = unknow
         return onboarding(data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof onboarding>>,
+        variables: OnboardingMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type OnboardingMutationResult = NonNullable<Awaited<ReturnType<typeof onboarding>>>;
@@ -1524,10 +1682,12 @@ export const useOnboarding = <TError = unknown, TContext = unknown>(
             OnboardingMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof onboarding>>, TError, OnboardingMutationVariables, TContext> => {
-    return useMutation(getOnboardingMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getOnboardingMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const updateCustomer = (id: string, updateCustomerRequest: UpdateCustomerRequest, signal?: AbortSignal) => {
@@ -1542,14 +1702,18 @@ export const updateCustomer = (id: string, updateCustomerRequest: UpdateCustomer
 
 export const getUpdateCustomerMutationKey = () => ['updateCustomer'] as const;
 
-export const getUpdateCustomerMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof updateCustomer>>,
-        TError,
-        UpdateCustomerMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getUpdateCustomerMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof updateCustomer>>,
+            TError,
+            UpdateCustomerMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof updateCustomer>>,
     TError,
     UpdateCustomerMutationVariables,
@@ -1571,7 +1735,28 @@ export const getUpdateCustomerMutationOptions = <TError = unknown, TContext = un
         return updateCustomer(id, data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof updateCustomer>>,
+        variables: UpdateCustomerMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [
+                      queryClient.invalidateQueries({
+                          predicate: query =>
+                              [getGetCustomersQueryKey(), getGetCustomerQueryKey(variables.id)].some(queryKey =>
+                                  matchQuery({ queryKey }, query),
+                              ),
+                      }),
+                  ]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type UpdateCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof updateCustomer>>>;
@@ -1587,10 +1772,12 @@ export const useUpdateCustomer = <TError = unknown, TContext = unknown>(
             UpdateCustomerMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof updateCustomer>>, TError, UpdateCustomerMutationVariables, TContext> => {
-    return useMutation(getUpdateCustomerMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getUpdateCustomerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getCustomer = (id: string, signal?: AbortSignal) => {
@@ -1738,14 +1925,18 @@ export const deleteCustomer = (id: string, signal?: AbortSignal) => {
 
 export const getDeleteCustomerMutationKey = () => ['deleteCustomer'] as const;
 
-export const getDeleteCustomerMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof deleteCustomer>>,
-        TError,
-        DeleteCustomerMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getDeleteCustomerMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof deleteCustomer>>,
+            TError,
+            DeleteCustomerMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof deleteCustomer>>,
     TError,
     DeleteCustomerMutationVariables,
@@ -1767,7 +1958,21 @@ export const getDeleteCustomerMutationOptions = <TError = unknown, TContext = un
         return deleteCustomer(id);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof deleteCustomer>>,
+        variables: DeleteCustomerMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type DeleteCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCustomer>>>;
@@ -1783,10 +1988,12 @@ export const useDeleteCustomer = <TError = unknown, TContext = unknown>(
             DeleteCustomerMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof deleteCustomer>>, TError, DeleteCustomerMutationVariables, TContext> => {
-    return useMutation(getDeleteCustomerMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getDeleteCustomerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const registerCustomer = (registerCustomerRequest: RegisterCustomerRequest, signal?: AbortSignal) => {
@@ -1801,14 +2008,18 @@ export const registerCustomer = (registerCustomerRequest: RegisterCustomerReques
 
 export const getRegisterCustomerMutationKey = () => ['registerCustomer'] as const;
 
-export const getRegisterCustomerMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof registerCustomer>>,
-        TError,
-        RegisterCustomerMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getRegisterCustomerMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof registerCustomer>>,
+            TError,
+            RegisterCustomerMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof registerCustomer>>,
     TError,
     RegisterCustomerMutationVariables,
@@ -1830,7 +2041,21 @@ export const getRegisterCustomerMutationOptions = <TError = unknown, TContext = 
         return registerCustomer(data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof registerCustomer>>,
+        variables: RegisterCustomerMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type RegisterCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof registerCustomer>>>;
@@ -1846,6 +2071,7 @@ export const useRegisterCustomer = <TError = unknown, TContext = unknown>(
             RegisterCustomerMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1854,7 +2080,8 @@ export const useRegisterCustomer = <TError = unknown, TContext = unknown>(
     RegisterCustomerMutationVariables,
     TContext
 > => {
-    return useMutation(getRegisterCustomerMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getRegisterCustomerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getCustomers = (params?: GetCustomersParams, signal?: AbortSignal) => {
@@ -2665,14 +2892,18 @@ export const scheduleAppointment = (scheduleAppointmentRequest: ScheduleAppointm
 
 export const getScheduleAppointmentMutationKey = () => ['scheduleAppointment'] as const;
 
-export const getScheduleAppointmentMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof scheduleAppointment>>,
-        TError,
-        ScheduleAppointmentMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getScheduleAppointmentMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof scheduleAppointment>>,
+            TError,
+            ScheduleAppointmentMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof scheduleAppointment>>,
     TError,
     ScheduleAppointmentMutationVariables,
@@ -2694,7 +2925,21 @@ export const getScheduleAppointmentMutationOptions = <TError = unknown, TContext
         return scheduleAppointment(data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof scheduleAppointment>>,
+        variables: ScheduleAppointmentMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetAppointmentsQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type ScheduleAppointmentMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleAppointment>>>;
@@ -2710,6 +2955,7 @@ export const useScheduleAppointment = <TError = unknown, TContext = unknown>(
             ScheduleAppointmentMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -2718,7 +2964,8 @@ export const useScheduleAppointment = <TError = unknown, TContext = unknown>(
     ScheduleAppointmentMutationVariables,
     TContext
 > => {
-    return useMutation(getScheduleAppointmentMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getScheduleAppointmentMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getAppointments = (params: GetAppointmentsParams, signal?: AbortSignal) => {
@@ -2883,14 +3130,18 @@ export const rescheduleAppointment = (
 
 export const getRescheduleAppointmentMutationKey = () => ['rescheduleAppointment'] as const;
 
-export const getRescheduleAppointmentMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof rescheduleAppointment>>,
-        TError,
-        RescheduleAppointmentMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getRescheduleAppointmentMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof rescheduleAppointment>>,
+            TError,
+            RescheduleAppointmentMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof rescheduleAppointment>>,
     TError,
     RescheduleAppointmentMutationVariables,
@@ -2912,7 +3163,21 @@ export const getRescheduleAppointmentMutationOptions = <TError = unknown, TConte
         return rescheduleAppointment(id, data);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof rescheduleAppointment>>,
+        variables: RescheduleAppointmentMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetAppointmentsQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type RescheduleAppointmentMutationResult = NonNullable<Awaited<ReturnType<typeof rescheduleAppointment>>>;
@@ -2928,6 +3193,7 @@ export const useRescheduleAppointment = <TError = unknown, TContext = unknown>(
             RescheduleAppointmentMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -2936,7 +3202,8 @@ export const useRescheduleAppointment = <TError = unknown, TContext = unknown>(
     RescheduleAppointmentMutationVariables,
     TContext
 > => {
-    return useMutation(getRescheduleAppointmentMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getRescheduleAppointmentMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const getAppointment = (id: string, signal?: AbortSignal) => {
@@ -3089,14 +3356,18 @@ export const cancelAppointment = (id: string, signal?: AbortSignal) => {
 
 export const getCancelAppointmentMutationKey = () => ['cancelAppointment'] as const;
 
-export const getCancelAppointmentMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof cancelAppointment>>,
-        TError,
-        CancelAppointmentMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getCancelAppointmentMutationOptions = <TError = unknown, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof cancelAppointment>>,
+            TError,
+            CancelAppointmentMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof cancelAppointment>>,
     TError,
     CancelAppointmentMutationVariables,
@@ -3118,7 +3389,21 @@ export const getCancelAppointmentMutationOptions = <TError = unknown, TContext =
         return cancelAppointment(id);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof cancelAppointment>>,
+        variables: CancelAppointmentMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetAppointmentsQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type CancelAppointmentMutationResult = NonNullable<Awaited<ReturnType<typeof cancelAppointment>>>;
@@ -3134,6 +3419,7 @@ export const useCancelAppointment = <TError = unknown, TContext = unknown>(
             CancelAppointmentMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -3142,5 +3428,6 @@ export const useCancelAppointment = <TError = unknown, TContext = unknown>(
     CancelAppointmentMutationVariables,
     TContext
 > => {
-    return useMutation(getCancelAppointmentMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getCancelAppointmentMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };

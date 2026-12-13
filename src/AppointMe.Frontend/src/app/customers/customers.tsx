@@ -1,5 +1,5 @@
 import { Columns } from './columns';
-import { getGetCustomersQueryKey, useDeleteCustomer, useGetCustomers } from '@/api/client';
+import { useDeleteCustomer, useGetCustomers } from '@/api/client';
 import { Can } from '@/components/auth/can';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import {
@@ -14,7 +14,7 @@ import {
 } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
-import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
 import { ColumnVisibilityState, RowSelectionState, useTable } from '@tanstack/react-table';
 import { PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
@@ -24,7 +24,6 @@ import { Link, useNavigate } from 'react-router';
 export const Customers = () => {
     const navigate = useNavigate();
     const modalDialog = useModalDialog();
-    const queryClient = useQueryClient();
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -46,7 +45,6 @@ export const Customers = () => {
         }
 
         await Promise.all(selectedRows.map(row => deleteCustomer({ id: row.original.id })));
-        await queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
         setRowSelection({});
         toast.add({
             type: 'success',

@@ -1,5 +1,5 @@
 import { Gender } from '@/api/client.schemas';
-import { getGetCustomerQueryKey, getGetCustomersQueryKey, useGetCustomer, useUpdateCustomer } from '@/api/client.ts';
+import { useGetCustomer, useUpdateCustomer } from '@/api/client.ts';
 import { SubmitButton } from '@/components/form';
 import { IModalProps } from '@/components/modal-dialog';
 import { Button, Input } from '@/components/ui';
@@ -15,7 +15,6 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -41,7 +40,6 @@ interface EditCustomerDialogProps extends IModalProps<void> {
 }
 
 export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustomerDialogProps) => {
-    const queryClient = useQueryClient();
     const { data: customer } = useGetCustomer(customerId);
     const { mutateAsync: updateCustomer } = useUpdateCustomer();
 
@@ -66,10 +64,6 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
             id: customerId,
             data,
         });
-        await Promise.all([
-            queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() }),
-            queryClient.invalidateQueries({ queryKey: getGetCustomerQueryKey(customerId) }),
-        ]);
         toast.add({ type: 'success', title: `${customer?.fullName} has been updated.` });
         resolve();
     };

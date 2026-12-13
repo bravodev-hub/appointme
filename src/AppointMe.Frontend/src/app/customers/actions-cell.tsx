@@ -1,6 +1,6 @@
 import { EditCustomerDialog } from './edit-customer-dialog';
 import { CustomerDto } from '@/api/client.schemas';
-import { getGetCustomersQueryKey, useDeleteCustomer } from '@/api/client.ts';
+import { useDeleteCustomer } from '@/api/client.ts';
 import { Can } from '@/components/auth/can';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import {
@@ -12,16 +12,12 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import { EllipsisVerticalIcon } from 'lucide-react';
 
 export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
     const modalDialog = useModalDialog();
-    const queryClient = useQueryClient();
 
-    const { mutateAsync: deleteCustomer } = useDeleteCustomer({
-        mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() }) },
-    });
+    const { mutateAsync: deleteCustomer } = useDeleteCustomer();
 
     return (
         <DropdownMenu>

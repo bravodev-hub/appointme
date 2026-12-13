@@ -2,23 +2,16 @@ import { PermissionEditorProvider } from './permission-editor-context.tsx';
 import { labelForPermission } from './permission-labels.ts';
 import { PermissionMatrix } from './permission-matrix.tsx';
 import { usePermissionEditor } from './use-permission-editor.ts';
-import {
-    getGetPermissionsQueryKey,
-    useGetPermissions,
-    useResetPermissions,
-    useUpdatePermissions,
-} from '@/api/client.ts';
+import { useGetPermissions, useResetPermissions, useUpdatePermissions } from '@/api/client.ts';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { useNavigationGuard } from '@/hooks';
-import { useQueryClient } from '@tanstack/react-query';
 import { SearchIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
 
 export const Permissions = () => {
-    const queryClient = useQueryClient();
     const { data, isLoading } = useGetPermissions();
     const { mutateAsync: savePermissions, isPending: isSaving } = useUpdatePermissions();
     const { mutateAsync: resetPermissions, isPending: isResetting } = useResetPermissions();
@@ -56,7 +49,6 @@ export const Permissions = () => {
 
     const handleSave = async () => {
         await savePermissions({ data: { grants: editor.buildGrants() } });
-        await queryClient.invalidateQueries({ queryKey: getGetPermissionsQueryKey() });
         editor.reset();
         toast.add({ type: 'success', title: 'Permissions saved.' });
     };
@@ -75,7 +67,6 @@ export const Permissions = () => {
         }
 
         await resetPermissions();
-        await queryClient.invalidateQueries({ queryKey: getGetPermissionsQueryKey() });
         editor.reset();
         toast.add({ type: 'success', title: 'Permissions reset to defaults.' });
     };

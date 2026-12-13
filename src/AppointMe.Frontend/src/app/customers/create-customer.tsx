@@ -1,4 +1,4 @@
-import { getGetCustomersQueryKey, useRegisterCustomer } from '@/api/client';
+import { useRegisterCustomer } from '@/api/client';
 import { Gender } from '@/api/client.schemas.ts';
 import { SubmitButton } from '@/components/form';
 import { Button, Input } from '@/components/ui';
@@ -6,7 +6,6 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import * as z from 'zod';
@@ -23,7 +22,6 @@ type CreateCustomerFormValues = z.infer<typeof formSchema>;
 
 export const CreateCustomer = () => {
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
     const { mutateAsync: registerCustomer } = useRegisterCustomer();
 
     const { control, formState, handleSubmit } = useForm<CreateCustomerFormValues>({
@@ -48,7 +46,6 @@ export const CreateCustomer = () => {
                 gender: data.gender ?? null,
             },
         });
-        await queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
         toast.add({ type: 'success', title: 'Customer created successfully' });
         void navigate('/customers');
     };

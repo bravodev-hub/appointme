@@ -1,7 +1,7 @@
 import { RoleCheckboxGroup } from './role-checkbox-group';
 import { roleSchema } from './roles';
 import { Role, TeamMemberDto } from '@/api/client.schemas.ts';
-import { getGetTeamQueryKey, useUpdateRoles } from '@/api/client.ts';
+import { useUpdateRoles } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { SubmitButton } from '@/components/form';
 import { IModalProps } from '@/components/modal-dialog';
@@ -17,7 +17,6 @@ import {
 import { FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
@@ -32,15 +31,8 @@ interface EditEmployeeRolesDialogProps extends IModalProps<void> {
 }
 
 export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmployeeRolesDialogProps) => {
-    const queryClient = useQueryClient();
     const canManageOwners = usePermission('employees:manage_owners');
-    const { mutateAsync: updateRoles } = useUpdateRoles({
-        mutation: {
-            onSuccess: async () => {
-                await queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() });
-            },
-        },
-    });
+    const { mutateAsync: updateRoles } = useUpdateRoles();
 
     const { control, formState, handleSubmit, setError } = useForm<EditRolesFormValues>({
         resolver: zodResolver(formSchema),

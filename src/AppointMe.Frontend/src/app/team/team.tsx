@@ -1,7 +1,7 @@
 import { Columns } from './columns';
 import { InviteEmployeeDialog } from './invite-employee-dialog';
 import { TeamMemberType } from '@/api/client.schemas.ts';
-import { getGetTeamQueryKey, useCancelInvitation, useDeleteEmployee, useGetTeam } from '@/api/client.ts';
+import { useCancelInvitation, useDeleteEmployee, useGetTeam } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { Can } from '@/components/auth/can';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
@@ -17,7 +17,7 @@ import {
 } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
-import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
 import { RowSelectionState, useTable } from '@tanstack/react-table';
 import { PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
@@ -25,7 +25,6 @@ import { Fragment, useState } from 'react';
 
 export const Team = () => {
     const modalDialog = useModalDialog();
-    const queryClient = useQueryClient();
     const { mutateAsync: cancelInvitation } = useCancelInvitation();
     const { mutateAsync: deleteEmployee } = useDeleteEmployee();
     const canRemove = usePermission('employees:remove');
@@ -104,7 +103,6 @@ export const Team = () => {
                 ),
             );
 
-            await queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() });
             setRowSelection({});
 
             const count = selectedRows.length;

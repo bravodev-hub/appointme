@@ -1,6 +1,6 @@
 import { EditEmployeeRolesDialog } from './edit-employee-roles-dialog';
 import { TeamMemberDto, TeamMemberType } from '@/api/client.schemas.ts';
-import { getGetTeamQueryKey, useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client.ts';
+import { useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { Can } from '@/components/auth/can';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
@@ -16,27 +16,19 @@ import {
     TooltipTrigger,
 } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import { EllipsisVerticalIcon } from 'lucide-react';
 
 export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const modalDialog = useModalDialog();
-    const queryClient = useQueryClient();
 
     const canUpdateRoles = usePermission('employees:update_roles');
     const canResend = usePermission('invitations:resend');
     const canRemoveEmployee = usePermission('employees:remove');
     const canCancelInvitation = usePermission('invitations:cancel');
 
-    const { mutateAsync: cancelInvitation } = useCancelInvitation({
-        mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() }) },
-    });
-    const { mutateAsync: resendInvitation } = useResendInvitation({
-        mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() }) },
-    });
-    const { mutateAsync: deleteEmployee } = useDeleteEmployee({
-        mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() }) },
-    });
+    const { mutateAsync: cancelInvitation } = useCancelInvitation();
+    const { mutateAsync: resendInvitation } = useResendInvitation();
+    const { mutateAsync: deleteEmployee } = useDeleteEmployee();
 
     const isInvitation = row.original.type === TeamMemberType.Invitation;
     const canRemove = isInvitation ? canCancelInvitation : canRemoveEmployee;

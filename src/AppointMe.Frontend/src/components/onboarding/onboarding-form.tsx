@@ -12,13 +12,12 @@ import {
     SelectValue,
     Spinner,
 } from '../ui';
-import { getGetCurrentUserQueryKey, useOnboarding } from '@/api/client';
+import { useOnboarding } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { ComponentProps, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -54,7 +53,6 @@ function getOffsetMinutes(timeZone: string, date = new Date()): number {
 }
 export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
     const timeZones = useMemo(
         () =>
             Intl.supportedValuesOf('timeZone')
@@ -86,7 +84,6 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
     const onSubmit = async (data: OnboardingFormValues) => {
         try {
             await onboarding({ data });
-            await queryClient.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() });
             void navigate('/');
         } catch {
             setError('root', {

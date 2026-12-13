@@ -1,7 +1,7 @@
 import { RoleCheckboxGroup } from './role-checkbox-group';
 import { roleSchema } from './roles';
 import { Role } from '@/api/client.schemas.ts';
-import { getGetTeamQueryKey, useInviteEmployee } from '@/api/client.ts';
+import { useInviteEmployee } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { SubmitButton } from '@/components/form';
 import { IModalProps } from '@/components/modal-dialog';
@@ -18,7 +18,6 @@ import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -33,15 +32,8 @@ const formSchema = z.object({
 type InviteFormValues = z.infer<typeof formSchema>;
 
 export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) => {
-    const queryClient = useQueryClient();
     const canManageOwners = usePermission('employees:manage_owners');
-    const { mutateAsync: inviteEmployee } = useInviteEmployee({
-        mutation: {
-            onSuccess: async () => {
-                await queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() });
-            },
-        },
-    });
+    const { mutateAsync: inviteEmployee } = useInviteEmployee();
     const { control, formState, handleSubmit, setError, reset } = useForm<InviteFormValues>({
         resolver: zodResolver(formSchema),
         mode: 'onTouched',

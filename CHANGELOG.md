@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Mutations invalidate their queries by configuration.** `mutationInvalidates` in
+  `orval.config.ts` lists what each mutation makes stale, and the generated hooks do the
+  invalidation. The eleven components that called `queryClient.invalidateQueries` after a
+  mutation no longer do; only the two "invalidate everything" calls (switching company,
+  accepting an invitation) remain.
 - **Events drop the `Event` suffix.** `CustomerRegisteredEvent`, `CustomerUpdatedEvent`,
   `CustomerDeletedEvent`, `AppointmentScheduledEvent`, `AppointmentRescheduledEvent`,
   `AppointmentCancelledEvent` and `UserRegisteredEvent` lose it, matching the Organizations
