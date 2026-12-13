@@ -129,6 +129,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **No antiforgery errors from platform probes.** The antiforgery cookies are issued only on HTTPS
+  requests. App Service probes a starting container over plain HTTP, and each probe failed with
+  "the current request is not an SSL request" because the cookies are secure-only.
 - **Demo seeding no longer loses work or floods the log.** Seeding a demo company projects 150
   attendees at once and every event updates the same `DemoSeedingSaga`; the updates collided
   (`SagaConcurrencyException`), the failed events were not retried, so part of the demo

@@ -23,6 +23,26 @@ public class AntiforgeryMiddlewareTests
     }
 
     [Fact]
+    public async Task should_not_issue_request_token_cookie_over_plain_http()
+    {
+        var context = CreateContext(HttpMethods.Get, "/");
+        context.Request.Scheme = "http";
+        var antiforgery = new FakeAntiforgery();
+        var nextInvoked = false;
+        var middleware = CreateMiddleware(antiforgery, out _, _ =>
+        {
+            nextInvoked = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(0, antiforgery.GetAndStoreTokensCalls);
+        Assert.Empty(context.Response.Headers.SetCookie.ToString());
+        Assert.True(nextInvoked);
+    }
+
+    [Fact]
     public async Task should_not_issue_request_token_cookie_on_unsafe_method()
     {
         var context = CreateContext(HttpMethods.Post, "/api/v1/customers");
@@ -145,6 +165,7 @@ public class AntiforgeryMiddlewareTests
     {
         var context = new DefaultHttpContext();
         context.Request.Method = method;
+        context.Request.Scheme = "https";
         context.Request.Path = path;
         return context;
     }

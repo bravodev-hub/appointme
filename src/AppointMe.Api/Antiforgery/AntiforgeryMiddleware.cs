@@ -20,7 +20,10 @@ public class AntiforgeryMiddleware(
         {
             // Issued on every GET (not just once) because tokens are bound to the authenticated
             // identity — the SPA's first GET after login/logout refreshes the pair automatically.
-            if (HttpMethods.IsGet(context.Request.Method))
+            // Only over HTTPS: both cookies are secure-only, and the antiforgery system throws when asked
+            // to issue them on a plain HTTP request. Those come from the hosting platform probing the
+            // container directly (App Service warm-up), never from a browser, which is redirected first.
+            if (HttpMethods.IsGet(context.Request.Method) && context.Request.IsHttps)
             {
                 IssueRequestTokenCookie(context);
             }
