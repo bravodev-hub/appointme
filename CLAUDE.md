@@ -63,7 +63,8 @@ dotnet test src/AppointMe.Architecture.Tests   # Architecture rules only
 ### Architecture tests
 
 `src/AppointMe.Architecture.Tests` turns the conventions in this file into failing tests: module
-boundaries, endpoint and handler shape, where Dapper may be used, value-object construction, event naming
+boundaries, endpoint and handler shape, where Dapper may be used and that its repositories take the
+company, value-object construction, event naming
 and permission declarations. A failure lists every offending type and says what the rule wants.
 Fix the code; do not add an exception to the test. Modules are found by convention (an assembly
 with a matching `.Contracts` assembly), so a new module is covered without editing a rule.
@@ -82,9 +83,9 @@ has a `should_find_…` test, because a rule over an empty set passes without ch
 A compiler or analyzer warning fails the build, locally and in CI (`TreatWarningsAsErrors` in
 `Directory.Build.props`; only NuGet advisories stay warnings). The .NET analyzers run at
 `latest-recommended`, and `.editorconfig` raises the style rules the build enforces: file-scoped
-namespaces, formatting, unused usings and private members, primary constructors, target-typed `new`
+namespaces, unused usings and private members, primary constructors, target-typed `new`
 and collection expressions (`[.. items]`, not `.ToList()`). `dotnet format AppointMe.sln --severity warn`
-fixes most findings. Fix the code; switch a rule off in `.editorconfig` only when it contradicts a
+fixes most findings. Whitespace and line layout are left to the IDE's formatter; the build does not check them. Fix the code; switch a rule off in `.editorconfig` only when it contradicts a
 convention in this file, with a comment saying which. Migrations are marked as generated code and are
 not analyzed.
 
@@ -220,6 +221,7 @@ Customers/
 Slice rules:
 - Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`.
 - Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
+- A public method of a Dapper repository ends with `CompanyId companyId, CancellationToken cancellationToken`. EF Core reads are scoped by the `DbContext` query filter; hand-written SQL has no such net, so the signature is the guard. The test checks the signature only: the `WHERE [CompanyId] = @CompanyId` is still yours to write.
 - Events (domain and integration) are sealed records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`).
 - A command that another project sends (the API's `DemoSeedingSaga`, another module) lives in the module's `Contracts` project under `<Feature>/Commands/`, next to `Events/`; its handler stays in the slice. Commands used only inside the module stay in their slice.
 - `AppointMe.Api` uses a module only through its `Configuration` namespace (the `Add…Module()` registration) and its `Contracts`. A module registers its own services; the API never names a module's internal type.

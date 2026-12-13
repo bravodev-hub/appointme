@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Contracts` project only; `Contracts` projects and aggregates use no EF Core, ASP.NET Core or
   Dapper; endpoints are `internal sealed` and implement `IEndpoint`; handlers are sealed, with
   `HandleAsync` for asynchronous methods and `Handle` for synchronous ones; Dapper appears only
-  in `Database` namespaces; a value object's unvalidated
+  in `Database` namespaces, and a public repository method ends with
+  `CompanyId companyId, CancellationToken cancellationToken`; a value object's unvalidated
   constructor is called only from `Database` namespaces; events are sealed and carry no `Event`
   suffix; permissions are declared where discovery finds them; the API uses a module only through
   its `Configuration` namespace and its `Contracts`. Modules are found by convention,
@@ -22,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Strict code analysis.** A warning now fails the build (`TreatWarningsAsErrors`; NuGet
   advisories stay warnings). The .NET analyzers run at `latest-recommended` and `.editorconfig`
-  enforces file-scoped namespaces, formatting, unused usings and private members, primary
+  enforces file-scoped namespaces, unused usings and private members, primary
   constructors, target-typed `new` and collection expressions. Existing code was brought in line:
   imports sorted, `.ToList()` / `.ToArray()` replaced by collection expressions,
   `AggregateRoot.Events` is a property, `InvokeForCompany` lost its unused `timeout` parameter.

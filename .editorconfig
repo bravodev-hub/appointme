@@ -28,8 +28,10 @@ dotnet_separate_import_directive_groups = false
 csharp_style_namespace_declarations = file_scoped
 dotnet_diagnostic.IDE0161.severity = warning
 
-# Formatting
-dotnet_diagnostic.IDE0055.severity = warning
+# Formatting is not enforced by the build. The compiler's formatter (IDE0055) has no per-construct
+# settings and disagrees with the IDE's on list patterns and object initializers, so the two would
+# fight over the same lines. The IDE formats from the settings at the top of this file.
+dotnet_diagnostic.IDE0055.severity = none
 
 # Unused code
 dotnet_diagnostic.IDE0005.severity = warning
