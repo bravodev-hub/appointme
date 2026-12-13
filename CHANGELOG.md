@@ -129,6 +129,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **No more failing saga query after the Wolverine 7 upgrade.** `DemoSeedingSaga` is registered
+  with `AddSagaType`, so Wolverine upgrades its table at startup. Before, a table created by
+  Wolverine 6 kept its old shape until the saga was next used, and the new open-saga metric
+  failed every minute with `Invalid column name 'completed_at'`.
 - **Telemetry reaches Application Insights.** The API exports traces, metrics and logs
   through the Azure Monitor exporter when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set, and
   over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (Aspire sets it for its dashboard); with

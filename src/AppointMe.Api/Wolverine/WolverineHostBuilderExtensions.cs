@@ -1,3 +1,4 @@
+using AppointMe.Api.Demo;
 using AppointMe.Api.Wolverine.HandlerContext;
 using AppointMe.Shared.Domain;
 using AppointMe.Shared.Domain.Errors;
@@ -8,6 +9,7 @@ using Wolverine.AzureServiceBus;
 using Wolverine.Attributes;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.ErrorHandling;
+using Wolverine.RDBMS;
 using Wolverine.SqlServer;
 
 [assembly: WolverineModule]
@@ -46,6 +48,11 @@ public static class HostBuilderExtensions
 
                 options.Durability.MessageStorageSchemaName = "wolverine";
                 options.Durability.MessageIdentity = MessageIdentity.IdAndDestination;
+
+                // Registering the saga makes its table part of the storage Wolverine creates and upgrades at
+                // startup. Otherwise the table is only touched on the saga's first use, while the open-saga
+                // metric queries it every minute from the start and fails on a table an older Wolverine created.
+                options.AddSagaType<DemoSeedingSaga>();
 
                 options.Policies.Add<TenantContextPolicy>();
                 options.Policies.Add<DomainEventContextPolicy>();
