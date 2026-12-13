@@ -29,8 +29,9 @@ cd Contoso.Booking/src/Contoso.Booking.Aspire
 dotnet run
 ```
 
-Aspire starts SQL Server, Keycloak, Mailpit, the API and the frontend. It also
-applies the migrations and seeds demo data. The app comes up on https://localhost:5173.
+Aspire starts SQL Server, Keycloak, Mailpit, the API and the frontend, and applies the
+migrations. Demo data is seeded for each company you create. The app comes up on
+https://localhost:5173.
 The generated `README.md` lists the seeded demo login, which is named after your project.
 
 ## What's inside
@@ -41,8 +42,9 @@ The generated `README.md` lists the seeded demo login, which is named after your
   Keycloak runs locally, and Entra External ID is used for the Azure deployment.
 - **Multi-tenancy**: company resolution per request, with tenant filters on both the
   EF Core and the Dapper paths.
-- **CQRS + DDD**: EF Core aggregates and domain events for writes, Dapper for reads,
-  and Wolverine messaging over a durable SQL transport.
+- **CQRS + DDD**: EF Core aggregates and domain events for writes, Dapper for reads
+  where hand-written SQL earns its place, and Wolverine messaging over a durable SQL
+  transport.
 - **Permissions**: auto-discovered and role-based, with per-company overrides.
 - **Typed frontend**: React 19, TanStack Query hooks, and TypeScript types generated
   from the OpenAPI spec.

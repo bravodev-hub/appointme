@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-13
+
+The **.NET 11 and guardrails** release. Every project moves to .NET 11 and C# 15, with
+Wolverine 7, Aspire 17 and EF Core 11, and `Identity` and `Principal` become C# unions. The
+conventions now enforce themselves: architecture tests fail on a broken module boundary or a
+misshapen slice, and a compiler or analyzer warning fails the build. The API gains health
+endpoints, telemetry reaches Application Insights, and the UI components move from Radix UI to
+Base UI.
+
+Upgrading a running deployment: events lost their `Event` suffix and two commands moved to
+`Contracts` projects, so outbox messages of those types still in flight at deploy time go to
+dead letters. Let the queues drain first.
+
+```bash
+dotnet new install BravoDev.AppointMe.Templates::1.4.0
+```
+
 ### Added
 
 - **Architecture tests.** `src/AppointMe.Architecture.Tests` (ArchUnitNET 0.13.5 plus reflection)
@@ -490,7 +507,8 @@ Core writes and Dapper reads; Wolverine domain events over a durable SQL transpo
 auto-discovered permission system; a typed React frontend generated from the OpenAPI spec; and
 a one-command .NET Aspire local stack.
 
-[Unreleased]: https://github.com/bravodev-hub/appointme/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/bravodev-hub/appointme/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/bravodev-hub/appointme/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bravodev-hub/appointme/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/bravodev-hub/appointme/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/bravodev-hub/appointme/compare/v1.1.0...v1.2.0

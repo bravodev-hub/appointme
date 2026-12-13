@@ -31,9 +31,9 @@ cd src/AppointMe.Aspire && dotnet run
 Or open the solution in Visual Studio or Rider, set `AppointMe.Aspire` as the
 startup project, and run it.
 
-.NET Aspire starts SQL Server, Keycloak, Mailpit, the API and the frontend, applies
-database migrations, and seeds demo data. The frontend comes up on
-https://localhost:5173.
+.NET Aspire starts SQL Server, Keycloak, Mailpit, the API and the frontend, and applies
+database migrations. Demo data is seeded for each company you create. The frontend comes
+up on https://localhost:5173.
 
 ### Demo user
 
@@ -77,9 +77,11 @@ Oxc — the Oxc plugin from the JetBrains Marketplace, or VS Code's
 - **Auth** — OIDC with a hybrid scheme: JWT Bearer for the API, cookies for browser
   flows. Keycloak locally, Entra External ID for the Azure deployment.
 - **Multi-tenancy** — company resolution via header/claim, EF Core query filters on
-  the command path, Dapper reads carrying the tenant predicate by convention.
-- **CQRS + DDD** — EF Core aggregates and domain events for writes, Dapper for reads,
-  Wolverine for async messaging over a durable SQL transport.
+  everything read through a `DbContext`, and Dapper repositories that take the company
+  as a required parameter (an architecture test enforces it).
+- **CQRS + DDD** — EF Core aggregates and domain events for writes, Dapper for reads
+  where hand-written SQL earns its place, Wolverine for async messaging over a durable
+  SQL transport.
 - **Permissions** — auto-discovered, role-based, with default grant policies.
 - **Business dashboard** — KPIs, trends, staff load and a peak-hours heatmap.
 - **Typed frontend** — TanStack Query hooks and TypeScript types generated from the

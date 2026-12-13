@@ -304,6 +304,6 @@ public class PermissionResolverTests
 
 When running via Aspire:
 - **SQL Server**: localhost:60740 (sa/Password1)
-- **Keycloak**: http://localhost:8082 (admin/admin)
+- **Keycloak**: https://localhost:8082 (admin/admin)
 - **Mailpit SMTP**: localhost:1026, Web UI: http://localhost:8026
 - **Frontend**: https://localhost:5173
