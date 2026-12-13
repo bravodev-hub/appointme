@@ -10,7 +10,7 @@ public record Role(string Name)
     public static readonly Role Receptionist = new("Receptionist");
 
     public static IReadOnlyCollection<Role> BuiltIn { get; } = [Owner, Manager, Staff, Receptionist];
-    public static IReadOnlyCollection<Role> Configurable { get; } = BuiltIn.Where(role => role is not SystemRole).ToArray();
+    public static IReadOnlyCollection<Role> Configurable { get; } = [.. BuiltIn.Where(role => role is not SystemRole)];
 }
 
 public static class RoleFactory

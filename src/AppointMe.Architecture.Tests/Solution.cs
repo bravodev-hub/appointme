@@ -1,8 +1,8 @@
 using System.Reflection;
 using AppointMe.Api.HealthChecks;
 using ArchUnitNET.Domain;
-using ArchUnitNET.Loader;
 using ArchUnitNET.Domain.Dependencies;
+using ArchUnitNET.Loader;
 using Assembly = System.Reflection.Assembly;
 using Type = System.Type;
 
@@ -21,7 +21,7 @@ internal static class Solution
     public static Assembly Shared { get; } = All.Single(assembly => assembly.ShortName == $"{RootName}.Shared");
 
     public static IReadOnlyList<Assembly> Contracts { get; } =
-        All.Where(assembly => assembly.ShortName.EndsWith(ContractsSuffix, StringComparison.Ordinal)).ToArray();
+        [.. All.Where(assembly => assembly.ShortName.EndsWith(ContractsSuffix, StringComparison.Ordinal))];
 
     public static IReadOnlyList<Assembly> Modules { get; } =
     [

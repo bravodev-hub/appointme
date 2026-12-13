@@ -4,11 +4,11 @@ using AppointMe.Crm.Customers.Database;
 using AppointMe.Crm.Customers.SeedDemoCustomers;
 using AppointMe.Crm.Customers.TopUpDemoCustomers;
 using AppointMe.Crm.Database;
-using AppointMe.Shared.Configuration;
-using AppointMe.Shared.Jobs;
 using AppointMe.Shared.Authorization.Permissions;
+using AppointMe.Shared.Configuration;
 using AppointMe.Shared.Database;
 using AppointMe.Shared.Database.Migrations;
+using AppointMe.Shared.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine.Attributes;
 

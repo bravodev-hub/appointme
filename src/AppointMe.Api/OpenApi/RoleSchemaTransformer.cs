@@ -15,10 +15,9 @@ public class RoleSchemaTransformer : IOpenApiSchemaTransformer
         if (typeof(Role).IsAssignableFrom(type))
         {
             schema.Type = JsonSchemaType.String;
-            schema.Enum = Role.BuiltIn
+            schema.Enum = [.. Role.BuiltIn
                 .Where(type.IsInstanceOfType)
-                .Select(JsonNode (role) => JsonValue.Create(role.Name))
-                .ToList();
+                .Select(JsonNode (role) => JsonValue.Create(role.Name))];
             return;
         }
 

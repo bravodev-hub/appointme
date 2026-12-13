@@ -74,6 +74,6 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
         var commandDefinition = new CommandDefinition(template.RawSql, template.Parameters,
             cancellationToken: cancellationToken);
         var results = await connection.QueryAsync<AppointmentDto>(commandDefinition);
-        return results.ToList();
+        return [.. results];
     }
 }

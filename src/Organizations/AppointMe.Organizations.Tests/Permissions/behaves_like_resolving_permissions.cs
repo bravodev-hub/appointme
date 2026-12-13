@@ -16,7 +16,7 @@ public abstract class behaves_like_resolving_permissions : Specification
             )
         ]);
 
-    protected IReadOnlySet<Permission> Result = null!;
+    protected IReadOnlySet<Permission> Result { get; private set; } = null!;
 
     protected virtual IReadOnlySet<Role> Roles => new HashSet<Role>();
     protected virtual IEnumerable<RolePermissionOverride> Overrides => [];
@@ -29,6 +29,6 @@ public abstract class behaves_like_resolving_permissions : Specification
 
     private sealed class TestDefaultGrants(params IEnumerable<RolePermissionGrant> defaultGrants) : IDefaultGrantPolicy
     {
-        public IReadOnlyCollection<RolePermissionGrant> DefaultGrants => defaultGrants.ToArray();
+        public IReadOnlyCollection<RolePermissionGrant> DefaultGrants => [.. defaultGrants];
     }
 }

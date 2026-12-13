@@ -11,6 +11,6 @@ public sealed class GetServiceProvidersQueryHandler(ServiceProvidersRepository r
         principal.Require(AppointmentPermissions.View);
 
         var providers = await repository.GetAll(companyId, cancellationToken);
-        return providers.Select(provider => provider.Enrich()).ToList();
+        return [.. providers.Select(provider => provider.Enrich())];
     }
 }

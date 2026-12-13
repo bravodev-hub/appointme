@@ -3,22 +3,19 @@ using AppointMe.Shared.Authorization.Roles;
 
 namespace AppointMe.Shared.Authorization.Permissions;
 
-public sealed class PermissionRegistry
+public sealed class PermissionRegistry(
+    IEnumerable<Permission> permissions,
+    IEnumerable<IDefaultGrantPolicy> grantPolicies)
 {
-    private readonly Dictionary<string, Permission> _permissionsByCode;
-    private readonly Dictionary<Role, HashSet<Permission>> _defaultGrants;
+    private readonly Dictionary<string, Permission> _permissionsByCode =
+        permissions.ToDictionary(permission => permission.Code);
 
-    public PermissionRegistry(IEnumerable<Permission> permissions, IEnumerable<IDefaultGrantPolicy> grantPolicies)
-    {
-        _permissionsByCode = permissions.ToDictionary(permission => permission.Code);
-
-        _defaultGrants = grantPolicies
-            .SelectMany(policy => policy.DefaultGrants)
-            .GroupBy(permissionGrant => permissionGrant.Role)
-            .ToDictionary(
-                group => group.Key,
-                group => group.SelectMany(x => x.Permissions).ToHashSet());
-    }
+    private readonly Dictionary<Role, HashSet<Permission>> _defaultGrants = grantPolicies
+        .SelectMany(policy => policy.DefaultGrants)
+        .GroupBy(permissionGrant => permissionGrant.Role)
+        .ToDictionary(
+            group => group.Key,
+            group => group.SelectMany(grant => grant.Permissions).ToHashSet());
 
     public bool Contains(string code) => _permissionsByCode.ContainsKey(code);
 

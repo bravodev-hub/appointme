@@ -51,6 +51,6 @@ public sealed class DashboardRepository(IDbConnectionFactory connectionFactory)
             ScheduledStatus = nameof(AppointmentStatus.Scheduled)
         }, cancellationToken: cancellationToken);
         var results = await connection.QueryAsync<DashboardAppointmentRow>(commandDefinition);
-        return results.ToList();
+        return [.. results];
     }
 }

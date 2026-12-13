@@ -163,14 +163,19 @@ public class AntiforgeryMiddlewareTests
 
     private static DefaultHttpContext CreateContext(string method, string path)
     {
-        var context = new DefaultHttpContext();
-        context.Request.Method = method;
-        context.Request.Scheme = "https";
-        context.Request.Path = path;
+        var context = new DefaultHttpContext
+        {
+            Request =
+            {
+                Method = method,
+                Scheme = "https",
+                Path = path
+            }
+        };
         return context;
     }
 
-    private class FakeAntiforgery : IAntiforgery
+    private sealed class FakeAntiforgery : IAntiforgery
     {
         public int ValidateRequestCalls { get; private set; }
         public int GetAndStoreTokensCalls { get; private set; }
@@ -201,7 +206,7 @@ public class AntiforgeryMiddlewareTests
         public void SetCookieTokenAndHeader(HttpContext httpContext) => throw new NotSupportedException();
     }
 
-    private class FakeProblemDetailsService : IProblemDetailsService
+    private sealed class FakeProblemDetailsService : IProblemDetailsService
     {
         public ProblemDetailsContext? WrittenContext { get; private set; }
 

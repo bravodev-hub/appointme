@@ -77,6 +77,26 @@ subject's class (or a new class in `Modules/`, `Slices/`, `DataAccess/` or `Doma
 LINQ method chain that selects the offenders and ends in `Rule.HasNoViolations`. Each class also
 has a `should_find_…` test, because a rule over an empty set passes without checking anything.
 
+### Code analysis
+
+A compiler or analyzer warning fails the build, locally and in CI (`TreatWarningsAsErrors` in
+`Directory.Build.props`; only NuGet advisories stay warnings). The .NET analyzers run at
+`latest-recommended`, and `.editorconfig` raises the style rules the build enforces: file-scoped
+namespaces, formatting, unused usings and private members, primary constructors, target-typed `new`
+and collection expressions (`[.. items]`, not `.ToList()`). `dotnet format AppointMe.sln --severity warn`
+fixes most findings. Fix the code; switch a rule off in `.editorconfig` only when it contradicts a
+convention in this file, with a comment saying which. Migrations are marked as generated code and are
+not analyzed.
+
+Unused parameters are reported only on non-public methods. A handler method's parameters are a
+declaration to Wolverine even when the body ignores them: the message parameter selects the message
+type, and `CompanyId` / `Principal` attach the middleware that requires and loads them
+(`AppointMe.Api/Wolverine/HandlerContext`). Removing an "unused" `CompanyId` removes the
+active-company check and the tenant stamp on outgoing messages.
+
+`///` comments on request and response types flow into the OpenAPI document and from there into the
+generated frontend client as JSDoc, so changing one is a contract change (`/regenerate-api`).
+
 ### Releasing
 
 `main` is the development branch: pushes and PRs build, test and run the template

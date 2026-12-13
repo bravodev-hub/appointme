@@ -1,4 +1,4 @@
-    using AppointMe.Organizations.Database;
+using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Settings.Permissions.Database;
 using AppointMe.Shared.Authorization.Permissions;
 
@@ -22,7 +22,7 @@ public sealed class GetPermissionsQueryHandler(PermissionRegistry registry, Orga
             .Select(permissionGroup => new PermissionGroupDto
             {
                 Name = permissionGroup.Key,
-                Permissions = permissionGroup
+                Permissions = [.. permissionGroup
                     .OrderBy(permission => permission.Action, StringComparer.Ordinal)
                     .Select(permission => new PermissionDto
                     {
@@ -41,17 +41,17 @@ public sealed class GetPermissionsQueryHandler(PermissionRegistry registry, Orga
                                     IsOverridden = hasOverride,
                                 };
                             })
-                    }).ToArray()
+                    })]
             });
 
         return new GetPermissionsResponse
         {
-            Roles = Role.BuiltIn.Select(role => new RoleDefinitionDto
+            Roles = [.. Role.BuiltIn.Select(role => new RoleDefinitionDto
             {
                 Role = role,
                 AllowsPermissionOverrides = role is not SystemRole
-            }).ToArray(),
-            Groups = permissionGroups.ToArray()
+            })],
+            Groups = [.. permissionGroups]
         };
     }
 }

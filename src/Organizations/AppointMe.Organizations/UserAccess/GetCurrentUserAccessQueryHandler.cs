@@ -2,7 +2,7 @@ namespace AppointMe.Organizations.UserAccess;
 
 public sealed class GetCurrentUserAccessQueryHandler
 {
-    public GetCurrentUserAccessResponse Handle(GetCurrentUserAccessQuery query, Principal principal)
+    public static GetCurrentUserAccessResponse Handle(GetCurrentUserAccessQuery query, Principal principal)
     {
         if (principal is not UserPrincipal userPrincipal)
         {
@@ -12,8 +12,8 @@ public sealed class GetCurrentUserAccessQueryHandler
         return new GetCurrentUserAccessResponse
         {
             CompanyId = userPrincipal.CompanyId.Value,
-            Roles = userPrincipal.Roles.Select(role => role.Name).ToArray(),
-            Permissions = userPrincipal.Permissions.Select(permission => permission.Code).ToArray()
+            Roles = [.. userPrincipal.Roles.Select(role => role.Name)],
+            Permissions = [.. userPrincipal.Permissions.Select(permission => permission.Code)]
         };
     }
 }

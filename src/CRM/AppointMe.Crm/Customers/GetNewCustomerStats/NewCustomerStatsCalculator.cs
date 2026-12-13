@@ -31,12 +31,11 @@ public static class NewCustomerStatsCalculator
             .GroupBy(registration => StatsBucketing.BucketStartFor(registration, bucket, timeZone))
             .ToDictionary(group => group.Key, group => group.Count());
 
-        return StatsBucketing.EnumerateBucketStarts(period, bucket, timeZone)
+        return [.. StatsBucketing.EnumerateBucketStarts(period, bucket, timeZone)
             .Select(bucketStart => new NewCustomerBucketDto
             {
                 BucketStart = bucketStart,
                 Count = countsByBucket.GetValueOrDefault(bucketStart)
-            })
-            .ToList();
+            })];
     }
 }

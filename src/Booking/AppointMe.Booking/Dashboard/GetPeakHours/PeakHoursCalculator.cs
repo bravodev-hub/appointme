@@ -24,9 +24,11 @@ public static class PeakHoursCalculator
             .Select(weekdayIndex => new PeakHoursDayDto
             {
                 IsoWeekday = weekdayIndex + 1,
-                HourlyAverages = Enumerable.Range(0, 24)
-                    .Select(hour => Math.Round(counts[weekdayIndex, hour] / weeks, 1))
-                    .ToList()
+                HourlyAverages =
+                [
+                    .. Enumerable.Range(0, 24)
+                        .Select(hour => Math.Round(counts[weekdayIndex, hour] / weeks, 1))
+                ]
             })
             .ToList();
 

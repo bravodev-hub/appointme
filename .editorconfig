@@ -23,3 +23,50 @@ csharp_prefer_braces = true:warning
 csharp_place_attribute_on_same_line = false
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
+
+# Namespaces
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Formatting
+dotnet_diagnostic.IDE0055.severity = warning
+
+# Unused code
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+# Only non-public methods: a public handler method declares what Wolverine supplies through its
+# parameters (the message type, CompanyId, Principal), whether or not the body reads them.
+dotnet_code_quality_unused_parameters = non_public
+dotnet_diagnostic.IDE0060.severity = warning
+
+# Modern syntax
+dotnet_diagnostic.IDE0090.severity = warning
+dotnet_diagnostic.IDE0290.severity = warning
+
+# Collection expressions
+dotnet_style_prefer_collection_expression = when_types_loosely_match
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0301.severity = warning
+dotnet_diagnostic.IDE0302.severity = warning
+dotnet_diagnostic.IDE0303.severity = warning
+dotnet_diagnostic.IDE0304.severity = warning
+dotnet_diagnostic.IDE0305.severity = warning
+
+# Rules that contradict this codebase's naming
+# CA1716: the shared kernel's namespace ends in 'Shared', a keyword only in Visual Basic.
+dotnet_diagnostic.CA1716.severity = none
+# CA1711: event handlers end in 'EventHandler' and permissions in 'Permission' by convention.
+dotnet_diagnostic.CA1711.severity = none
+
+[**/*.Tests/**.cs]
+# Test methods are snake_case.
+dotnet_diagnostic.CA1707.severity = none
+# Test data builders keep an instance Build() so every builder reads the same: Create.Thing.Build().
+dotnet_diagnostic.CA1822.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true

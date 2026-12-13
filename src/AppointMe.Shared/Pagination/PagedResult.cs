@@ -17,7 +17,7 @@ public static class PagingResultExtensions
         {
             return new PagedResult<T>
             {
-                Items = items.ToArray(),
+                Items = [.. items],
                 TotalCount = totalCount,
                 Page = pagination.Page,
                 Limit = pagination.Limit

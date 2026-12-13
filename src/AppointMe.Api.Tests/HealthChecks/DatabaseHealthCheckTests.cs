@@ -33,7 +33,7 @@ public class DatabaseHealthCheckTests
         Registration = new HealthCheckRegistration("database", healthCheck, HealthStatus.Unhealthy, tags: null)
     };
 
-    private class FailingConnectionFactory(Exception exception) : IDbConnectionFactory
+    private sealed class FailingConnectionFactory(Exception exception) : IDbConnectionFactory
     {
         public Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken) =>
             Task.FromException<IDbConnection>(exception);

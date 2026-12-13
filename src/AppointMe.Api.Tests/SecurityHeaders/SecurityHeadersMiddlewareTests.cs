@@ -96,7 +96,7 @@ public class SecurityHeadersMiddlewareTests
         return (context, responseFeature);
     }
 
-    private class CapturingResponseFeature : IHttpResponseFeature
+    private sealed class CapturingResponseFeature : IHttpResponseFeature
     {
         private readonly List<(Func<object, Task> Callback, object State)> _onStartingCallbacks = [];
 

@@ -34,7 +34,7 @@ public static class UpdateEmployeeRoles
                 }
             }
 
-            employee.Roles = roles.ToList();
+            employee.Roles = [.. roles];
             employee.Raise(new EmployeeRolesUpdated(
                 employee.Id.Value,
                 employee.CompanyId.Value,

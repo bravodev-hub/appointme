@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace AppointMe.Shared.Domain;
 
 public abstract record AggregateRoot
@@ -7,5 +9,7 @@ public abstract record AggregateRoot
         Events.Add(@event);
     }
 
-    public readonly List<IDomainEvent> Events = [];
+    // Not persisted: Wolverine publishes these when the unit of work is saved.
+    [NotMapped]
+    public List<IDomainEvent> Events { get; } = [];
 }

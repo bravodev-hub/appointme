@@ -88,18 +88,20 @@ public static class DashboardStatsCalculator
             .GroupBy(row => StatsBucketing.BucketStartFor(row.Start, bucket, timeZone))
             .ToDictionary(group => group.Key, group => group.ToList());
 
-        return StatsBucketing.EnumerateBucketStarts(period, bucket, timeZone)
-            .Select(bucketStart =>
-            {
-                var bucketRows = rowsByBucket.GetValueOrDefault(bucketStart, []);
-                return new TrendBucketDto
+        return
+        [
+            .. StatsBucketing.EnumerateBucketStarts(period, bucket, timeZone)
+                .Select(bucketStart =>
                 {
-                    BucketStart = bucketStart,
-                    Appointments = bucketRows.Count(row => row.Status == AppointmentStatus.Scheduled),
-                    Cancellations = bucketRows.Count(row => row.Status == AppointmentStatus.Cancelled)
-                };
-            })
-            .ToList();
+                    var bucketRows = rowsByBucket.GetValueOrDefault(bucketStart, []);
+                    return new TrendBucketDto
+                    {
+                        BucketStart = bucketStart,
+                        Appointments = bucketRows.Count(row => row.Status == AppointmentStatus.Scheduled),
+                        Cancellations = bucketRows.Count(row => row.Status == AppointmentStatus.Cancelled)
+                    };
+                })
+        ];
     }
 
     private static IReadOnlyList<StaffLoadDto> BuildStaffLoad(
@@ -112,21 +114,23 @@ public static class DashboardStatsCalculator
             .GroupBy(row => row.ProviderId)
             .ToDictionary(group => group.Key, group => group.ToList());
 
-        return providers
-            .Select(provider =>
-            {
-                var providerRows = scheduledByProvider.GetValueOrDefault(provider.Id, []);
-                return new StaffLoadDto
+        return
+        [
+            .. providers
+                .Select(provider =>
                 {
-                    ProviderId = provider.Id,
-                    Name = provider.Enrich().FullName ?? string.Empty,
-                    Bookings = providerRows.Count,
-                    BookedMinutes = (int)providerRows.Sum(row => (row.End - row.Start).TotalMinutes),
-                    CapacityMinutes = capacityPerProviderMinutes
-                };
-            })
-            .OrderByDescending(staff => staff.Bookings)
-            .ThenBy(staff => staff.Name)
-            .ToList();
+                    var providerRows = scheduledByProvider.GetValueOrDefault(provider.Id, []);
+                    return new StaffLoadDto
+                    {
+                        ProviderId = provider.Id,
+                        Name = provider.Enrich().FullName ?? string.Empty,
+                        Bookings = providerRows.Count,
+                        BookedMinutes = (int)providerRows.Sum(row => (row.End - row.Start).TotalMinutes),
+                        CapacityMinutes = capacityPerProviderMinutes
+                    };
+                })
+                .OrderByDescending(staff => staff.Bookings)
+                .ThenBy(staff => staff.Name, StringComparer.Ordinal)
+        ];
     }
 }

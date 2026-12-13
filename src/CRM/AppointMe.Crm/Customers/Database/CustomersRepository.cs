@@ -85,6 +85,6 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
                 To = range.End
             }, cancellationToken: cancellationToken);
         var results = await connection.QueryAsync<DateTimeOffset>(commandDefinition);
-        return results.ToList();
+        return [.. results];
     }
 }

@@ -31,7 +31,7 @@ public sealed class GetTeamQueryHandler(TeamRepository repository, Organizations
                 Initials = personName?.Initials,
                 IsCurrentUser = identity is UserIdentity user && user.Id.Value == member.UserId,
                 IsPrimaryOwner = company.IsPrimaryOwner(employeeId),
-                LockedRoles = company.LockedRolesFor(employeeId).ToArray()
+                LockedRoles = [.. company.LockedRolesFor(employeeId)]
             };
         });
 

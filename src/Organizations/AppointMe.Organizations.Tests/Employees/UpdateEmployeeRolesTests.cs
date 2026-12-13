@@ -121,7 +121,7 @@ public class UpdateEmployeeRolesTests
     {
         var employee = EmployeeWithRoles(Role.Staff);
 
-        employee.UpdateRoles(new HashSet<Role> { Role.Staff, new Role("Groomer") }, new HashSet<Role>(),
+        employee.UpdateRoles(new HashSet<Role> { Role.Staff, new("Groomer") }, new HashSet<Role>(),
             canManageSystemRoles: false);
 
         Assert.Equivalent(new[] { Role.Staff, new Role("Groomer") }, employee.Roles, strict: true);

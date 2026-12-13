@@ -15,10 +15,9 @@ public class PermissionSchemaTransformer(IEnumerable<Permission> permissions) : 
         }
 
         schema.Type = JsonSchemaType.String;
-        schema.Enum = permissions
+        schema.Enum = [.. permissions
             .Where(permission => context.JsonTypeInfo.Type.IsInstanceOfType(permission))
-            .Select(JsonNode (permission) => JsonValue.Create(permission.Code))
-            .ToList();
+            .Select(JsonNode (permission) => JsonValue.Create(permission.Code))];
 
         return Task.CompletedTask;
     }

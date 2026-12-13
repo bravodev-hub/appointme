@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its `Configuration` namespace and its `Contracts`. Modules are found by convention,
   so a new module is covered without editing a rule.
 
+- **Strict code analysis.** A warning now fails the build (`TreatWarningsAsErrors`; NuGet
+  advisories stay warnings). The .NET analyzers run at `latest-recommended` and `.editorconfig`
+  enforces file-scoped namespaces, formatting, unused usings and private members, primary
+  constructors, target-typed `new` and collection expressions. Existing code was brought in line:
+  imports sorted, `.ToList()` / `.ToArray()` replaced by collection expressions,
+  `AggregateRoot.Events` is a property, `InvokeForCompany` lost its unused `timeout` parameter.
+  `///` comments on DTOs now appear in the OpenAPI document and in the generated client.
+
 - **Health endpoints.** `GET /alive` answers as soon as the process is up and checks no
   dependency; `GET /health` also requires the database to answer a query within 5 seconds and
   returns 503 otherwise. Both are anonymous, return only `Healthy` / `Unhealthy`, and are left

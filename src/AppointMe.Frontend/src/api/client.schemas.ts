@@ -153,7 +153,9 @@ export interface GetNewCustomerStatsResponse {
 }
 
 export interface PeakHoursDayDto {
+    /** 1 = Monday … 7 = Sunday. */
     isoWeekday: number;
+    /** 24 entries; index is the hour of day in the company time zone. */
     hourlyAverages: number[];
 }
 
