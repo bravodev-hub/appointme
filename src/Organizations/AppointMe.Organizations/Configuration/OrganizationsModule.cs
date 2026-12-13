@@ -40,6 +40,7 @@ public static class OrganizationsModule
                     new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
                 .AddScoped<TeamRepository>()
                 .AddScoped<UserPrincipalFactory>()
+                .AddScoped<ICurrentPrincipalResolver, CurrentPrincipalResolver>()
                 .AddScoped<RolePermissionOverridesCache>()
                 .AddScoped<ICompanyRehydrationSource, CompanyRehydrationSource>()
                 .AddScoped<IEmployeeRehydrationSource, EmployeeRehydrationSource>()

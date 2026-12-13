@@ -1,3 +1,3 @@
-namespace AppointMe.Booking.Appointments.SeedDemoAppointments;
+namespace AppointMe.Booking.Contracts.Appointments.Commands;
 
 public sealed record SeedDemoAppointmentsCommand(Guid AttendeeId, int Count);

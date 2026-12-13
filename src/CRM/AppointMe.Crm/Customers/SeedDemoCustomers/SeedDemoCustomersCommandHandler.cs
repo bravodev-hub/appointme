@@ -1,3 +1,4 @@
+using AppointMe.Crm.Contracts.Customers.Commands;
 using AppointMe.Crm.Database;
 using Microsoft.Extensions.Logging;
 

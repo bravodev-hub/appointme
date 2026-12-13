@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `HandleAsync` for asynchronous methods and `Handle` for synchronous ones; Dapper appears only
   in `Database` namespaces; a value object's unvalidated
   constructor is called only from `Database` namespaces; events are sealed and carry no `Event`
-  suffix; permissions are declared where discovery finds them. Modules are found by convention,
+  suffix; permissions are declared where discovery finds them; the API uses a module only through
+  its `Configuration` namespace and its `Contracts`. Modules are found by convention,
   so a new module is covered without editing a rule.
 
 - **Health endpoints.** `GET /alive` answers as soon as the process is up and checks no
@@ -37,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drained.
 - **Handlers follow one shape.** The Booking projection handlers are now `sealed`, and every
   asynchronous handler method is `HandleAsync` (nine were `Handle`).
+- **The API no longer reaches into module internals.** `SeedDemoCustomersCommand` and
+  `SeedDemoAppointmentsCommand` move to `Crm.Contracts` and `Booking.Contracts` (under
+  `Commands/`), `ClaimsPrincipalExtensions` moves to `Identity.Contracts`, and
+  `AddOrganizationsModule()` registers `CurrentPrincipalResolver` itself. The two commands
+  change namespace, so the note above about draining queues applies to them as well.
 - **The template smoke test no longer pins a test count.** `EXPECTED_TOTAL_TESTS` is gone; the
   script requires every test project in the generated solution to report a result, with at
   least one test each and none failed or skipped.

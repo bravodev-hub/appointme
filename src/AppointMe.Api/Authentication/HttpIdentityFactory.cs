@@ -1,5 +1,4 @@
 using AppointMe.Identity.Contracts.Identity;
-using AppointMe.Identity.Users;
 
 namespace AppointMe.Api.Authentication;
 

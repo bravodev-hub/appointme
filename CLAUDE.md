@@ -201,6 +201,8 @@ Slice rules:
 - Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`.
 - Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
 - Events (domain and integration) are sealed records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`).
+- A command that another project sends (the API's `DemoSeedingSaga`, another module) lives in the module's `Contracts` project under `<Feature>/Commands/`, next to `Events/`; its handler stays in the slice. Commands used only inside the module stay in their slice.
+- `AppointMe.Api` uses a module only through its `Configuration` namespace (the `Add…Module()` registration) and its `Contracts`. A module registers its own services; the API never names a module's internal type.
 - Event handlers live in the slice whose domain operation they invoke (e.g. `CustomerRegisteredEventHandler` sits in `CreateAttendee/` because it calls `Attendee.Create`), **not** in a shared `Handlers/` folder.
 - Domain operations on aggregates are expressed as extension methods co-located with the slice (`extension(Aggregate)` for factories, `extension(Aggregate instance)` for mutators) — see `RegisterCustomer.cs`, `UpdateCustomer.cs`, `DeleteCustomer.cs`.
 - Use CRUD-style verbs (`Create`, `Update`, `Delete`) for projection/synchronization slices, and domain-specific verbs (`Register`, `Schedule`, `Cancel`) for slices that own business intent on the source aggregate.

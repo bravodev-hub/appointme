@@ -1,4 +1,3 @@
-using AppointMe.Organizations.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 
 namespace AppointMe.Api.Authorization;
@@ -9,7 +8,6 @@ public static class AuthorizationServiceCollectionExtensions
     {
         services
             .AddSingleton<ICurrentPrincipal, CurrentPrincipal>()
-            .AddScoped<ICurrentPrincipalResolver, CurrentPrincipalResolver>()
             .AddScoped<IAuthorizationHandler, RegisteredUserAuthorizationHandler>()
             .AddScoped<IAuthorizationHandler, SuperAdminAuthorizationHandler>()
             .AddSingleton<PermissionRegistry>();

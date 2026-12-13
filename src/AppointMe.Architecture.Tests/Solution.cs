@@ -12,7 +12,7 @@ internal static class Solution
 {
     private const string ContractsSuffix = ".Contracts";
 
-    private static Assembly Api { get; } = typeof(HealthCheckExtensions).Assembly;
+    public static Assembly Api { get; } = typeof(HealthCheckExtensions).Assembly;
 
     private static string RootName { get; } = Api.ShortName[..Api.ShortName.LastIndexOf('.')];
 

@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using AppointMe.Shared.Domain.Common;
+using AppointMe.Shared.Domain.Errors;
 
-namespace AppointMe.Identity.Users;
+namespace AppointMe.Identity.Contracts.Identity;
 
 public static class ClaimsPrincipalExtensions
 {
@@ -8,13 +10,13 @@ public static class ClaimsPrincipalExtensions
     {
         public AuthenticatedUser ToAuthenticatedUser()
         {
-            var subject = claimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier)
+            var subject = claimsPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value
                           ?? throw new AccessDeniedException("Missing subject claim");
 
-            var name = claimsPrincipal.FindFirstValue(ClaimTypes.Name)
+            var name = claimsPrincipal.FindFirst(ClaimTypes.Name)?.Value
                        ?? throw new AccessDeniedException("Missing name claim");
 
-            var email = claimsPrincipal.FindFirstValue(ClaimTypes.Email)
+            var email = claimsPrincipal.FindFirst(ClaimTypes.Email)?.Value
                         ?? throw new AccessDeniedException("Missing email claim");
 
             return new AuthenticatedUser

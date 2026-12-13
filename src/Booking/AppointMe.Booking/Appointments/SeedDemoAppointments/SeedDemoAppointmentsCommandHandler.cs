@@ -1,3 +1,4 @@
+using AppointMe.Booking.Contracts.Appointments.Commands;
 using AppointMe.Booking.Attendees;
 using AppointMe.Booking.Database;
 using Microsoft.Extensions.Logging;

@@ -1,7 +1,7 @@
-using AppointMe.Booking.Appointments.SeedDemoAppointments;
+using AppointMe.Booking.Contracts.Appointments.Commands;
 using AppointMe.Booking.Contracts.Attendees.Events;
 using AppointMe.Booking.Contracts.ServiceProviders.Events;
-using AppointMe.Crm.Customers.SeedDemoCustomers;
+using AppointMe.Crm.Contracts.Customers.Commands;
 using AppointMe.Organizations.Contracts.Companies.Events;
 using Wolverine;
 using Wolverine.Persistence.Sagas;
