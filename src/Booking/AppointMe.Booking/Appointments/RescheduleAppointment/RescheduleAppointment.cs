@@ -17,7 +17,7 @@ public static class RescheduleAppointment
             appointment.ProviderId = providerId;
             appointment.Period = period;
 
-            var appointmentRescheduledEvent = new AppointmentRescheduledEvent(appointment.Id.Value,
+            var appointmentRescheduledEvent = new AppointmentRescheduled(appointment.Id.Value,
                 appointment.CompanyId.Value,
                 providerId.Value,
                 period.Start,

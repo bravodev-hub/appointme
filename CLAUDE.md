@@ -57,7 +57,25 @@ module directory, `migrations list` does not), so don't rely on it.
 dotnet test                                    # All tests
 dotnet test src/CRM/AppointMe.Crm.Tests        # Single test project
 dotnet test --filter "FullyQualifiedName~TestName"  # Single test
+dotnet test src/AppointMe.Architecture.Tests   # Architecture rules only
 ```
+
+### Architecture tests
+
+`src/AppointMe.Architecture.Tests` turns the conventions in this file into failing tests: module
+boundaries, endpoint and handler shape, where Dapper may be used, value-object construction, event naming
+and permission declarations. A failure lists every offending type and says what the rule wants.
+Fix the code; do not add an exception to the test. Modules are found by convention (an assembly
+with a matching `.Contracts` assembly), so a new module is covered without editing a rule.
+`Solution.cs` holds that discovery; structural checks use reflection and dependency checks use
+ArchUnitNET, which also sees what lambdas and async methods touch.
+
+The tests are grouped by subject, one class per subject and one assertion per test, so a failure
+names the broken rule on its own: `Domain/EventTests.should_be_sealed`,
+`Slices/HandlerTests.should_name_asynchronous_methods_HandleAsync`. Add a rule as a new test in the
+subject's class (or a new class in `Modules/`, `Slices/`, `DataAccess/` or `Domain/`), written as a
+LINQ method chain that selects the offenders and ends in `Rule.HasNoViolations`. Each class also
+has a `should_find_…` test, because a rule over an empty set passes without checking anything.
 
 ### Releasing
 
@@ -104,14 +122,15 @@ and structurally compares `git ls-files` against the packed nupkg in both
 directions. CI runs it on every PR (`.github/workflows/template.yml`) and
 publishes on a `v*` tag.
 
-Three literal baselines inside that script move with the app, not with the
-template — an otherwise unrelated PR can legitimately push any of them out of
-date: the `appointment` occurrence count (`EXPECTED_APPOINTMENT`), the
-generated solution's test count (`EXPECTED_TOTAL_TESTS`), and the
-`appointment`-named path count (`EXPECTED_APPOINTMENT_PATHS`). Adding a test,
-touching booking code, or adding a file under that domain word will fail the
-smoke test against one of these three; the failure message names which
-constant to bump. That is the fix — it is not evidence the rename broke.
+Two literal baselines inside that script move with the app, not with the
+template — an otherwise unrelated PR can legitimately push either of them out of
+date: the `appointment` occurrence count (`EXPECTED_APPOINTMENT`) and the
+`appointment`-named path count (`EXPECTED_APPOINTMENT_PATHS`). Touching booking
+code or adding a file under that domain word will fail the smoke test against one
+of them; the failure message names which constant to bump. That is the fix — it
+is not evidence the rename broke. Tests have no baseline: the script requires
+every test project in the generated solution to report a result, with at least
+one test each and none failed or skipped.
 
 **Never replace a bare occurrence of the lowercase brand token.** It is chosen to
 be a strict prefix of the domain word `appointment` — the aggregate, the
@@ -179,6 +198,9 @@ Customers/
 ```
 
 Slice rules:
+- Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`.
+- Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
+- Events (domain and integration) are sealed records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`).
 - Event handlers live in the slice whose domain operation they invoke (e.g. `CustomerRegisteredEventHandler` sits in `CreateAttendee/` because it calls `Attendee.Create`), **not** in a shared `Handlers/` folder.
 - Domain operations on aggregates are expressed as extension methods co-located with the slice (`extension(Aggregate)` for factories, `extension(Aggregate instance)` for mutators) — see `RegisterCustomer.cs`, `UpdateCustomer.cs`, `DeleteCustomer.cs`.
 - Use CRUD-style verbs (`Create`, `Update`, `Delete`) for projection/synchronization slices, and domain-specific verbs (`Register`, `Schedule`, `Cancel`) for slices that own business intent on the source aggregate.
@@ -202,7 +224,7 @@ Slice rules:
 
 **CQRS Pattern**:
 - Writes use Entity Framework Core
-- Reads use Dapper with `IDbConnectionFactory`
+- Reads use Dapper with `IDbConnectionFactory` where hand-written SQL earns its place (paging, search, unions, reporting); a simple read may use EF Core directly
 
 **Authentication**: Hybrid auth scheme (JWT Bearer for API calls, Cookies for browser flows) with Keycloak.
 
@@ -233,7 +255,7 @@ The same rule applies inside event handlers that build projections from cross-mo
 
 ### Naming Conventions
 
-**Async suffix**: In async-only APIs, asynchronous behavior is implicit; the `Async` suffix is used only to disambiguate from synchronous alternatives.
+**Async suffix**: In async-only APIs, asynchronous behavior is implicit; the `Async` suffix is used only to disambiguate from synchronous alternatives. Handler methods are the exception: Wolverine's `HandleAsync` / `Handle` pair is exactly that disambiguation.
 
 **Lambda parameters**: Use full, descriptive names — not one- or two-letter abbreviations. Prefer `appointment => appointment.Id` over `a => a.Id`, `customer => customer.Name` over `c => c.Name`. Applies especially to EF `IEntityTypeConfiguration`, LINQ chains, and converter lambdas. Exceptions: single-char names are fine when the lambda is purely structural and the identifier carries no domain meaning (e.g. `x => x` in a trivial selector), but default to the full name.
 

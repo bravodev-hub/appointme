@@ -4,9 +4,9 @@ using AppointMe.Organizations.Contracts.Employees.Events;
 
 namespace AppointMe.Booking.ServiceProviders.ReconcileServiceProviders;
 
-public class EmployeeRolesUpdatedEventHandler(BookingDbContext dbContext, ServiceProviderSynchronizer synchronizer)
+public sealed class EmployeeRolesUpdatedEventHandler(BookingDbContext dbContext, ServiceProviderSynchronizer synchronizer)
 {
-    public async Task Handle(EmployeeRolesUpdated @event, CancellationToken cancellationToken)
+    public async Task HandleAsync(EmployeeRolesUpdated @event, CancellationToken cancellationToken)
     {
         var snapshot = new EmployeeSnapshot(
             EmployeeId: @event.EmployeeId,

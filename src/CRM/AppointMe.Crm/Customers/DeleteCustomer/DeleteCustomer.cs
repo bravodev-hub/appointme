@@ -9,7 +9,7 @@ public static class DeleteCustomer
         public void Delete()
         {
             customer.IsDeleted = true;
-            customer.Raise(new CustomerDeletedEvent(customer.Id.Value, customer.CompanyId.Value));
+            customer.Raise(new CustomerDeleted(customer.Id.Value, customer.CompanyId.Value));
         }
     }
 }

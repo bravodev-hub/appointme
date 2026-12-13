@@ -18,7 +18,7 @@ public static class RegisterUser
                 RegisteredAt = registrationDate,
                 IsDeleted = false
             };
-            user.Raise(new UserRegisteredEvent(user.Id.Value));
+            user.Raise(new UserRegistered(user.Id.Value));
             return user;
         }
     }

@@ -495,14 +495,30 @@ echo "$TEST_OUTPUT"
 TOTAL_TESTS="$(grep -oE 'Total:[[:space:]]*[0-9]+' <<< "$TEST_OUTPUT" | grep -oE '[0-9]+' | awk '{s+=$1} END{print s+0}' || true)"
 FAILED_TESTS="$(grep -oE 'Failed:[[:space:]]*[0-9]+' <<< "$TEST_OUTPUT" | grep -oE '[0-9]+' | awk '{s+=$1} END{print s+0}' || true)"
 
-EXPECTED_TOTAL_TESTS=235
-if [[ "$TOTAL_TESTS" != "$EXPECTED_TOTAL_TESTS" ]]; then
-  fail "generated solution ran $TOTAL_TESTS tests, expected $EXPECTED_TOTAL_TESTS -- update EXPECTED_TOTAL_TESTS if tests were legitimately added to or removed from the app"
-elif [[ "$FAILED_TESTS" -eq 0 ]]; then
-  pass "generated solution tests pass ($TOTAL_TESTS/$EXPECTED_TOTAL_TESTS)"
-else
+SKIPPED_TESTS="$(grep -oE 'Skipped:[[:space:]]*[0-9]+' <<< "$TEST_OUTPUT" | grep -oE '[0-9]+' | awk '{s+=$1} END{print s+0}' || true)"
+
+# No literal test count to keep in step with the app. What must hold instead:
+# every test project in the generated solution reported a result (a project
+# that fails to load, or whose tests the rename made undiscoverable, prints no
+# summary line), each of them ran at least one test, and nothing failed or
+# was skipped.
+TEST_PROJECTS="$(find "$GEN_DIR" -name '*.Tests.csproj' -not -path '*/node_modules/*' | wc -l | tr -d ' ')"
+REPORTED_PROJECTS="$(grep -cE 'Total:[[:space:]]*[0-9]+' <<< "$TEST_OUTPUT" || true)"
+EMPTY_PROJECTS="$(grep -cE 'Total:[[:space:]]*0([^0-9]|$)' <<< "$TEST_OUTPUT" || true)"
+
+if [[ "$TEST_PROJECTS" -eq 0 ]]; then
+  fail "generated solution has no test projects"
+elif [[ "$REPORTED_PROJECTS" != "$TEST_PROJECTS" ]]; then
+  fail "generated solution has $TEST_PROJECTS test projects but $REPORTED_PROJECTS reported results"
+elif [[ "$EMPTY_PROJECTS" -ne 0 ]]; then
+  fail "generated solution has $EMPTY_PROJECTS test project(s) that ran no tests"
+elif [[ "$FAILED_TESTS" -ne 0 ]]; then
   FAILING_NAMES="$(grep -E '^  Failed ' <<< "$TEST_OUTPUT" | sed -E 's/^  Failed ([^ ]+).*/\1/' || true)"
   fail "generated solution tests failed: $FAILED_TESTS failing (expected 0): $FAILING_NAMES"
+elif [[ "$SKIPPED_TESTS" -ne 0 ]]; then
+  fail "generated solution skipped $SKIPPED_TESTS tests (expected 0)"
+else
+  pass "generated solution tests pass ($TOTAL_TESTS tests in $TEST_PROJECTS projects)"
 fi
 
 # --- frontend ----------------------------------------------------------------

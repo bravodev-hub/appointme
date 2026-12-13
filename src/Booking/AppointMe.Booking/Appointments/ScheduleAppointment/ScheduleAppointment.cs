@@ -28,7 +28,7 @@ public static class ScheduleAppointment
                 ScheduledAt = scheduledAt
             };
 
-            var appointmentScheduledEvent = new AppointmentScheduledEvent(appointment.Id.Value, companyId.Value,
+            var appointmentScheduledEvent = new AppointmentScheduled(appointment.Id.Value, companyId.Value,
                 providerId.Value, attendeeId.Value, period.Start, period.End, notes?.Value);
             appointment.Raise(appointmentScheduledEvent);
 

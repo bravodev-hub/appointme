@@ -4,9 +4,9 @@ using AppointMe.Crm.Contracts.Customers.Events;
 
 namespace AppointMe.Booking.Attendees.ReconcileAttendees;
 
-public class CustomerDeletedEventHandler(BookingDbContext dbContext)
+public sealed class CustomerDeletedEventHandler(BookingDbContext dbContext)
 {
-    public async Task Handle(CustomerDeletedEvent @event, CancellationToken cancellationToken)
+    public async Task HandleAsync(CustomerDeleted @event, CancellationToken cancellationToken)
     {
         var attendee = await dbContext.Attendees
             .IgnoreQueryFilters()

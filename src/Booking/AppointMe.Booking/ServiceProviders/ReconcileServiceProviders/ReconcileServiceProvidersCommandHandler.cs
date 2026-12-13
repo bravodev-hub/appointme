@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AppointMe.Booking.ServiceProviders.ReconcileServiceProviders;
 
-public partial class ReconcileServiceProvidersCommandHandler(
+public sealed partial class ReconcileServiceProvidersCommandHandler(
     BookingDbContext dbContext,
     IEmployeeRehydrationSource employeeSource,
     ServiceProviderSynchronizer synchronizer,

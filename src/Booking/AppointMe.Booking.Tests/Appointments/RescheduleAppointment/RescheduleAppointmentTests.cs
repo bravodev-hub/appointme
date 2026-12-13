@@ -31,7 +31,7 @@ public class RescheduleAppointmentTests
         Assert.Equal(originalNotes, appointment.Notes);
         Assert.Equal(originalScheduledAt, appointment.ScheduledAt);
 
-        var @event = appointment.Events.OfType<AppointmentRescheduledEvent>().Single();
+        var @event = appointment.Events.OfType<AppointmentRescheduled>().Single();
         Assert.Equal(appointment.Id.Value, @event.AppointmentId);
         Assert.Equal(originalCompanyId.Value, @event.CompanyId);
         Assert.Equal(newProviderId.Value, @event.ProviderId);

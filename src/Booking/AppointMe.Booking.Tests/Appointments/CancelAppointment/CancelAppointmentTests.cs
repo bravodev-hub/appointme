@@ -14,7 +14,7 @@ public class CancelAppointmentTests
 
         Assert.Equal(AppointmentStatus.Cancelled, appointment.Status);
 
-        var @event = appointment.Events.OfType<AppointmentCancelledEvent>().Single();
+        var @event = appointment.Events.OfType<AppointmentCancelled>().Single();
         Assert.Equal(appointment.Id.Value, @event.AppointmentId);
         Assert.Equal(appointment.CompanyId.Value, @event.CompanyId);
     }

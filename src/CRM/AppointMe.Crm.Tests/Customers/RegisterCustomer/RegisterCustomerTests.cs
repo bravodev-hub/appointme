@@ -28,7 +28,7 @@ public class RegisterCustomerTests
         Assert.Equal(email, customer.Email);
         Assert.Equal(registrationDate, customer.RegistrationDate);
 
-        var @event = customer.Events.OfType<CustomerRegisteredEvent>().Single();
+        var @event = customer.Events.OfType<CustomerRegistered>().Single();
         Assert.Equal(customer.Id.Value, @event.CustomerId);
         Assert.Equal(companyId.Value, @event.CompanyId);
         Assert.Equal("John", @event.FirstName);

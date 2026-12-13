@@ -21,7 +21,7 @@ public static class RegisterCustomer
                 IsDeleted = false
             };
 
-            customer.Raise(new CustomerRegisteredEvent(
+            customer.Raise(new CustomerRegistered(
                 customer.Id.Value, companyId.Value,
                 name.FirstName, name.LastName, dateOfBirth?.Value, email?.Value));
 

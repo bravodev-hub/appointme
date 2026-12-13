@@ -3,7 +3,7 @@ using AppointMe.Shared.Domain;
 
 namespace AppointMe.Organizations.Contracts.Employees.Events;
 
-public record EmployeeRolesUpdated(
+public sealed record EmployeeRolesUpdated(
     Guid EmployeeId,
     Guid CompanyId,
     string FirstName,

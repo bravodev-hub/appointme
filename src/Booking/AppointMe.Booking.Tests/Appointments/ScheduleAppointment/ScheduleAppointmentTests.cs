@@ -30,7 +30,7 @@ public class ScheduleAppointmentTests
         Assert.Equal(AppointmentStatus.Scheduled, appointment.Status);
         Assert.Equal(scheduledAt, appointment.ScheduledAt);
 
-        var @event = appointment.Events.OfType<AppointmentScheduledEvent>().Single();
+        var @event = appointment.Events.OfType<AppointmentScheduled>().Single();
         Assert.Equal(appointment.Id.Value, @event.AppointmentId);
         Assert.Equal(companyId.Value, @event.CompanyId);
         Assert.Equal(providerId.Value, @event.ProviderId);
@@ -52,7 +52,7 @@ public class ScheduleAppointmentTests
 
         Assert.Null(appointment.Notes);
 
-        var @event = appointment.Events.OfType<AppointmentScheduledEvent>().Single();
+        var @event = appointment.Events.OfType<AppointmentScheduled>().Single();
         Assert.Null(@event.Notes);
     }
 }

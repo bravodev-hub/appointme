@@ -15,7 +15,7 @@ public static class CancelAppointment
 
             appointment.Status = AppointmentStatus.Cancelled;
 
-            appointment.Raise(new AppointmentCancelledEvent(appointment.Id.Value, appointment.CompanyId.Value));
+            appointment.Raise(new AppointmentCancelled(appointment.Id.Value, appointment.CompanyId.Value));
         }
     }
 }

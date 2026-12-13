@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Architecture tests.** `src/AppointMe.Architecture.Tests` (ArchUnitNET 0.13.5 plus reflection)
+  enforces what `CLAUDE.md` only described: a module reaches another module through its
+  `Contracts` project only; `Contracts` projects and aggregates use no EF Core, ASP.NET Core or
+  Dapper; endpoints are `internal sealed` and implement `IEndpoint`; handlers are sealed, with
+  `HandleAsync` for asynchronous methods and `Handle` for synchronous ones; Dapper appears only
+  in `Database` namespaces; a value object's unvalidated
+  constructor is called only from `Database` namespaces; events are sealed and carry no `Event`
+  suffix; permissions are declared where discovery finds them. Modules are found by convention,
+  so a new module is covered without editing a rule.
+
 - **Health endpoints.** `GET /alive` answers as soon as the process is up and checks no
   dependency; `GET /health` also requires the database to answer a query within 5 seconds and
   returns 503 otherwise. Both are anonymous, return only `Healthy` / `Unhealthy`, and are left
@@ -17,6 +27,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/health` instead of the SPA page.
 
 ### Changed
+
+- **Events drop the `Event` suffix.** `CustomerRegisteredEvent`, `CustomerUpdatedEvent`,
+  `CustomerDeletedEvent`, `AppointmentScheduledEvent`, `AppointmentRescheduledEvent`,
+  `AppointmentCancelledEvent` and `UserRegisteredEvent` lose it, matching the Organizations
+  events, and the Organizations events become `sealed`. Wolverine names a message after its
+  type, so a message of one of these seven types still waiting in the outbox when the new
+  version starts is not recognised and goes to the dead-letter table; deploy with those queues
+  drained.
+- **Handlers follow one shape.** The Booking projection handlers are now `sealed`, and every
+  asynchronous handler method is `HandleAsync` (nine were `Handle`).
+- **The template smoke test no longer pins a test count.** `EXPECTED_TOTAL_TESTS` is gone; the
+  script requires every test project in the generated solution to report a result, with at
+  least one test each and none failed or skipped.
 
 - **Application Insights keeps 10% of traces.** `Telemetry:TraceSamplingRatio` (0.1 in
   `appsettings.json`) replaces the exporter's default limit of five traces a second, which let

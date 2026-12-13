@@ -13,7 +13,7 @@ public class DeleteCustomerTests
 
         Assert.True(customer.IsDeleted);
 
-        var @event = customer.Events.OfType<CustomerDeletedEvent>().Single();
+        var @event = customer.Events.OfType<CustomerDeleted>().Single();
         Assert.Equal(customer.Id.Value, @event.CustomerId);
         Assert.Equal(customer.CompanyId.Value, @event.CompanyId);
     }

@@ -4,9 +4,9 @@ using AppointMe.Crm.Contracts.Customers.Events;
 
 namespace AppointMe.Booking.Attendees.ReconcileAttendees;
 
-public class CustomerRegisteredEventHandler(BookingDbContext dbContext, AttendeeSynchronizer synchronizer)
+public sealed class CustomerRegisteredEventHandler(BookingDbContext dbContext, AttendeeSynchronizer synchronizer)
 {
-    public async Task Handle(CustomerRegisteredEvent @event, CancellationToken cancellationToken)
+    public async Task HandleAsync(CustomerRegistered @event, CancellationToken cancellationToken)
     {
         var snapshot = new CustomerSnapshot(
             CustomerId: @event.CustomerId,

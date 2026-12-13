@@ -25,7 +25,7 @@ public class RegisterUserTests
         Assert.Equal(registrationDate, user.RegisteredAt);
         Assert.False(user.IsDeleted);
 
-        var @event = user.Events.OfType<UserRegisteredEvent>().Single();
+        var @event = user.Events.OfType<UserRegistered>().Single();
         Assert.Equal(user.Id.Value, @event.UserId);
     }
 }
