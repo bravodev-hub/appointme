@@ -1,6 +1,3 @@
-using AppointMe.Identity.Database;
-using AppointMe.Identity.Users;
-using AppointMe.Identity.Users.RegisterUser;
 using AppointMe.Shared.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -8,9 +5,7 @@ namespace AppointMe.Identity.Signup;
 
 public sealed class SignupCommandHandler(
     IIdentityProvider identityProvider,
-    IOptions<FrontendOptions> frontendOptions,
-    TimeProvider timeProvider,
-    IdentityDbContext dbContext
+    IOptions<FrontendOptions> frontendOptions
 )
 {
     public async Task HandleAsync(SignupCommand command, CancellationToken cancellationToken)
@@ -23,21 +18,16 @@ public sealed class SignupCommandHandler(
             Query = "returnUrl=/onboarding"
         }.Uri.ToString();
 
-        var identityProviderUserId = await identityProvider.CreateUserWithPasswordSetup(
+        var created = await identityProvider.TryCreateUserWithPasswordSetup(
             email: email.Value,
             name: personName,
             redirectUri: redirectUri,
             cancellationToken: cancellationToken
         );
 
-        var user = User.Register(
-            identityProviderUserId: identityProviderUserId,
-            name: personName,
-            email: email,
-            registrationDate: timeProvider.GetUtcNow()
-        );
-
-        await dbContext.Users.AddAsync(user, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        if (!created)
+        {
+            throw new ConflictException("This email is already registered.", "email_already_exists");
+        }
     }
 }

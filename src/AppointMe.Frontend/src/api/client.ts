@@ -51,6 +51,7 @@ import type {
     InviteEmployeeRequest,
     InviteEmployeeResponse,
     LoginParams,
+    LogoutResponse,
     OnboardingRequest,
     OnboardingResponse,
     RegisterCustomerRequest,
@@ -128,7 +129,7 @@ export const useSignup = <TError = unknown, TContext = unknown>(
 };
 
 export const logout = (signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/logout`, method: 'POST', signal });
+    return apiClient<LogoutResponse>({ url: `/api/v1/logout`, method: 'POST', signal });
 };
 
 export const getLogoutMutationKey = () => ['logout'] as const;

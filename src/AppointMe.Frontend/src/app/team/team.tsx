@@ -1,5 +1,6 @@
 import { Columns } from './columns';
 import { InviteEmployeeDialog } from './invite-employee-dialog';
+import { removalBlockedReason } from './removal';
 import { TeamMemberType } from '@/api/client.schemas.ts';
 import { useCancelInvitation, useDeleteEmployee, useGetTeam } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
@@ -28,6 +29,7 @@ export const Team = () => {
     const { mutateAsync: cancelInvitation } = useCancelInvitation();
     const { mutateAsync: deleteEmployee } = useDeleteEmployee();
     const canRemove = usePermission('employees:remove');
+    const canManageOwners = usePermission('employees:manage_owners');
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
@@ -63,7 +65,7 @@ export const Team = () => {
             pagination,
         },
         getRowId: row => row.id,
-        enableRowSelection: row => canRemove && !row.original.isCurrentUser,
+        enableRowSelection: row => canRemove && removalBlockedReason(row.original, canManageOwners) === null,
         onRowSelectionChange: setRowSelection,
         onPaginationChange: setPagination,
         manualPagination: true,

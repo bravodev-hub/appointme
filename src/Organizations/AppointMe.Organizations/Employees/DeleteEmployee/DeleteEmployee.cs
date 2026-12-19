@@ -6,8 +6,25 @@ public static class DeleteEmployee
 {
     extension(Employee employee)
     {
-        public void Delete()
+        public void Delete(IReadOnlySet<Role> lockedRoles, bool canManageSystemRoles)
         {
+            if (lockedRoles.Count > 0)
+            {
+                throw new ValidationException(
+                    $"This member holds the {string.Join(", ", lockedRoles.Select(role => role.Name))} role, which cannot be removed, so they cannot be removed from the company.");
+            }
+
+            if (!canManageSystemRoles)
+            {
+                var systemRoles = employee.Roles.Where(role => role is SystemRole).ToArray();
+                if (systemRoles.Length > 0)
+                {
+                    throw new ValidationException(
+                        $"Members with the {string.Join(", ", systemRoles.Select(role => role.Name))} role can only be removed by an owner.",
+                        code: "system_role_not_assignable");
+                }
+            }
+
             employee.IsDeleted = true;
             employee.Raise(new EmployeeDeleted(employee.Id.Value, employee.CompanyId.Value));
         }

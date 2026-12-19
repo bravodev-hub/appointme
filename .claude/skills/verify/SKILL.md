@@ -42,8 +42,8 @@ curl -sk -b jar.txt -H "X-XSRF-TOKEN: $TOKEN" -X POST https://localhost:7233/api
 - `GET /api/v1/me` — anonymous-friendly, cheap auth-state check.
 - `POST /api/v1/signup` — anonymous mutation, handy for exercising middleware without login
   (note: empty `{}` body returns 500 from the handler itself).
-- `POST /api/v1/logout` — real authenticated mutation; 302 to Keycloak end-session on success,
-  and it cleans up the demo session.
+- `POST /api/v1/logout` — real authenticated mutation; 200 with `{ redirectUrl }` (the Keycloak
+  end-session URL the SPA navigates to) on success, and it cleans up the demo session.
 
 ## Gotchas
 

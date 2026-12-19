@@ -70,7 +70,7 @@
          below and the second `sources` entry in .template.config/template.json that
          maps its contents onto the generated project's root. -->
     <None Include="..\**\*"
-          Exclude="..\**\bin\**;..\**\obj\**;..\**\node_modules\**;..\**\dist\**;..\.git\**;..\.vs\**;..\.idea\**;..\**\.DS_Store;..\**\.env;..\**\.env.*;..\artifacts\**;..\templates\**;..\.superpowers\**;..\CHANGELOG.md;..\README.md;..\docs\superpowers\**;..\docs\CODE_REVIEW_REPORT.md;..\docs\images\**;..\src\AppointMe.Api\appsettings.Devtest.json;..\infra\cloudflare-worker\.wrangler\**;..\.claude\settings.json;..\**\.claude\**\*.local.json;..\**\.claude\**\*.lock;..\docker\keycloak\certs\**;..\AppointMe.sln.DotSettings.user;..\.github\workflows\template.yml;..\LICENSE;..\src\AppointMe.Api\Dockerfile"
+          Exclude="..\**\bin\**;..\**\obj\**;..\**\node_modules\**;..\**\dist\**;..\.git\**;..\.vs\**;..\.idea\**;..\**\.DS_Store;..\**\.env;..\**\.env.*;..\artifacts\**;..\templates\**;..\.superpowers\**;..\CHANGELOG.md;..\README.md;..\docs\superpowers\**;..\docs\CODE_REVIEW_REPORT.md;..\docs\SECURITY_AUDIT_REPORT.md;..\docs\images\**;..\src\AppointMe.Api\appsettings.Devtest.json;..\infra\cloudflare-worker\.wrangler\**;..\.claude\settings.json;..\**\.claude\**\*.local.json;..\**\.claude\**\*.lock;..\docker\keycloak\certs\**;..\AppointMe.sln.DotSettings.user;..\.github\workflows\template.yml;..\LICENSE;..\src\AppointMe.Api\Dockerfile"
           Pack="true"
           PackagePath="content\appointme\%(RecursiveDir)%(Filename)%(Extension)" />
 

@@ -14,43 +14,37 @@ public sealed partial class EntraIdentityProvider(
 {
     private readonly GraphServiceClient _graph = CreateGraphClient(options.Value);
 
-    public Task<IdentityProviderUserId> CreateUserWithPasswordSetup(string email, PersonName? name,
-        string redirectUri, CancellationToken cancellationToken)
+    public Task<bool> TryCreateUserWithPasswordSetup(string email, PersonName? name, string redirectUri,
+        CancellationToken cancellationToken)
     {
-        return SendInvitation(email, name?.FullName, redirectUri, cancellationToken);
+        return TrySendInvitation(email, name?.FullName, redirectUri, cancellationToken);
     }
 
     public async Task ResendInvitationEmail(string email, string redirectUri, CancellationToken cancellationToken)
     {
-        await SendInvitation(email, displayName: null, redirectUri, cancellationToken);
+        await TrySendInvitation(email, displayName: null, redirectUri, cancellationToken);
     }
 
-    private async Task<IdentityProviderUserId> SendInvitation(string email, string? displayName, string redirectUri,
+    private async Task<bool> TrySendInvitation(string email, string? displayName, string redirectUri,
         CancellationToken cancellationToken)
     {
         try
         {
-            var invitation = await _graph.Invitations.PostAsync(new Invitation
-                             {
-                                 InvitedUserEmailAddress = email,
-                                 InvitedUserDisplayName = displayName,
-                                 InviteRedirectUrl = redirectUri,
-                                 SendInvitationMessage = true,
-                             }, cancellationToken: cancellationToken) ??
-                             throw new InvalidOperationException("Graph returned a null invitation.");
-
-            var userId = invitation.InvitedUser?.Id
-                         ?? throw new InvalidOperationException(
-                             "Invitation response did not include the invited user id.");
-            return new IdentityProviderUserId(userId);
+            await _graph.Invitations.PostAsync(new Invitation
+            {
+                InvitedUserEmailAddress = email,
+                InvitedUserDisplayName = displayName,
+                InviteRedirectUrl = redirectUri,
+                SendInvitationMessage = true,
+            }, cancellationToken: cancellationToken);
+            return true;
         }
         catch (ODataError ex) when (IsAmbiguousBadRequest(ex))
         {
             LogGraphError(ex, "Invitation rejected with BadRequest — disambiguating existing user vs invalid email");
-            var existingId = await FindUserIdByEmail(email, cancellationToken);
-            if (existingId is not null)
+            if (await UserExists(email, cancellationToken))
             {
-                return new IdentityProviderUserId(existingId);
+                return false;
             }
 
             throw new ValidationException(
@@ -64,15 +58,17 @@ public sealed partial class EntraIdentityProvider(
         }
     }
 
-    private async Task<string?> FindUserIdByEmail(string email, CancellationToken cancellationToken)
+    private async Task<bool> UserExists(string email, CancellationToken cancellationToken)
     {
+        // An OData string literal escapes a quote by doubling it, and Email.Create accepts quoted local parts.
+        var literal = email.Replace("'", "''", StringComparison.Ordinal);
         var byMail = await _graph.Users.GetAsync(request =>
         {
-            request.QueryParameters.Filter = $"mail eq '{email}'";
+            request.QueryParameters.Filter = $"mail eq '{literal}'";
             request.QueryParameters.Select = ["id"];
             request.QueryParameters.Top = 1;
         }, cancellationToken);
-        return byMail?.Value?.FirstOrDefault()?.Id;
+        return byMail?.Value is { Count: > 0 };
     }
 
     private void LogGraphError(ODataError error, string context)

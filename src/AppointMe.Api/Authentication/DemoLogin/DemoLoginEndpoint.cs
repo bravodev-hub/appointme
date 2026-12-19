@@ -5,6 +5,7 @@ using AppointMe.Shared.Endpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace AppointMe.Api.Authentication.DemoLogin;
 
@@ -47,7 +48,12 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
         }
 
         var principal = BuildPrincipal(idToken, demoUser);
-        await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+        // Logout sends the id_token as id_token_hint, as for an OIDC sign-in; without it the identity provider
+        // refuses the end-session request.
+        var properties = new AuthenticationProperties();
+        properties.StoreTokens([new AuthenticationToken { Name = OpenIdConnectParameterNames.IdToken, Value = idToken }]);
+        await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, properties);
 
         return TypedResults.Redirect(frontendOptions.Value.BaseUrl.ToString());
     }

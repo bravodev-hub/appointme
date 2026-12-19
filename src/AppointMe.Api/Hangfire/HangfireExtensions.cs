@@ -1,6 +1,7 @@
 using AppointMe.Api.Authorization;
 using AppointMe.Shared.Jobs;
 using Hangfire;
+using Hangfire.Dashboard;
 using Hangfire.SqlServer;
 
 namespace AppointMe.Api.Hangfire;
@@ -27,6 +28,7 @@ public static class HangfireExtensions
                 .UseFilter(serviceProvider.GetRequiredService<SystemContextJobFilter>()));
 
             services.AddHangfireServer();
+            services.AddSingleton<HangfireDashboardAccess>();
             services.AddSingleton<IRecurringJobScheduler, HangfireRecurringJobScheduler>();
             services.AddHostedService<RecurringJobsHostedService>();
 
@@ -38,8 +40,14 @@ public static class HangfireExtensions
     {
         public IEndpointConventionBuilder MapAppointMeHangfireDashboard()
         {
+            var access = endpoints.ServiceProvider.GetRequiredService<HangfireDashboardAccess>();
+
             return endpoints
-                .MapHangfireDashboard("/admin/jobs", new DashboardOptions { Authorization = [] })
+                .MapHangfireDashboard("/admin/jobs", new DashboardOptions
+                {
+                    Authorization = [],
+                    IsReadOnlyFunc = context => access.IsReadOnly(context.GetHttpContext().User),
+                })
                 .RequireAuthorization(HangfireDashboardPolicy.Name);
         }
     }

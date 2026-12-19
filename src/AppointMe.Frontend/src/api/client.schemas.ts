@@ -260,6 +260,10 @@ export interface InviteEmployeeResponse {
     id: string;
 }
 
+export interface LogoutResponse {
+    redirectUrl: string;
+}
+
 export interface OnboardingRequest {
     companyName: string;
     timeZone: string;

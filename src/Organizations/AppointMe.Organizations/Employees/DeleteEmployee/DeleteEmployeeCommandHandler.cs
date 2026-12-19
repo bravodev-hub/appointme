@@ -1,3 +1,5 @@
+using AppointMe.Organizations.Companies;
+using AppointMe.Organizations.Companies.Database;
 using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees.Database;
 
@@ -16,7 +18,12 @@ public sealed class DeleteEmployeeCommandHandler(OrganizationsDbContext dbContex
             throw new ValidationException("You cannot remove yourself from the company.");
         }
 
-        employee.Delete();
+        var company = await dbContext.Companies.LoadAsync(companyId, cancellationToken);
+
+        employee.Delete(
+            company.LockedRolesFor(employee.Id).ToHashSet(),
+            canManageSystemRoles: principal.HasPermission(EmployeePermissions.ManageOwners));
+
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

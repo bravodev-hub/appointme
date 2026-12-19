@@ -14,16 +14,17 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
     private const string RequiredActionVerifyEmail = "VERIFY_EMAIL";
     private const string RequiredActionUpdatePassword = "UPDATE_PASSWORD";
 
-    public async Task<IdentityProviderUserId> CreateUserWithPasswordSetup(string email, PersonName? name,
-        string redirectUri, CancellationToken cancellationToken)
+    public async Task<bool> TryCreateUserWithPasswordSetup(string email, PersonName? name, string redirectUri,
+        CancellationToken cancellationToken)
     {
         var options = adminOptions.Value;
         using var httpClient = CreateHttpClient(options);
         using var usersApi = ApiClientFactory.Create<UsersApi>(httpClient);
 
+        ApiResponse<object?> response;
         try
         {
-            var response = await usersApi.PostUsersWithHttpInfoAsync(options.Realm, new UserRepresentation
+            response = await usersApi.PostUsersWithHttpInfoAsync(options.Realm, new UserRepresentation
             {
                 Username = email,
                 Email = email,
@@ -33,28 +34,24 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
                 Enabled = true,
                 RequiredActions = [RequiredActionVerifyEmail, RequiredActionUpdatePassword]
             }, cancellationToken);
-            var userId = response.ExtractUserIdFromLocation();
-
-            await usersApi.PutUsersSendVerifyEmailByUserIdAsync(
-                options.Realm,
-                userId,
-                options.ClientId,
-                null,
-                redirectUri: redirectUri,
-                cancellationToken
-            );
-
-            return new IdentityProviderUserId(userId);
         }
         catch (ApiException ex) when (ex.ErrorCode == 409)
         {
-            // User already exists — this is fine for invitations, the user might already have an account
-            var existingUsers = await usersApi.GetUsersAsync(options.Realm, email: email,
-                cancellationToken: cancellationToken);
-            var existingUser = existingUsers.FirstOrDefault()
-                               ?? throw new ConflictException("User exists with same email", "email_already_exists");
-            return new IdentityProviderUserId(existingUser.Id);
+            // Don't look the existing account up by email to return it: Keycloak's email search matches substrings,
+            // and an account handed back here would be bound to an email its owner never proved they hold.
+            return false;
         }
+
+        await usersApi.PutUsersSendVerifyEmailByUserIdAsync(
+            options.Realm,
+            response.ExtractUserIdFromLocation(),
+            options.ClientId,
+            null,
+            redirectUri: redirectUri,
+            cancellationToken
+        );
+
+        return true;
     }
 
     public async Task ResendInvitationEmail(string email, string redirectUri, CancellationToken cancellationToken)

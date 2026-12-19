@@ -1,4 +1,5 @@
 import { ProBadge } from './nav-badge';
+import { useLogout } from '@/api/client';
 import { useCurrentUser } from '@/components/auth';
 import {
     Avatar,
@@ -15,13 +16,15 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui';
-import { logout } from '@/lib/logout';
 import { BellIcon, CreditCardIcon, EllipsisVerticalIcon, LogOutIcon, UserCircleIcon } from 'lucide-react';
 
 export const NavUser = () => {
     const { isMobile, setOpenMobile } = useSidebar();
     const closeOnMobile = () => isMobile && setOpenMobile(false);
     const currentUser = useCurrentUser();
+    const { mutate: logout } = useLogout({
+        mutation: { onSuccess: ({ redirectUrl }) => globalThis.location.assign(redirectUrl) },
+    });
 
     return (
         <SidebarMenu>
@@ -84,7 +87,7 @@ export const NavUser = () => {
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={logout}>
+                        <DropdownMenuItem onClick={() => logout()}>
                             <LogOutIcon />
                             Log out
                         </DropdownMenuItem>

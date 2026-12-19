@@ -1,4 +1,5 @@
 import { EditEmployeeRolesDialog } from './edit-employee-roles-dialog';
+import { removalBlockedReason } from './removal';
 import { TeamMemberDto, TeamMemberType } from '@/api/client.schemas.ts';
 import { useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
@@ -25,6 +26,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const canResend = usePermission('invitations:resend');
     const canRemoveEmployee = usePermission('employees:remove');
     const canCancelInvitation = usePermission('invitations:cancel');
+    const canManageOwners = usePermission('employees:manage_owners');
 
     const { mutateAsync: cancelInvitation } = useCancelInvitation();
     const { mutateAsync: resendInvitation } = useResendInvitation();
@@ -33,6 +35,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const isInvitation = row.original.type === TeamMemberType.Invitation;
     const canRemove = isInvitation ? canCancelInvitation : canRemoveEmployee;
     const hasAnyAction = canUpdateRoles || (isInvitation && canResend) || canRemove;
+    const removalBlocked = removalBlockedReason(row.original, canManageOwners);
 
     if (!hasAnyAction) return null;
 
@@ -126,7 +129,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
                         <TooltipTrigger render={<span className='inline-block w-full' />}>
                             <DropdownMenuItem
                                 variant='destructive'
-                                disabled={row.original.isCurrentUser}
+                                disabled={removalBlocked !== null}
                                 onClick={async () => {
                                     await (isInvitation ? handleCancelInvitation() : handleRemoveEmployee());
                                 }}
@@ -134,7 +137,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
                                 {isInvitation ? 'Cancel invitation' : 'Remove'}
                             </DropdownMenuItem>
                         </TooltipTrigger>
-                        {row.original.isCurrentUser && <TooltipContent>You can't remove yourself</TooltipContent>}
+                        {removalBlocked && <TooltipContent>{removalBlocked}</TooltipContent>}
                     </Tooltip>
                 )}
             </DropdownMenuContent>

@@ -10,7 +10,7 @@ public sealed class EmployeeInvitedHandler(
 {
     public async Task HandleAsync(EmployeeInvited @event, CancellationToken cancellationToken)
     {
-        await identityProvider.CreateUserWithPasswordSetup(
+        await identityProvider.TryCreateUserWithPasswordSetup(
             email: @event.Email,
             name: null,
             redirectUri: frontendOptions.Value.InvitationUrl,

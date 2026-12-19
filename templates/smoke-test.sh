@@ -174,7 +174,7 @@ is_withheld() {
   case "$path" in
     artifacts/*|templates/*|.superpowers/*|docs/superpowers/*|docs/images/*|\
 infra/cloudflare-worker/.wrangler/*|docker/keycloak/certs/*|\
-CHANGELOG.md|README.md|docs/CODE_REVIEW_REPORT.md|src/AppointMe.Api/appsettings.Devtest.json|\
+CHANGELOG.md|README.md|docs/CODE_REVIEW_REPORT.md|docs/SECURITY_AUDIT_REPORT.md|src/AppointMe.Api/appsettings.Devtest.json|\
 .claude/settings.json|AppointMe.sln.DotSettings.user|.github/workflows/template.yml|\
 .claude/*.local.json|*/.claude/*.local.json|.claude/*.lock|*/.claude/*.lock|\
 .env|*/.env|.env.*|*/.env.*)
@@ -245,6 +245,7 @@ assert_present_file() {
 assert_absent "CHANGELOG.md"
 assert_absent "docs/superpowers"
 assert_absent "docs/CODE_REVIEW_REPORT.md"
+assert_absent "docs/SECURITY_AUDIT_REPORT.md"
 assert_absent "docs/images"
 assert_absent "src/$NAME.Api/appsettings.Devtest.json"
 assert_absent "infra/cloudflare-worker/.wrangler"
