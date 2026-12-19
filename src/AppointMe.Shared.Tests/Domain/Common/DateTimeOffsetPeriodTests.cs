@@ -51,6 +51,23 @@ public class DateTimeOffsetPeriodTests
     }
 
     [Fact]
+    public void should_create_period_exactly_as_long_as_the_maximum_length()
+    {
+        var period = DateTimeOffsetPeriod.Create(Start, End, maxLength: End - Start);
+
+        Assert.Equal(End, period.End);
+    }
+
+    [Fact]
+    public void should_throw_validation_exception_when_period_is_longer_than_the_maximum_length()
+    {
+        var error = Assert.Throws<ValidationException>(() =>
+            DateTimeOffsetPeriod.Create(Start, Start.AddDays(3), maxLength: TimeSpan.FromDays(2)));
+
+        Assert.Equal("The period can't be longer than 2 days.", error.Message);
+    }
+
+    [Fact]
     public void should_validate_offset_before_chronology_when_both_invariants_are_violated()
     {
         var localEnd = new DateTimeOffset(2026, 4, 26, 9, 0, 0, TimeSpan.FromHours(2));

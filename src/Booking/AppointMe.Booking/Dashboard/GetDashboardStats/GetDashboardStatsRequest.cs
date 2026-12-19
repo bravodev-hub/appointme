@@ -21,13 +21,14 @@ public static class GetDashboardStatsRequestExtensions
                 throw new ValidationException("CompareFrom and CompareTo must be provided together.");
             }
 
+            var bucket = StatsBucket.Parse(request.Bucket);
             return new GetDashboardStatsQuery
             {
-                Period = DateTimeOffsetPeriod.Create(request.From, request.To),
+                Period = DateTimeOffsetPeriod.Create(request.From, request.To, bucket.MaxPeriod),
                 ComparePeriod = request is { CompareFrom: not null, CompareTo: not null }
-                    ? DateTimeOffsetPeriod.Create(request.CompareFrom.Value, request.CompareTo.Value)
+                    ? DateTimeOffsetPeriod.Create(request.CompareFrom.Value, request.CompareTo.Value, bucket.MaxPeriod)
                     : null,
-                Bucket = StatsBucket.Parse(request.Bucket),
+                Bucket = bucket,
                 TimeZone = request.TimeZone
             };
         }

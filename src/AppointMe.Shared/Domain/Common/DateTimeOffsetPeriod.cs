@@ -20,5 +20,16 @@ public static class DateTimeOffsetPeriodFactory
 
             return new DateTimeOffsetPeriod(start, end);
         }
+
+        public static DateTimeOffsetPeriod Create(DateTimeOffset start, DateTimeOffset end, TimeSpan maxLength)
+        {
+            var period = Create(start, end);
+            if (end - start > maxLength)
+            {
+                throw new ValidationException($"The period can't be longer than {maxLength.TotalDays:0} days.");
+            }
+
+            return period;
+        }
     }
 }

@@ -8,14 +8,16 @@ public sealed class GetAppointmentsRequest
 
 public static class GetAppointmentsRequestExtensions
 {
+    // The response is unpaged, so the range is capped instead. The calendar's month view asks for six weeks.
+    private static readonly TimeSpan MaxRange = TimeSpan.FromDays(62);
+
     extension(GetAppointmentsRequest request)
     {
         public GetAppointmentsQuery ToQuery()
         {
             return new GetAppointmentsQuery
             {
-                Start = request.From,
-                End = request.To
+                Period = DateTimeOffsetPeriod.Create(request.From, request.To, MaxRange)
             };
         }
     }

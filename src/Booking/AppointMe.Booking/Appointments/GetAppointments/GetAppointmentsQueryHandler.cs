@@ -9,8 +9,7 @@ public sealed class GetAppointmentsQueryHandler(AppointmentsRepository repositor
     {
         principal.Require(AppointmentPermissions.View);
 
-        var range = DateTimeOffsetPeriod.Create(query.Start, query.End);
-        var appointments = await repository.GetByDateRange(range, companyId, cancellationToken);
+        var appointments = await repository.GetByDateRange(query.Period, companyId, cancellationToken);
 
         return [.. appointments.Select(appointment => appointment.Enrich())];
     }

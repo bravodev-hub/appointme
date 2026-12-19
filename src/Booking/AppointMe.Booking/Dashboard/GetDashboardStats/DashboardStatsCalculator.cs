@@ -47,9 +47,9 @@ public static class DashboardStatsCalculator
 
     private sealed record KpiSnapshot(
         int Appointments,
-        int BookedMinutes,
-        int CapacityMinutes,
-        int CapacityPerProviderMinutes,
+        long BookedMinutes,
+        long CapacityMinutes,
+        long CapacityPerProviderMinutes,
         double? UtilizationPercent,
         int ReturningAppointments,
         double? ReturningClientRatePercent);
@@ -58,9 +58,9 @@ public static class DashboardStatsCalculator
         DateTimeOffsetPeriod period, TimeZoneInfo timeZone)
     {
         var scheduled = rows.Where(row => row.Status == AppointmentStatus.Scheduled).ToList();
-        var bookedMinutes = (int)scheduled.Sum(row => (row.End - row.Start).TotalMinutes);
+        var bookedMinutes = (long)scheduled.Sum(row => (row.End - row.Start).TotalMinutes);
         var capacityPerProviderMinutes =
-            StatsBucketing.CountBusinessDays(period, timeZone) * BookableHoursPerBusinessDay * 60;
+            StatsBucketing.CountBusinessDays(period, timeZone) * BookableHoursPerBusinessDay * 60L;
         var capacityMinutes = capacityPerProviderMinutes * providerCount;
         var returning = scheduled.Count(row => row.HasPriorAppointment);
 
@@ -107,7 +107,7 @@ public static class DashboardStatsCalculator
     private static IReadOnlyList<StaffLoadDto> BuildStaffLoad(
         IReadOnlyList<DashboardAppointmentRow> rows,
         IReadOnlyList<ServiceProviderDto> providers,
-        int capacityPerProviderMinutes)
+        long capacityPerProviderMinutes)
     {
         var scheduledByProvider = rows
             .Where(row => row.Status == AppointmentStatus.Scheduled)
@@ -125,7 +125,7 @@ public static class DashboardStatsCalculator
                         ProviderId = provider.Id,
                         Name = provider.Enrich().FullName ?? string.Empty,
                         Bookings = providerRows.Count,
-                        BookedMinutes = (int)providerRows.Sum(row => (row.End - row.Start).TotalMinutes),
+                        BookedMinutes = (long)providerRows.Sum(row => (row.End - row.Start).TotalMinutes),
                         CapacityMinutes = capacityPerProviderMinutes
                     };
                 })

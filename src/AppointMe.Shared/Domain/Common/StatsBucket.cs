@@ -7,6 +7,23 @@ public enum StatsBucket
     Month
 }
 
+public static class StatsBucketExtensions
+{
+    // A stats response holds one entry per bucket, so the period is capped at roughly this many: a little over a
+    // year of days. The dashboard's longest preset is a year of months.
+    private const int MaxBuckets = 400;
+
+    extension(StatsBucket bucket)
+    {
+        public TimeSpan MaxPeriod => bucket switch
+        {
+            StatsBucket.Week => TimeSpan.FromDays(MaxBuckets * 7),
+            StatsBucket.Month => TimeSpan.FromDays(MaxBuckets * 31),
+            _ => TimeSpan.FromDays(MaxBuckets)
+        };
+    }
+}
+
 public static class StatsBucketFactory
 {
     extension(StatsBucket)
