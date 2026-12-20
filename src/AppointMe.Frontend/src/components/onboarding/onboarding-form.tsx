@@ -16,6 +16,7 @@ import { useOnboarding } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { formErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ComponentProps, useMemo } from 'react';
@@ -85,11 +86,8 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
         try {
             await onboarding({ data });
             void navigate('/');
-        } catch {
-            setError('root', {
-                type: 'server',
-                message: 'Something went wrong. Please try again.',
-            });
+        } catch (error) {
+            setError('root', { type: 'server', message: formErrorMessage(error) });
         }
     };
 

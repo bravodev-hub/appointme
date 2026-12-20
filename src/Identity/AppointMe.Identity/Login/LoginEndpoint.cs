@@ -11,7 +11,11 @@ internal sealed class LoginEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/login", Login).AllowAnonymous().WithName(nameof(Login));
+        builder.MapGet("/login", Login)
+            .WithName(nameof(Login))
+            .AllowAnonymous()
+            // It only redirects to the identity provider.
+            .DisableRateLimiting();
     }
 
     private static ChallengeHttpResult Login([FromQuery] string? provider,

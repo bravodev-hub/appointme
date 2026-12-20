@@ -1,4 +1,6 @@
 using AppointMe.Shared.Endpoints;
+using ArchUnitNET.Domain.Dependencies;
+using Microsoft.AspNetCore.Builder;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
@@ -6,6 +8,11 @@ public class EndpointTests
 {
     private static IEnumerable<Type> Endpoints => Solution.ModuleTypes
         .Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type));
+
+    private static IEnumerable<Type> AnonymousEndpoints => Solution.Types
+        .Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type))
+        .Where(type => type.Calls(typeof(AuthorizationEndpointConventionBuilderExtensions),
+            nameof(AuthorizationEndpointConventionBuilderExtensions.AllowAnonymous)));
 
     [Fact]
     public void should_find_endpoints()
@@ -53,5 +60,40 @@ public class EndpointTests
 
         Rule.HasNoViolations(violations,
             "A class named …Endpoint is not mapped unless it implements IEndpoint:");
+    }
+
+    [Fact]
+    public void should_find_anonymous_endpoints()
+    {
+        Assert.NotEmpty(AnonymousEndpoints);
+    }
+
+    [Fact]
+    public void should_choose_a_rate_limit_when_anonymous()
+    {
+        var violations = AnonymousEndpoints
+            .Where(type => !type.Calls(typeof(RateLimiterEndpointConventionBuilderExtensions),
+                nameof(RateLimiterEndpointConventionBuilderExtensions.RequireRateLimiting)))
+            .Where(type => !type.Calls(typeof(ClientRateLimitExtensions),
+                nameof(ClientRateLimitExtensions.RequireClientRateLimit)))
+            .Where(type => !type.Calls(typeof(RateLimiterEndpointConventionBuilderExtensions),
+                nameof(RateLimiterEndpointConventionBuilderExtensions.DisableRateLimiting)))
+            .Select(type => type.FullName!);
+
+        Rule.HasNoViolations(violations,
+            "Anyone can call an anonymous endpoint, so it is limited with RequireClientRateLimit(…) or " +
+            "RequireRateLimiting(policy), or says it needs no limit with DisableRateLimiting():");
+    }
+}
+
+file static class EndpointCalls
+{
+    extension(Type type)
+    {
+        public bool Calls(Type declaringType, string method) => type.Dependencies
+            .OfType<MethodCallDependency>()
+            .Any(call => call.Target.FullName == declaringType.FullName
+                && (call.TargetMember.Name.StartsWith(method + "(", StringComparison.Ordinal)
+                    || call.TargetMember.Name.StartsWith(method + "<", StringComparison.Ordinal)));
     }
 }

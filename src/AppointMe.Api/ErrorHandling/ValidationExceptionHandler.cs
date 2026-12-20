@@ -33,6 +33,10 @@ internal sealed partial class ValidationExceptionHandler(
         };
 
         context.ProblemDetails.Extensions.Add("error", validationException.Message);
+        if (validationException.Code is not null)
+        {
+            context.ProblemDetails.Extensions["code"] = validationException.Code;
+        }
 
         return await problemDetailsService.TryWriteAsync(context);
     }

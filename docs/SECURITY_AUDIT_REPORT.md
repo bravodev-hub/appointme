@@ -23,7 +23,7 @@
 | H-02 | **High** | A Manager can remove every Owner, including the primary owner, and so take over the company | Confirmed; **fixed** |
 | M-01 | Medium | UI logout gets a 400 from the antiforgery middleware, so sessions can't be ended (regression) | Confirmed and reproduced; **fixed** |
 | M-02 | Medium | Devtest: one anonymous click on demo login makes the visitor super-admin, with full Hangfire control | Confirmed (Devtest only); **partly fixed** |
-| M-03 | Medium | No rate limiting: signup email bombing and account enumeration, invitation-resend loop, onboarding × demo seeding | Confirmed |
+| M-03 | Medium | No rate limiting: signup email bombing and account enumeration, invitation-resend loop, onboarding × demo seeding | Confirmed; **fixed** (per-IP limits rely on M-05) |
 | M-04 | Medium | Statistics endpoints accept any date range, enough to exhaust memory or CPU; `/appointments` is unpaged | Confirmed; **fixed** |
 | M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider) |
 | M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4) |
@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, and M-04 in a separate commit afterwards. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04 and M-03 in separate commits afterwards. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -121,6 +121,47 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, and M-
   - The dashboard's largest request (this year in months, with comparison), a 2028 leap year of days, 20 years of monthly new customers and the calendar's six weeks all returned 200.
   - These returned 400: two years of days (stats and new customers), the report's `0001`–`9999` request, a one-week period with a two-year daily comparison, and a year of appointments.
 - Not changed: peak hours returns a fixed 7 × 24 grid, so it has no buckets to cap. Its cost grows only with the appointments the company actually has.
+
+### M-03 — fixed
+- ASP.NET Core rate limiting (`AppointMe.Api/RateLimiting`), with fixed one-hour windows. A rejected request gets 429 with `Retry-After` and "Too many requests. Try again in N minutes."
+
+  | Endpoint | Limit |
+  |---|---|
+  | `POST /signup` | 10 per client IP, and 100 across all clients |
+  | `GET /login/demo` | 60 per client IP |
+  | `POST /invitations`, `POST /invitations/{id}/resend` | 30 per user, shared |
+  | `POST /onboarding` | 5 per user |
+
+  - A per-client-IP limit is declared on the endpoint with `RequireClientRateLimit`. Every other limit is a policy the module defines next to its endpoint and registers in its `Add…Module()`; the API holds no module's limits. The general parts (`ClientRateLimit`, `RateLimitPartitions`) are in `AppointMe.Shared/Endpoints`.
+  - An architecture test requires every anonymous endpoint to call `RequireClientRateLimit`, `RequireRateLimiting` or `DisableRateLimiting`, so a new public endpoint can't ship without a decision. `/me` (called on every page load) and `/login` (a redirect to the identity provider) opt out.
+  - **Per-IP limits run first.** The API applies every endpoint's per-IP limit as its global limiter, which ASP.NET Core runs before the endpoint's policy. So a signup rejected per IP never counts against the cap across all clients; the reverse order would let one client use up everyone's signups.
+  - **The per-IP limits are only as good as the client IP.** Forwarded headers are still trusted from any peer (M-05), so a client that reaches the origin directly can choose its IP. That is why signup also has the cap; the per-user limits don't depend on the IP.
+  - Every demo visitor signs in as the same user, so on Devtest the per-user limits apply to all demo visitors together.
+- **Resend cooldown.** `EmployeeInvitation.LastSentAt` is set on invite and on resend, with migration `AddInvitationLastSentAt`, which sets it to `InvitedAt` for existing rows. A resend within a minute gets 400 `invitation_sent_recently`.
+- `ValidationExceptionHandler` now returns the exception's `code`, as `ConflictExceptionHandler` already did. This fixes the H-02 leftover, and the signup form's `invalid_email_for_idp` branch (Entra) now works; before, it never saw a code.
+- Frontend:
+  - Resend shows the API's message in a toast when the request is refused. Before, an expired invitation, or now a cooldown or rate limit, showed nothing.
+  - The signup, invite and onboarding forms show the API's "Try again in N minutes" on a 429, instead of "Something went wrong".
+- Kept as is, by decision:
+  - Signup still answers 409 for a registered email (enumeration), now behind the per-IP limit and the cap.
+  - Turnstile is not added: it would tie the template to Cloudflare.
+- Tests:
+  - the resend cooldown (3);
+  - the partitions: per user, and per endpoint and client IP (5);
+  - the validation error code (2).
+  - anonymous endpoints choose a rate limit (architecture test).
+- Verified against the running API with a throwaway script:
+
+  | Request | Result |
+  |---|---|
+  | One IP, 50 signups | 10 passed, 40 got 429 |
+  | 91 signups from new IPs | 90 passed, then 429 at the cap; the rejected requests above didn't count against it |
+  | Demo login from one IP | 60 passed, then 429 |
+  | Invite, then 30 resends | The first resend got 400 `invitation_sent_recently`; the 31st request overall got 429 |
+  | Invite as the same user from another IP | 429 (the user's budget is shared) |
+  | Onboarding | 5 passed, then 429 |
+
+  In the browser, Resend showed the cooldown message, and the signup form showed "Too many requests. Try again in 60 minutes." Test data was removed afterwards.
 
 ---
 

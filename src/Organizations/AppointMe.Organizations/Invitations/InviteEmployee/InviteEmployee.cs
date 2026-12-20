@@ -37,6 +37,7 @@ public static class InviteEmployee
                 ExpiresAt = now.AddDays(7),
                 InvitedBy = invitedBy,
                 InvitedAt = now,
+                LastSentAt = now,
             };
             invitation.Raise(new EmployeeInvited(invitation.Id.Value, companyId.Value, email.Value));
             return invitation;

@@ -8,7 +8,8 @@ internal sealed class OnboardingEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
         builder.MapPost("/onboarding", Onboarding)
-            .WithName(nameof(Onboarding));
+            .WithName(nameof(Onboarding))
+            .RequireRateLimiting(OnboardingRateLimit.Policy);
     }
 
     private static async Task<Created<OnboardingResponse>> Onboarding([FromBody] OnboardingRequest request,

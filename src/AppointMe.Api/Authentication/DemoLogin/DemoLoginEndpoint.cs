@@ -23,6 +23,7 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
     {
         builder.MapGet("/login/demo", DemoLogin)
             .AllowAnonymous()
+            .RequireClientRateLimit(permits: 60, TimeSpan.FromHours(1))
             .WithName(nameof(DemoLogin))
             .ExcludeFromDescription();
     }

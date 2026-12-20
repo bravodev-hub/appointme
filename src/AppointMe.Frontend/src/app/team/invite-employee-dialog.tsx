@@ -17,6 +17,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { formErrorMessage } from '@/lib/api-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
 import { Controller, useForm } from 'react-hook-form';
@@ -72,10 +73,7 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
                 }
             }
 
-            setError('root', {
-                type: 'server',
-                message: 'Something went wrong. Please try again.',
-            });
+            setError('root', { type: 'server', message: formErrorMessage(error) });
         }
     };
 

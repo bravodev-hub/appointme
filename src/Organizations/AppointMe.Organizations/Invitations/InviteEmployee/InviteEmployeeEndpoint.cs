@@ -8,7 +8,8 @@ internal sealed class InviteEmployeeEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
         builder.MapPost("/invitations", InviteEmployee)
-            .WithName(nameof(InviteEmployee));
+            .WithName(nameof(InviteEmployee))
+            .RequireRateLimiting(InvitationRateLimit.Policy);
     }
 
     private static async Task<Created<InviteEmployeeResponse>> InviteEmployee([FromBody] InviteEmployeeRequest request,

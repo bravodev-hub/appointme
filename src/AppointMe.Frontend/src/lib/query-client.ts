@@ -1,3 +1,4 @@
+import { apiErrorMessage } from './api-error';
 import { toast } from '@/components/ui/toast';
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -13,15 +14,8 @@ const isServerError = (error: unknown): boolean => {
     return status === undefined || status >= 500;
 };
 
-// Backend returns ASP.NET ProblemDetails; ValidationException puts the actual
-// message in extensions.error, so check that before falling back to detail/title.
-const extractErrorMessage = (error: unknown): string => {
-    if (isAxiosError(error)) {
-        const data = error.response?.data;
-        return data?.error ?? data?.detail ?? data?.title ?? error.message;
-    }
-    return error instanceof Error ? error.message : 'Something went wrong';
-};
+const extractErrorMessage = (error: unknown): string =>
+    apiErrorMessage(error) ?? (error instanceof Error ? error.message : 'Something went wrong');
 
 export const queryClient = new QueryClient({
     defaultOptions: {

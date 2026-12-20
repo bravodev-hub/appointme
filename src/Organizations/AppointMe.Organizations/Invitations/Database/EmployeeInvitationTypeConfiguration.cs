@@ -52,6 +52,9 @@ public sealed class EmployeeInvitationTypeConfiguration : IEntityTypeConfigurati
         builder.Property(invitation => invitation.InvitedAt)
             .IsRequired();
 
+        builder.Property(invitation => invitation.LastSentAt)
+            .IsRequired();
+
         builder.Property(invitation => invitation.AcceptedAt);
 
         builder.HasIndex(invitation => new { invitation.CompanyId, invitation.Email })

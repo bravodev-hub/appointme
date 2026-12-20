@@ -11,6 +11,7 @@ using AppointMe.Api.Json;
 using AppointMe.Api.MultiTenancy;
 using AppointMe.Api.OpenApi;
 using AppointMe.Api.OpenTelemetry;
+using AppointMe.Api.RateLimiting;
 using AppointMe.Api.SecurityHeaders;
 using AppointMe.Api.Wolverine;
 using AppointMe.Booking.Configuration;
@@ -47,6 +48,7 @@ builder.Services
     .AddAppointMeAuthentication(builder.Configuration)
     .AddAppointMeAuthorization()
     .AddAppointMeAntiforgery()
+    .AddAppointMeRateLimiting()
     .AddAppointMeJsonOptions()
     .AddAppointMeOpenApi()
     .AddAppointMeOpenTelemetry(builder.Configuration)
@@ -115,6 +117,7 @@ app.UseAppointMeMultiTenancy();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAppointMeAntiforgery();
+app.UseRateLimiter();
 
 app.MapEndpoints();
 app.MapAppointMeHealthChecks();

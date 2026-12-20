@@ -64,8 +64,8 @@ dotnet test src/AppointMe.Architecture.Tests   # Architecture rules only
 
 `src/AppointMe.Architecture.Tests` turns the conventions in this file into failing tests: module
 boundaries, endpoint and handler shape, where Dapper may be used and that its repositories take the
-company, value-object construction, event naming
-and permission declarations. A failure lists every offending type and says what the rule wants.
+company, value-object construction, event naming,
+permission declarations and the rate-limit choice of anonymous endpoints. A failure lists every offending type and says what the rule wants.
 Fix the code; do not add an exception to the test. Modules are found by convention (an assembly
 with a matching `.Contracts` assembly), so a new module is covered without editing a rule.
 `Solution.cs` holds that discovery; structural checks use reflection and dependency checks use
@@ -274,6 +274,15 @@ var customer = Customer.Register(
 ```
 
 The same rule applies inside event handlers that build projections from cross-module events — the payload is untrusted, so reconstruct value objects via `Create` / `CreateOrNull`, not `new`.
+
+**Rate Limiting**: An endpoint that makes the app send email or call the identity provider (signup, invitations), or that a caller could repeat at a cost, gets a limit.
+
+- **A limit per client IP** goes on the endpoint itself: `.RequireClientRateLimit(permits, window)`. The API applies these limits first, so a request rejected by one never counts against the endpoint's policy.
+- **Any other limit is a policy the module owns.** It is either per user (`RateLimitPartitions.PerUser`) or a cap across all clients (`RateLimitPartitions.AllClients`).
+  - It lives next to the endpoint that uses it (`Signup/SignupRateLimit.cs`), or in the parent folder when several slices share it (`Invitations/InvitationRateLimit.cs`).
+  - Its name starts with the module (`identity.signup`).
+  - The module registers it in its `Add…Module()` with `.Configure<RateLimiterOptions>(…RateLimit.AddPolicy)`, and the endpoint opts in with `.RequireRateLimiting(…RateLimit.Policy)`.
+- **An anonymous endpoint that needs no limit** says so with `.DisableRateLimiting()`. An architecture test fails an anonymous endpoint that does none of the three.
 
 **Permission Auto-Discovery**: Permissions are auto-discovered by assembly scanning. Define permissions as `public static readonly Permission` fields on static classes ending with `Permissions`. Register via `.AddPermissions(assembly)` which also auto-discovers `IDefaultGrantPolicy` implementations via Scrutor.
 

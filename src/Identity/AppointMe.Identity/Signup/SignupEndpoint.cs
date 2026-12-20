@@ -8,7 +8,11 @@ internal sealed class SignupEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapPost("/signup", Signup).WithName(nameof(Signup)).AllowAnonymous();
+        builder.MapPost("/signup", Signup)
+            .WithName(nameof(Signup))
+            .AllowAnonymous()
+            .RequireClientRateLimit(permits: 10, TimeSpan.FromHours(1))
+            .RequireRateLimiting(SignupRateLimit.Policy);
     }
 
     private static async Task<Ok> Signup([FromBody] SignupRequest request, IMessageBus bus,

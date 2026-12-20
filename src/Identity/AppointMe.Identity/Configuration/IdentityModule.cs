@@ -1,11 +1,13 @@
 using AppointMe.Identity.Database;
 using AppointMe.Identity.Entra;
 using AppointMe.Identity.Keycloak;
+using AppointMe.Identity.Signup;
 using AppointMe.Identity.Users;
 using AppointMe.Shared.Authorization.Permissions;
 using AppointMe.Shared.Configuration;
 using AppointMe.Shared.Database;
 using AppointMe.Shared.Database.Migrations;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine.Attributes;
@@ -35,6 +37,7 @@ public static class IdentityModule
                 .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
                     new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
                 .AddPermissions(ModuleAssembly.Instance)
+                .Configure<RateLimiterOptions>(SignupRateLimit.AddPolicy)
                 .AddScoped<IUserIdentityRegistry, UserIdentityRegistry>();
 
             var provider = configuration["Authentication:Provider"] ?? "Keycloak";

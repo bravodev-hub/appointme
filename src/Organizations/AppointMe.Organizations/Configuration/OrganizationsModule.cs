@@ -1,16 +1,19 @@
 using AppointMe.Organizations.Companies;
+using AppointMe.Organizations.Companies.Onboarding;
 using AppointMe.Organizations.Contracts.Companies;
 using AppointMe.Organizations.Contracts.Employees;
 using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees;
 using AppointMe.Organizations.Employees.Database;
 using AppointMe.Organizations.Infrastructure;
+using AppointMe.Organizations.Invitations;
 using AppointMe.Organizations.Settings.Permissions.Infrastructure;
 using AppointMe.Shared.Authorization.Permissions;
 using AppointMe.Shared.Authorization.Permissions.OverrideConflicts;
 using AppointMe.Shared.Configuration;
 using AppointMe.Shared.Database;
 using AppointMe.Shared.Database.Migrations;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine.Attributes;
 
@@ -46,7 +49,9 @@ public static class OrganizationsModule
                 .AddScoped<IEmployeeRehydrationSource, EmployeeRehydrationSource>()
                 .AddSingleton<IOverrideConflictPolicy>(new SystemRoleGrantWinsPolicy(new DenyWinsPolicy()))
                 .AddSingleton<PermissionResolver>()
-                .AddPermissions(ModuleAssembly.Instance);
+                .AddPermissions(ModuleAssembly.Instance)
+                .Configure<RateLimiterOptions>(InvitationRateLimit.AddPolicy)
+                .Configure<RateLimiterOptions>(OnboardingRateLimit.AddPolicy);
         }
     }
 }

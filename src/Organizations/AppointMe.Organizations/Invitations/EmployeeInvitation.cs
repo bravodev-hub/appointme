@@ -13,5 +13,6 @@ public record EmployeeInvitation : AggregateRoot
     public required DateTimeOffset ExpiresAt { get; init; }
     public required UserId InvitedBy { get; init; }
     public required DateTimeOffset InvitedAt { get; init; }
+    public required DateTimeOffset LastSentAt { get; set; }
     public DateTimeOffset? AcceptedAt { get; set; }
 }

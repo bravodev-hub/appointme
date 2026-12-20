@@ -17,6 +17,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
+import { apiErrorMessage } from '@/lib/api-error';
+import { isAxiosError } from 'axios';
 import { EllipsisVerticalIcon } from 'lucide-react';
 
 export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
@@ -40,8 +42,16 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     if (!hasAnyAction) return null;
 
     const handleResendInvitation = async () => {
-        await resendInvitation({ id: row.original.id });
-        toast.add({ type: 'success', title: `Invitation resent to ${row.original.email}.` });
+        try {
+            await resendInvitation({ id: row.original.id });
+            toast.add({ type: 'success', title: `Invitation resent to ${row.original.email}.` });
+        } catch (error) {
+            // Server errors are toasted globally (lib/query-client.ts). A refusal, such as an expired invitation, one
+            // sent less than a minute ago or a rate limit, is toasted here with the API's message.
+            if (isAxiosError(error) && error.response && error.response.status < 500) {
+                toast.add({ type: 'error', title: apiErrorMessage(error) ?? 'The invitation could not be resent.' });
+            }
+        }
     };
 
     const handleCancelInvitation = async () => {

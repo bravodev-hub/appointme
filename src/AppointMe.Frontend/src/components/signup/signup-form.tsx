@@ -4,6 +4,7 @@ import { Spinner } from '@/components/ui';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { formErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
@@ -63,10 +64,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                 }
             }
 
-            setError('root', {
-                type: 'server',
-                message: 'Something went wrong. Please try again.',
-            });
+            setError('root', { type: 'server', message: formErrorMessage(error) });
         }
     };
 
