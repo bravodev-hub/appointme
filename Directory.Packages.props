@@ -46,11 +46,11 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
     <PackageVersion Include="Schick.Keycloak.RestApiClient" Version="26.8.2" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />
-    <PackageVersion Include="WolverineFx" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.AzureServiceBus" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.SqlServer" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="7.0.1" />
+    <PackageVersion Include="WolverineFx" Version="7.1.0" />
+    <PackageVersion Include="WolverineFx.AzureServiceBus" Version="7.1.0" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.1.0" />
+    <PackageVersion Include="WolverineFx.SqlServer" Version="7.1.0" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="7.1.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
