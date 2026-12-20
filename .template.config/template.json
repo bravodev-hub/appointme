@@ -43,7 +43,7 @@
       "onlyIf": [
         { "before": "S" }, { "before": "M" }, { "before": "A" }, { "before": "H" },
         { "before": "O" }, { "before": "D" }, { "before": "E" }, { "before": "J" },
-        { "before": "1" }
+        { "before": "R" }, { "before": "F" }, { "before": "1" }
       ]
     },
 

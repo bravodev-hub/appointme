@@ -232,15 +232,41 @@ enough):
   then `npx wrangler deploy`.
 - The Worker forwards requests to the origin and carries the public hostname
   in an `X-Original-Host` header; the app maps it via
-  `ForwardedHeadersOptions` in `Program.cs`, keeping OIDC redirects and
-  generated URLs on your domain.
+  `ForwardedHeadersOptions` (`src/AppointMe.Api/ForwardedHeaders`), keeping
+  OIDC redirects and generated URLs on your domain. The app accepts only the
+  host of `Frontend:BaseUrl`, so set that to your public URL in
+  `appsettings.Devtest.json`.
 - Register `https://<your-public-host>/signin-oidc` as a redirect URI
   (step 2.2) and set the `APP_PUBLIC_URL` variable (step 5).
+- App Service sees the Worker as the client, so every visitor arrives with
+  Cloudflare's address and they all share the per-IP rate limits (signup, demo
+  login). Use B1 when that matters (see "Behind a proxy").
 
 **On B1 or higher** skip the Worker: set `CUSTOM_HOSTNAME` when deploying the
 Bicep (step 1) and `modules/custom-domain.bicep` binds the domain with a free
 App Service Managed Certificate. DNS preconditions are documented in that
 module's header.
+
+## Behind a proxy
+
+The app takes the client's IP and scheme from the last `X-Forwarded-For` and
+`X-Forwarded-Proto` values, from any caller (`ForwardedHeadersOptions` in
+`src/AppointMe.Api/ForwardedHeaders`). It takes the public host from
+`X-Original-Host`, but only when it matches the host of `Frontend:BaseUrl`.
+It expects:
+
+- Exactly one proxy in front of the app that appends the client's address:
+  App Service, an AWS load balancer, a Kubernetes ingress.
+- Nothing reaching the app except through that proxy. App Service guarantees
+  this: every request, whatever hostname it uses, passes through its front
+  end.
+- `ASPNETCORE_FORWARDEDHEADERS_ENABLED` not set. It would add the middleware a
+  second time, and the second read takes a value the client sent.
+
+With more than one proxy, such as a CDN in front of App Service, the app sees
+the CDN's address: adjust `ForwardedHeadersOptions` for your setup, and close
+the origin to everything but the CDN. A proxy that reports the host in the
+standard `X-Forwarded-Host` header needs `ForwardedHostHeaderName` removed.
 
 ## Messaging (Wolverine)
 
@@ -264,7 +290,7 @@ When promoting beyond a demo environment:
 - [ ] Azure SQL → Entra-only auth (drop the SQL login + password), enable Microsoft Defender for SQL, tune backup retention
 - [ ] Private endpoints for SQL, Storage, Key Vault, ACR (and Service Bus, if you use it)
 - [ ] VNet integration for the App Service
-- [ ] WAF (Azure Front Door or App Gateway) in front of the App Service
+- [ ] WAF (Azure Front Door or App Gateway) in front of the App Service; that's a second proxy, see [Behind a proxy](#behind-a-proxy)
 - [ ] Customer-managed keys for Storage and Key Vault
 - [ ] Custom domain + managed TLS
 - [ ] Multi-region: Front Door + paired-region App Service + SQL geo-replication

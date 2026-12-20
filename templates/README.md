@@ -28,9 +28,9 @@ for `"appointments"`).
 |---|---|---|
 | `.` `" "` `"` `'` `\n` `\r` `;` `-` `<` | `identityBucket` | dotted, as typed: namespaces, paths, prose, connection strings. Also the only symbol with `fileRename` — every path in this repo is `AppointMe.Xyz` (dot-followed), and `fileRename` does not honor `onlyIf` the way `replaces` does, so a second symbol declaring `fileRename` would silently race it. |
 | `_` | `safeBucketUnderscore` | the built-in `safe_name` form (dots → underscores). No occurrence today: its one case was `Program.cs`'s `AddProject<AppointMe_Api>`, the type name the Aspire AppHost SDK source-generated from the `.csproj` file name. Since Aspire 17 the AppHost names the API by project path (`AddDotnetProject`), which the dotted bucket renames. The symbol stays so an underscore-followed identifier is still renamed to a valid one if it comes back. |
-| `S` `M` `A` `H` `O` `D` `E` `J` `1` | `safeBucketCompact` | invalid characters deleted, not substituted. `AppointMeSql` is simultaneously a real C# identifier (`ConnectionStrings.cs`, needs underscore-or-delete) and an Aspire resource-name string validated by ASPIRE006, which explicitly rejects underscores — delete is the only form valid in both roles for the identical search text. |
+| `S` `M` `A` `H` `O` `D` `E` `J` `R` `F` `1` | `safeBucketCompact` | invalid characters deleted, not substituted. `AppointMeSql` is simultaneously a real C# identifier (`ConnectionStrings.cs`, needs underscore-or-delete) and an Aspire resource-name string validated by ASPIRE006, which explicitly rejects underscores — delete is the only form valid in both roles for the identical search text. |
 
-This is a **closed enumeration** over these 19 followers (9 + 1 + 9 above),
+This is a **closed enumeration** over these 21 followers (9 + 1 + 11 above),
 independently verified against every file that reaches `$GEN_DIR` (git-tracked,
 minus withheld paths, minus `template.json`'s own excludes) — not a sample,
 except `\r`: on the LF checkout this repo and CI both use, `\r` has zero actual

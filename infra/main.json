@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "344301239107322210"
+      "templateHash": "3972836802996325144"
     }
   },
   "parameters": {
@@ -854,7 +854,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "2830108557157030467"
+              "templateHash": "9659764085371020570"
             }
           },
           "parameters": {
@@ -974,10 +974,6 @@
                     {
                       "name": "ASPNETCORE_ENVIRONMENT",
                       "value": "[parameters('aspNetCoreEnvironment')]"
-                    },
-                    {
-                      "name": "ASPNETCORE_FORWARDEDHEADERS_ENABLED",
-                      "value": "true"
                     },
                     {
                       "name": "Authentication__EntraExternalId__ClientSecret",

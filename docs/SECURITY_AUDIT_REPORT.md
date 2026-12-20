@@ -23,9 +23,9 @@
 | H-02 | **High** | A Manager can remove every Owner, including the primary owner, and so take over the company | Confirmed; **fixed** |
 | M-01 | Medium | UI logout gets a 400 from the antiforgery middleware, so sessions can't be ended (regression) | Confirmed and reproduced; **fixed** |
 | M-02 | Medium | Devtest: one anonymous click on demo login makes the visitor super-admin, with full Hangfire control | Confirmed (Devtest only); **partly fixed** |
-| M-03 | Medium | No rate limiting: signup email bombing and account enumeration, invitation-resend loop, onboarding × demo seeding | Confirmed; **fixed** (per-IP limits rely on M-05) |
+| M-03 | Medium | No rate limiting: signup email bombing and account enumeration, invitation-resend loop, onboarding × demo seeding | Confirmed; **fixed** |
 | M-04 | Medium | Statistics endpoints accept any date range, enough to exhaust memory or CPU; `/appointments` is unpaged | Confirmed; **fixed** |
-| M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider) |
+| M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider); **fixed** in code, Devtest rollout pending |
 | M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4) |
 | M-07 | Medium | Every generated project ships the same Keycloak realm secrets, including a service account with `manage-users` | Confirmed (conditional) |
 | M-08 | Medium | Company membership is checked only when a handler opts in; a company-only endpoint handler would have none | Latent, not exploitable today |
@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04 and M-03 in separate commits afterwards. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -135,7 +135,7 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - A per-client-IP limit is declared on the endpoint with `RequireClientRateLimit`. Every other limit is a policy the module defines next to its endpoint and registers in its `Add…Module()`; the API holds no module's limits. The general parts (`ClientRateLimit`, `RateLimitPartitions`) are in `AppointMe.Shared/Endpoints`.
   - An architecture test requires every anonymous endpoint to call `RequireClientRateLimit`, `RequireRateLimiting` or `DisableRateLimiting`, so a new public endpoint can't ship without a decision. `/me` (called on every page load) and `/login` (a redirect to the identity provider) opt out.
   - **Per-IP limits run first.** The API applies every endpoint's per-IP limit as its global limiter, which ASP.NET Core runs before the endpoint's policy. So a signup rejected per IP never counts against the cap across all clients; the reverse order would let one client use up everyone's signups.
-  - **The per-IP limits are only as good as the client IP.** Forwarded headers are still trusted from any peer (M-05), so a client that reaches the origin directly can choose its IP. That is why signup also has the cap; the per-user limits don't depend on the IP.
+  - **The per-IP limits are only as good as the client IP.** Until M-05 was fixed, a client could choose its IP with one header. That is why signup also has the cap across all clients; the per-user limits don't depend on the IP.
   - Every demo visitor signs in as the same user, so on Devtest the per-user limits apply to all demo visitors together.
 - **Resend cooldown.** `EmployeeInvitation.LastSentAt` is set on invite and on resend, with migration `AddInvitationLastSentAt`, which sets it to `InvitedAt` for existing rows. A resend within a minute gets 400 `invitation_sent_recently`.
 - `ValidationExceptionHandler` now returns the exception's `code`, as `ConflictExceptionHandler` already did. This fixes the H-02 leftover, and the signup form's `invalid_email_for_idp` branch (Entra) now works; before, it never saw a code.
@@ -163,6 +163,20 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 
   In the browser, Resend showed the cooldown message, and the signup form showed "Too many requests. Try again in 60 minutes." Test data was removed afterwards.
 
+### M-05 — fixed in code; Devtest rollout pending
+- **Read once.** Bicep no longer sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, so only the app's own middleware (`AppointMe.Api/ForwardedHeaders`) reads the headers. It takes the last `X-Forwarded-For` and `X-Forwarded-Proto` values, the ones App Service's front end added. App Service can't be reached except through that front end, so those values can't be forged.
+- **Only the public host.** `X-Original-Host` is still honoured, but `ForwardedHeadersOptions.AllowedHosts` now holds only the host of `Frontend:BaseUrl`. A forged host is ignored, and the most a caller can claim is the real public host.
+- `infra/README.md` ("Behind a proxy") states the contract: one proxy that appends the client's address, nothing reaching the app except through it, and `ASPNETCORE_FORWARDEDHEADERS_ENABLED` not set.
+- Tests (3): the last `X-Forwarded-For` value counts, the public host is taken, a foreign host is ignored.
+- Verified on the local API:
+  - Twelve signups with a changing forged first `X-Forwarded-For` value got 10×400 then 429, and a different last value started a new budget.
+  - The login `redirect_uri` used the public host from `X-Original-Host`, and stayed on the request's own host for `evil.example` in `X-Original-Host` or `X-Forwarded-Host`.
+- **Still open: the Worker shares one IP.** App Service appends the Worker's address, so every visitor behind it arrives with Cloudflare's IP and they share the per-IP limits.
+- **Still to do:**
+  - Deploy, and delete `ASPNETCORE_FORWARDEDHEADERS_ENABLED` from the running App Service; Bicep only drops it on the next provisioning.
+  - Decide Devtest's hosting: B1 with the custom domain on App Service, or no custom domain.
+  - Then check the client IP Devtest sees, and decide on the signup cap across all clients (M-03): remove it, or make it a setting.
+  - L-16 (`AllowedHosts: "*"`) is unchanged; the forwarded host now has its own allow-list.
 ---
 
 ## High
@@ -437,7 +451,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | L4 (no antiforgery) | Mostly fixed: no bypass found via Bearer header, content type, verb or route. Remaining: M-01 and login CSRF on demo login. |
 | M1 (anonymous GET demo login, committed password) | Open. Worse: the demo user is now super-admin (M-02). |
 | M2 (7-day sliding cookie) | Accepted risk, unchanged. |
-| M3 (forwarded headers) | Open, wider (M-05). |
+| M3 (forwarded headers) | Fixed in code (M-05). |
 | M4 (SQL network exposure) | Open, plus server-admin connection (M-06). |
 | M5 (permission cache) | Open (L-04). |
 | L2 (committed secrets) | Open. `appsettings.Devtest.json` is now withheld from the package, but the local realm and client secrets ship to every generated project (M-07). |

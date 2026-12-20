@@ -5,6 +5,7 @@ using AppointMe.Api.Authentication.DemoLogin;
 using AppointMe.Api.Authorization;
 using AppointMe.Api.DataProtection;
 using AppointMe.Api.ErrorHandling;
+using AppointMe.Api.ForwardedHeaders;
 using AppointMe.Api.Hangfire;
 using AppointMe.Api.HealthChecks;
 using AppointMe.Api.Json;
@@ -22,7 +23,6 @@ using AppointMe.Shared.Configuration;
 using AppointMe.Shared.Database.Migrations;
 using AppointMe.Shared.Endpoints;
 using JasperFx;
-using Microsoft.AspNetCore.HttpOverrides;
 
 // Two kinds of run boot the app without its real configuration, both in the Codegen environment, whose
 // appsettings.Codegen.json supplies placeholder values:
@@ -74,16 +74,7 @@ if (isCodegen)
 
 builder.Services.AddDemoMode(builder.Configuration);
 
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders =
-        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-    // The Cloudflare Worker fronting devtest rewrites Host to the azurewebsites
-    // origin and carries the public hostname here instead.
-    options.ForwardedHostHeaderName = "X-Original-Host";
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
-});
+builder.Services.AddAppointMeForwardedHeaders();
 
 builder.Services.AddHsts(options =>
 {
@@ -97,7 +88,7 @@ builder.Host.AddWolverine(builder.Configuration, builder.Environment, isCodegen)
 
 var app = builder.Build();
 
-app.UseForwardedHeaders();
+app.UseAppointMeForwardedHeaders();
 app.UseAppointMeSecurityHeaders();
 
 if (app.Environment.IsDevelopment())

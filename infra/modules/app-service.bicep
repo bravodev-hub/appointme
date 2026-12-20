@@ -74,10 +74,6 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
           value: aspNetCoreEnvironment
         }
         {
-          name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED'
-          value: 'true'
-        }
-        {
           name: 'Authentication__EntraExternalId__ClientSecret'
           value: '@Microsoft.KeyVault(SecretUri=${keyVaultUri}secrets/${entraExternalIdClientSecretSecretName}/)'
         }
