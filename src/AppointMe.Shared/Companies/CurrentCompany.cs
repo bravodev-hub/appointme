@@ -2,19 +2,19 @@ namespace AppointMe.Shared.Companies;
 
 public sealed class CurrentCompany : ICurrentCompany
 {
-    private static readonly AsyncLocal<CompanyId?> Current = new();
+    private static readonly AsyncLocal<CompanyResolution?> Current = new();
 
-    public CompanyId? CompanyId
+    public CompanyResolution Resolution
     {
-        get => Current.Value;
+        get => Current.Value ?? new UnresolvedCompany();
         private set => Current.Value = value;
     }
 
-    public IDisposable Change(CompanyId companyId)
+    public IDisposable Change(CompanyResolution resolution)
     {
-        var previous = CompanyId;
-        CompanyId = companyId;
-        return new Scope(() => CompanyId = previous);
+        var previous = Resolution;
+        Resolution = resolution;
+        return new Scope(() => Resolution = previous);
     }
 
     private sealed class Scope(Action restore) : IDisposable

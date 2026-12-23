@@ -6,6 +6,7 @@ internal sealed class GetPendingInvitationsEndpoint : IEndpoint
     {
         builder.MapGet("/invitations/pending", GetPendingInvitations)
             .WithName(nameof(GetPendingInvitations))
+            .WithoutCompany()
             .RequireAuthorization();
     }
 

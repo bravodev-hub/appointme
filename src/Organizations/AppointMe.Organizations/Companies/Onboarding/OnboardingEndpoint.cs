@@ -9,6 +9,7 @@ internal sealed class OnboardingEndpoint : IEndpoint
     {
         builder.MapPost("/onboarding", Onboarding)
             .WithName(nameof(Onboarding))
+            .WithoutCompany()
             .RequireRateLimiting(OnboardingRateLimit.Policy);
     }
 

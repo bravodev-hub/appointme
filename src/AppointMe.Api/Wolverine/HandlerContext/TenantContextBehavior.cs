@@ -18,7 +18,7 @@ public static class TenantContextBehavior
             throw new InvalidOperationException($"Envelope has a non-GUID TenantId '{envelope.TenantId}'.");
         }
 
-        currentCompany.Change(new CompanyId(tenantId));
+        currentCompany.Change(new ResolvedCompany(new CompanyId(tenantId)));
         return Task.CompletedTask;
     }
 }

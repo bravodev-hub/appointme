@@ -6,6 +6,7 @@ internal sealed class GetCurrentUserEndpoint : IEndpoint
     {
         builder.MapGet("/me", GetCurrentUser)
             .WithName(nameof(GetCurrentUser))
+            .WithoutCompany()
             .AllowAnonymous()
             .DisableRateLimiting();
     }

@@ -1,4 +1,3 @@
-using AppointMe.Shared.Domain.Errors;
 using Wolverine;
 
 namespace AppointMe.Api.Wolverine.HandlerContext;
@@ -9,8 +8,7 @@ public static class CompanyContextBehavior
         ICurrentCompany currentCompany,
         IMessageContext messageContext)
     {
-        var companyId = currentCompany.CompanyId
-                        ?? throw new AccessDeniedException("Active company was not specified.");
+        var companyId = currentCompany.RequireCompanyId();
         messageContext.TenantId = companyId.Value.ToString();
         return companyId;
     }

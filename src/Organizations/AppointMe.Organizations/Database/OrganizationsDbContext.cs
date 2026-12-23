@@ -31,12 +31,12 @@ public class OrganizationsDbContext(DbContextOptions<OrganizationsDbContext> opt
 
         modelBuilder.Entity<Employee>()
             .HasQueryFilter(EmployeeFilters.SoftDelete, employee => !employee.IsDeleted)
-            .HasQueryFilter(EmployeeFilters.CompanyId, employee => employee.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(EmployeeFilters.CompanyId, employee => employee.CompanyId == currentCompany.RequireCompanyId());
 
         modelBuilder.Entity<EmployeeInvitation>()
-            .HasQueryFilter(EmployeeInvitationFilters.CompanyId, invitation => invitation.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(EmployeeInvitationFilters.CompanyId, invitation => invitation.CompanyId == currentCompany.RequireCompanyId());
 
         modelBuilder.Entity<RolePermissionOverride>()
-            .HasQueryFilter(RolePermissionOverrideFilters.CompanyId, o => o.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(RolePermissionOverrideFilters.CompanyId, o => o.CompanyId == currentCompany.RequireCompanyId());
     }
 }

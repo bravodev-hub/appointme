@@ -18,6 +18,6 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, ICurren
 
         modelBuilder.Entity<Customer>()
             .HasQueryFilter(CustomerFilters.SoftDelete, customer => !customer.IsDeleted)
-            .HasQueryFilter(CustomerFilters.CompanyId, customer => customer.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(CustomerFilters.CompanyId, customer => customer.CompanyId == currentCompany.RequireCompanyId());
     }
 }

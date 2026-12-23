@@ -6,6 +6,7 @@ internal sealed class AcceptInvitationEndpoint : IEndpoint
     {
         builder.MapPost("/invitations/{id:guid}/accept", AcceptInvitation)
             .WithName(nameof(AcceptInvitation))
+            .WithoutCompany()
             .RequireAuthorization();
     }
 

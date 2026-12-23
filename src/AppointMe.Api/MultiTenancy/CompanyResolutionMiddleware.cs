@@ -1,4 +1,5 @@
 using AppointMe.Shared.Companies.Detection;
+using AppointMe.Shared.Endpoints;
 
 namespace AppointMe.Api.MultiTenancy;
 
@@ -6,30 +7,27 @@ public class CompanyResolutionMiddleware(RequestDelegate next, IEnumerable<IComp
 {
     public async Task InvokeAsync(HttpContext context, ICurrentCompany currentCompany)
     {
-        var companyId = DetectCompany(context);
-
-        if (companyId is null)
-        {
-            await next(context);
-            return;
-        }
-
-        using (currentCompany.Change(companyId.Value))
+        using (currentCompany.Change(ResolveCompany(context)))
         {
             await next(context);
         }
     }
 
-    private CompanyId? DetectCompany(HttpContext context)
+    private CompanyResolution ResolveCompany(HttpContext context)
     {
+        if (context.GetEndpoint()?.Metadata.GetMetadata<WithoutCompanyMetadata>() is not null)
+        {
+            return new WithoutCompany();
+        }
+
         foreach (var strategy in strategies)
         {
             if (strategy.Detect(context) is { } companyId)
             {
-                return companyId;
+                return new ResolvedCompany(companyId);
             }
         }
 
-        return null;
+        return new UnresolvedCompany();
     }
 }

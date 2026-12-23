@@ -22,14 +22,14 @@ public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options,
         modelBuilder.ApplyConfigurationsFromAssembly(Infrastructure.BookingModuleAssembly.Instance);
 
         modelBuilder.Entity<Appointment>()
-            .HasQueryFilter(BookingFilters.CompanyId, appointment => appointment.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(BookingFilters.CompanyId, appointment => appointment.CompanyId == currentCompany.RequireCompanyId());
 
         modelBuilder.Entity<Attendee>()
             .HasQueryFilter(BookingFilters.SoftDelete, attendee => !attendee.IsDeleted)
-            .HasQueryFilter(BookingFilters.CompanyId, attendee => attendee.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(BookingFilters.CompanyId, attendee => attendee.CompanyId == currentCompany.RequireCompanyId());
 
         modelBuilder.Entity<ServiceProvider>()
             .HasQueryFilter(BookingFilters.SoftDelete, provider => !provider.IsDeleted)
-            .HasQueryFilter(BookingFilters.CompanyId, provider => provider.CompanyId == currentCompany.CompanyId);
+            .HasQueryFilter(BookingFilters.CompanyId, provider => provider.CompanyId == currentCompany.RequireCompanyId());
     }
 }

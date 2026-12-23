@@ -10,6 +10,7 @@ internal sealed class SignupEndpoint : IEndpoint
     {
         builder.MapPost("/signup", Signup)
             .WithName(nameof(Signup))
+            .WithoutCompany()
             .AllowAnonymous()
             .RequireClientRateLimit(permits: 10, TimeSpan.FromHours(1))
             .RequireRateLimiting(SignupRateLimit.Policy);

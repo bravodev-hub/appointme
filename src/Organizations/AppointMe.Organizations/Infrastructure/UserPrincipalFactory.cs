@@ -11,8 +11,7 @@ public class UserPrincipalFactory(
 {
     public async ValueTask<UserPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
     {
-        var companyId = currentCompany.CompanyId
-                        ?? throw new AccessDeniedException("Active company was not specified.");
+        var companyId = currentCompany.RequireCompanyId();
 
         var roles = await dbContext.Employees
             .Where(employee => employee.UserId == user.Id)
