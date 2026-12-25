@@ -9,6 +9,7 @@ public class PrincipalAuthorizationExtensionsTests
 {
     private static readonly Permission Read = new("Customers", "Read");
     private static readonly Permission Write = new("Customers", "Write");
+    private static readonly CompanyId Company = new(Guid.Parse("11111111-1111-1111-1111-111111111111"));
 
     [Fact]
     public void should_not_throw_when_principal_has_all_required_permissions()
@@ -46,6 +47,49 @@ public class PrincipalAuthorizationExtensionsTests
 
         Assert.Throws<ArgumentException>(() => principal.Require());
     }
+
+    [Fact]
+    public void should_give_a_member_access_to_the_company()
+    {
+        Principal principal = MemberOf(Company);
+
+        principal.RequireAccessTo(Company);
+    }
+
+    [Fact]
+    public void should_give_the_system_access_to_the_company()
+    {
+        Principal principal = new SystemPrincipal();
+
+        principal.RequireAccessTo(Company);
+    }
+
+    [Fact]
+    public void should_deny_a_member_of_another_company_access()
+    {
+        Principal principal = MemberOf(new CompanyId(Guid.NewGuid()));
+
+        Assert.Throws<AccessDeniedException>(() => principal.RequireAccessTo(Company));
+    }
+
+    [Fact]
+    public void should_deny_an_anonymous_caller_access()
+    {
+        Principal principal = new AnonymousPrincipal();
+
+        Assert.Throws<AccessDeniedException>(() => principal.RequireAccessTo(Company));
+    }
+
+    [Fact]
+    public void should_deny_a_user_without_a_company_access()
+    {
+        Principal principal = new UserWithoutCompanyPrincipal();
+
+        Assert.Throws<AccessDeniedException>(() => principal.RequireAccessTo(Company));
+    }
+
+    private static UserPrincipal MemberOf(CompanyId companyId) =>
+        new(companyId, new HashSet<Role>(), new HashSet<Permission>());
 
     private static Principal PrincipalWith(params Permission[] granted) =>
         new UserPrincipal(new CompanyId(Guid.NewGuid()), new HashSet<Role>(), granted.ToHashSet());

@@ -33,13 +33,14 @@ public sealed record AnonymousIdentity;
 **Principal — what are you allowed to do?**
 
 ```csharp
-public union Principal(AnonymousPrincipal, SystemPrincipal, UserPrincipal)
+public union Principal(AnonymousPrincipal, SystemPrincipal, UserPrincipal, UserWithoutCompanyPrincipal)
 {
     public bool HasRole(Role role) => this switch
     {
         AnonymousPrincipal anonymous => anonymous.HasRole(role),
         SystemPrincipal system => system.HasRole(role),
         UserPrincipal user => user.HasRole(role),
+        UserWithoutCompanyPrincipal => false,
         null => false,
     };
 
@@ -48,6 +49,7 @@ public union Principal(AnonymousPrincipal, SystemPrincipal, UserPrincipal)
         AnonymousPrincipal anonymous => anonymous.HasPermission(permission),
         SystemPrincipal system => system.HasPermission(permission),
         UserPrincipal user => user.HasPermission(permission),
+        UserWithoutCompanyPrincipal => false,
         null => false,
     };
 }
@@ -83,6 +85,12 @@ public sealed record AnonymousPrincipal
     public bool HasRole(Role role) => false;
     public bool HasPermission(Permission permission) => false;
 }
+```
+
+Neither can a signed-in user while no company is involved, for example during onboarding. Roles and permissions are granted within a company, so there are none to load:
+
+```csharp
+public sealed record UserWithoutCompanyPrincipal;
 ```
 
 This is a simple model, but it's a powerful starting point for writing business logic. The following example is a `DeleteEmployee` command handler that uses both abstractions:
@@ -170,6 +178,7 @@ public sealed class CurrentIdentityResolver(
 public sealed class CurrentPrincipalResolver(
     IIdentityResolver identityResolver,
     ICurrentPrincipal currentPrincipal,
+    ICurrentCompany currentCompany,
     UserPrincipalFactory userPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
@@ -186,6 +195,7 @@ public sealed class CurrentPrincipalResolver(
         {
             AnonymousIdentity => new AnonymousPrincipal(),
             SystemIdentity => new SystemPrincipal(),
+            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserWithoutCompanyPrincipal(),
             UserIdentity user => await userPrincipalFactory.Create(user, cancellationToken),
         };
 
@@ -195,7 +205,7 @@ public sealed class CurrentPrincipalResolver(
 }
 ```
 
-Look at the `switch`. This is where the "don't waste a database query" requirement is enforced: an anonymous caller and a system caller get their principals constructed in memory, instantly. Only a real `UserIdentity` triggers `userPrincipalFactory.Create` — the one path that actually touches the database.
+Look at the `switch`. This is where the "don't waste a database query" requirement is enforced: an anonymous caller, a system caller and a user without a company get their principals constructed in memory, instantly. Only a real `UserIdentity` acting for a company triggers `userPrincipalFactory.Create` — the one path that actually touches the database.
 
 ## Two kinds of laziness
 
@@ -203,7 +213,7 @@ There are actually two distinct mechanisms keeping this cheap, and it's worth se
 
 **Runtime memoization** — the cache-check-then-store you just saw. Within one async context (a request, a job, or a message handler), identity and principal are resolved at most once, no matter how many times they're asked for.
 
-**Bootstrap-time selectivity** — we'll see this in a moment with the Wolverine policy: handlers that don't *declare* a need for identity never get the resolution middleware wired in at all. The cheapest query is the one that's never scheduled.
+**Bootstrap-time selectivity** — we'll see this in a moment with the Wolverine policy: a handler gets the middleware that loads its `Identity` only if it *declares* one. The principal is different: every handler gets that one, because it also checks that the caller may act for the company.
 
 ## Turning an external `ClaimsPrincipal` into an internal identity
 
@@ -324,16 +334,16 @@ public static class IdentityContextBehavior
 }
 ```
 
-This is the bootstrap-time selectivity from earlier. At code-generation time, Wolverine inspects every handler chain; only the ones whose handler actually *uses* `Identity` get the `Load` middleware attached. Wolverine threads the middleware's return value down the chain, so the handler can take `Identity` as a parameter and it's simply there. Handlers that don't need identity pay nothing — no middleware, no resolution. Like HTTP, this is **pull**: the middleware calls the resolver on demand.
+This is the bootstrap-time selectivity from earlier. At code-generation time, Wolverine inspects every handler chain; only the ones whose handler actually *uses* `Identity` get the `Load` middleware attached. Wolverine threads the middleware's return value down the chain, so the handler can take `Identity` as a parameter and it's simply there. Handlers that don't take `Identity` don't get this step. Like HTTP, this is **pull**: the middleware calls the resolver on demand.
 
-Identity is only half of what `DeleteEmployeeCommandHandler` asked for back in part 1 — it also takes `Principal`. That's wired by a second, near-identical policy:
+Identity is only half of what `DeleteEmployeeCommandHandler` asked for back in part 1 — it also takes `Principal`. That's wired by a second policy:
 
 ```csharp
 public class PrincipalContextPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
-        foreach (var chain in chains.Where(chain => chain.Uses<Principal>()))
+        foreach (var chain in chains)
         {
             chain.Middleware.Add(new MethodCall(typeof(PrincipalContextBehavior),
                 nameof(PrincipalContextBehavior.LoadAsync)));
@@ -343,15 +353,30 @@ public class PrincipalContextPolicy : IHandlerPolicy
 
 public static class PrincipalContextBehavior
 {
-    public static async Task<Principal> LoadAsync(ICurrentPrincipalResolver principalResolver,
-        CancellationToken cancellationToken)
+    public static async Task<Principal> LoadAsync(ICurrentCompany currentCompany,
+        ICurrentPrincipalResolver principalResolver, CancellationToken cancellationToken)
     {
-        return await principalResolver.Resolve(cancellationToken);
+        var principal = await principalResolver.Resolve(cancellationToken);
+
+        switch (currentCompany.Resolution)
+        {
+            case ResolvedCompany company:
+                principal.RequireAccessTo(company.CompanyId);
+                break;
+            case WithoutCompany:
+                break;
+            case UnresolvedCompany:
+                throw new AccessDeniedException("This operation was called without saying which company it is for.");
+        }
+
+        return principal;
     }
 }
 ```
 
-The shape is identical; only two things change. The selection predicate is `chain.Uses<Principal>()` instead of `Identity`, and the behavior delegates to the `CurrentPrincipalResolver` we built at the start of this part — which is what finally gives that resolver its entry point. The two policies are independent and registered side by side, so a handler gets exactly the middleware it declares: one asking only for `Identity` gets the identity `Load`; one asking for both — like `DeleteEmployeeCommandHandler` — gets both. And because principal resolution calls into identity resolution underneath (the `switch` we saw earlier), the two compose: resolving the principal lazily resolves the identity too, each memoized once.
+The shape is similar, with one important difference: there is no `Where`. Every handler gets this middleware, whether or not it takes a `Principal`, because it also checks that the caller may act for the company. If only the handlers that take a `Principal` were checked, one that takes just a `CompanyId` would trust whatever company the request names.
+
+The behavior delegates to the `CurrentPrincipalResolver` we built at the start of this part — which is what finally gives that resolver its entry point. And because principal resolution calls into identity resolution underneath (the `switch` we saw earlier), the two compose: resolving the principal resolves the identity too.
 
 This is the "magic" part of Wolverine in both good and bad senses.
 

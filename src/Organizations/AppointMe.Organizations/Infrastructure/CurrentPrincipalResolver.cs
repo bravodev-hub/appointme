@@ -3,6 +3,7 @@ namespace AppointMe.Organizations.Infrastructure;
 public sealed class CurrentPrincipalResolver(
     IIdentityResolver identityResolver,
     ICurrentPrincipal currentPrincipal,
+    ICurrentCompany currentCompany,
     UserPrincipalFactory userPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
@@ -19,6 +20,7 @@ public sealed class CurrentPrincipalResolver(
         {
             AnonymousIdentity => new AnonymousPrincipal(),
             SystemIdentity => new SystemPrincipal(),
+            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserWithoutCompanyPrincipal(),
             UserIdentity user => await userPrincipalFactory.Create(user, cancellationToken),
         };
 

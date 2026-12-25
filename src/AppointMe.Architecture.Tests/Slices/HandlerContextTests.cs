@@ -4,6 +4,7 @@ using AppointMe.Shared.Companies;
 using AppointMe.Shared.Domain;
 using AppointMe.Shared.Endpoints;
 using Microsoft.Extensions.Hosting;
+using Wolverine.Configuration;
 using MessageBusExtensions = AppointMe.Shared.Companies.MessageBusExtensions;
 
 namespace AppointMe.Architecture.Tests.Slices;
@@ -80,5 +81,20 @@ public class HandlerContextTests
             .Distinct();
 
         Rule.HasNoViolations(violations, "An endpoint does not send an event; an aggregate raises it:");
+    }
+
+    [Fact]
+    public void should_register_every_handler_policy()
+    {
+        var registered = typeof(HostBuilderExtensions).Dependencies
+            .Select(dependency => dependency.Target.FullName)
+            .ToHashSet();
+
+        var violations = Solution.Types
+            .Where(type => type.IsAssignableTo(typeof(IHandlerPolicy)))
+            .Select(type => type.FullName!)
+            .Where(type => !registered.Contains(type));
+
+        Rule.HasNoViolations(violations, "A handler policy does nothing until AddWolverine registers it:");
     }
 }

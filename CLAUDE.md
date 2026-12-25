@@ -91,7 +91,7 @@ not analyzed.
 
 Unused parameters are reported only on non-public methods. A handler method's parameters are a
 declaration to Wolverine even when the body ignores them: the message parameter selects the message
-type, and `CompanyId` / `Principal` attach the middleware that requires and loads them
+type, and `CompanyId` attaches the middleware that requires and loads it
 (`AppointMe.Api/Wolverine/HandlerContext`). Removing an "unused" `CompanyId` removes the
 check that there is a company.
 
@@ -247,6 +247,8 @@ Slice rules:
 `infra/README.md` (Messaging section) documents what to provision when switching production to Service Bus.
 
 **Which company**: A request says which company it is for, or that it needs none. If it says neither, its command or query is refused with a 403 before the handler runs, whatever the handler takes. The `X-Company-Id` header names the company. An endpoint that needs none declares `.WithoutCompany()`, and the header is then ignored. What a handler sends, events included, is for the same company, unless the sender names another one.
+
+**Who may act for the company**: When there is a company, every handler checks that the caller is a member of it, or is the system. The check doesn't depend on what the handler takes. What a member may do is still up to the handler: `principal.Require(permission)`.
 
 **Work without a user**: A job, a hosted service, and a handler or saga that receives only events have no user, so they send messages as the system. They call `bus.InvokeAsSystem(companyId, message)`, or `bus.InvokeAsSystemWithoutCompany(message)` when the work needs no company. A saga returns `message.AsSystem(companyId)`. An event that an aggregate raises is sent as the system too. Architecture tests check who sends as the system, and keep endpoints from sending events.
 
