@@ -6,21 +6,16 @@ namespace AppointMe.Api.MultiTenancy;
 
 public class CompanyResolutionMiddleware(RequestDelegate next, IEnumerable<ICompanyDetection> strategies)
 {
-    public async Task InvokeAsync(HttpContext context, ICurrentCompany currentCompany, IMessageBus bus)
+    public async Task InvokeAsync(HttpContext context, IMessageBus bus)
     {
-        var company = ResolveCompany(context);
-
-        bus.TenantId = company switch
+        bus.TenantId = ResolveCompany(context) switch
         {
             ResolvedCompany resolved => resolved.CompanyId.ToTenantId(),
             WithoutCompany => TenantIds.WithoutCompany,
             UnresolvedCompany => null,
         };
 
-        using (currentCompany.Change(company))
-        {
-            await next(context);
-        }
+        await next(context);
     }
 
     private CompanyResolution ResolveCompany(HttpContext context)
