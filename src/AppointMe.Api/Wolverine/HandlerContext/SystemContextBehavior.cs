@@ -4,7 +4,7 @@ namespace AppointMe.Api.Wolverine.HandlerContext;
 
 public static class SystemContextBehavior
 {
-    public static void Apply(Envelope envelope, ICurrentIdentity currentIdentity, ICurrentPrincipal currentPrincipal)
+    public static void Apply(Envelope envelope, ICurrentIdentity currentIdentity)
     {
         if (!SystemCaller.Sent(envelope))
         {
@@ -12,6 +12,5 @@ public static class SystemContextBehavior
         }
 
         currentIdentity.Change(new SystemIdentity());
-        currentPrincipal.Change(new SystemPrincipal());
     }
 }

@@ -150,7 +150,7 @@ In part 1 we established the shape of the problem: handlers want `Identity` and 
 
 ## The resolvers
 
-At the center are two resolvers with an identical shape: check a cache, resolve if empty, store the result back.
+At the center are two resolvers with the same shape: take what was pushed in, or else work it out.
 
 ```csharp
 public sealed class CurrentIdentityResolver(
@@ -160,47 +160,31 @@ public sealed class CurrentIdentityResolver(
 {
     public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
     {
-        if (currentIdentity.Identity is { } resolved)
-        {
-            return resolved;
-        }
-
-        var identity = await httpIdentityFactory.Create(cancellationToken);
-        currentIdentity.Change(identity);
-        return identity;
+        return currentIdentity.Identity ?? await httpIdentityFactory.Create(cancellationToken);
     }
 }
 ```
 
-`ICurrentIdentity` is an *ambient* holder — a singleton backed by `AsyncLocal`, so its value flows with the current async context (an HTTP request, a background job, a message handler) rather than living in a DI scope. Its `Change` method returns an `IDisposable` that restores the previous value, which is what makes nested contexts safe. The first call within a context resolves identity and caches it there. The principal resolver layers on top, and this is where the execution contexts converge into a single decision:
+`ICurrentIdentity` is an *ambient* holder — a singleton backed by `AsyncLocal`, so its value flows with the current async context (an HTTP request, a background job, a message handler) rather than living in a DI scope. Its `Change` method returns an `IDisposable` that restores the previous value, which is what makes nested contexts safe. It holds an identity only when somebody pushed one in, which is how a message runs as the system. Otherwise the identity comes from the HTTP request. The principal resolver layers on top, and this is where the execution contexts converge into a single decision:
 
 ```csharp
 public sealed class CurrentPrincipalResolver(
     IIdentityResolver identityResolver,
-    ICurrentPrincipal currentPrincipal,
     ICurrentCompany currentCompany,
     MemberPrincipalFactory memberPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
     public async ValueTask<Principal> Resolve(CancellationToken cancellationToken)
     {
-        if (currentPrincipal.Principal is { } resolved)
-        {
-            return resolved;
-        }
-
         var identity = await identityResolver.Resolve(cancellationToken);
 
-        Principal principal = identity switch
+        return identity switch
         {
             AnonymousIdentity => new AnonymousPrincipal(),
             SystemIdentity => new SystemPrincipal(),
             UserIdentity when currentCompany.Resolution is WithoutCompany => new UserPrincipal(),
             UserIdentity user => await memberPrincipalFactory.Create(user, cancellationToken),
         };
-
-        currentPrincipal.Change(principal);
-        return principal;
     }
 }
 ```
@@ -211,7 +195,7 @@ Look at the `switch`. This is where the "don't waste a database query" requireme
 
 There are actually two distinct mechanisms keeping this cheap, and it's worth separating them:
 
-**Runtime memoization** — the cache-check-then-store you just saw. Within one async context (a request, a job, or a message handler), identity and principal are resolved at most once, no matter how many times they're asked for.
+**Runtime memoization** — the user is read from the database at most once per request, no matter how many times the identity is asked for. We'll see where it is remembered in the next section. The principal isn't remembered: it is loaded once for each message, because it depends on the company the message is for.
 
 **Bootstrap-time selectivity** — we'll see this in a moment with the Wolverine policy: a handler gets the middleware that loads its `Identity` only if it *declares* one. The principal is different: every handler gets that one, because it also checks that the caller may act for the company.
 
@@ -227,14 +211,20 @@ public sealed class HttpIdentityFactory(
 {
     public async ValueTask<Identity> Create(CancellationToken cancellationToken)
     {
-        var principal = httpContextAccessor.HttpContext?.User;
-        if (principal?.Identity?.IsAuthenticated != true)
+        if (httpContextAccessor.HttpContext is not { User: { Identity.IsAuthenticated: true } principal } httpContext)
         {
             return new AnonymousIdentity();
         }
 
-        var authenticatedUser = principal.ToAuthenticatedUser();
-        return await userIdentityRegistry.GetOrRegister(authenticatedUser, cancellationToken);
+        // Remembered per signed-in user, so a request that signs in as somebody else gets the new one.
+        if (httpContext.Items[principal] is UserIdentity remembered)
+        {
+            return remembered;
+        }
+
+        var user = await userIdentityRegistry.GetOrRegister(principal.ToAuthenticatedUser(), cancellationToken);
+        httpContext.Items[principal] = user;
+        return user;
     }
 }
 ```
@@ -281,9 +271,9 @@ The role-to-permission resolution and the override model (`PermissionResolver`, 
 
 If principal resolution runs a query against `OrganizationsDbContext`, and our command handler is busy mutating, say, the Booking module's data inside a Wolverine-managed automatic transaction — Wolverine has to decide which `DbContext` to open the transaction on. Resolving the principal mid-handler, against a *different* module's context, puts that decision in an impossible spot.
 
-The way out is: **resolution must finish before the handler's transaction begins.** By the time a handler runs, identity and principal are already resolved and sitting in the ambient holder. The handler just receives them as parameters — which is exactly the clean signature we started with in part 1.
+The way out is: **resolution must finish before the handler's transaction begins.** By the time a handler runs, identity and principal are already resolved. The handler just receives them as parameters — which is exactly the clean signature we started with in part 1.
 
-So resolution gets wired into each entry point, *ahead* of the handler. Four contexts, four seams, one ambient holder behind them all.
+So resolution gets wired into each entry point, *ahead* of the handler. Four contexts, four seams, one pair of resolvers behind them all.
 
 ## Seam 1 — HTTP, via an authorization handler
 
@@ -398,7 +388,7 @@ public sealed class AttendeeReconciliationJob(BookingDbContext dbContext, IMessa
 }
 ```
 
-`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. The next seam turns the header into `SystemIdentity` and `SystemPrincipal` before the handler runs, so the resolvers find the holder already populated: they never touch `HttpIdentityFactory` and never hit the database.
+`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. The next seam turns the header into a `SystemIdentity` before the handler runs. The resolvers find it in the ambient holder and make a `SystemPrincipal` from it: they never touch `HttpIdentityFactory` and never hit the database.
 
 A Hangfire filter could make every job the system in one place. But then the rights would come from the scheduler, out of sight of the job's own code. Here you can read them in the line that uses them.
 
@@ -431,7 +421,7 @@ options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root =>
 
 A job or a saga that acts for a company sets it explicitly: `bus.InvokeAsSystem(companyId, message)` for an inline call, `message.AsSystem(companyId)` for a message the saga cascades. The header matters because of the durable queue. A cascaded message is written to the outbox and picked up later by a listener that has no HTTP context and none of the sender's ambient holders, so without the header it would run as anonymous. The header travels with the envelope, as the tenant id does, and survives that hop. A message without it is refused before it reaches the queue (`QueuedMessageRule`), so a user's command can't end up there and lose its user.
 
-Note `Insert(0, ...)` rather than `Add`: the system context is pushed in at the very front of the chain, so the handler — and any other middleware — sees the system identity already in place. That is what makes it a **push**: a domain-event handler runs as `SystemIdentity` / `SystemPrincipal`, with no resolution and no database hit.
+Note `Insert(0, ...)` rather than `Add`: the system context is pushed in at the very front of the chain, so the handler — and any other middleware — sees the system identity already in place. That is what makes it a **push**: a domain-event handler runs as `SystemIdentity` / `SystemPrincipal`, with no database hit.
 
 One detail of housekeeping: `Change` hands back an `IDisposable` that restores the previous value, and `SystemContextBehavior.Apply` ignores it. It pushes the system context and walks away, relying on the message's async context ending with the handler.
 
@@ -439,7 +429,7 @@ So the same Wolverine mechanism serves three of our contexts, in opposite ways. 
 
 ## The shape of the whole thing
 
-Step back and the design is one idea: **a single ambient holder that every context populates differently.** HTTP requests and command handlers *pull* — resolution happens lazily, on demand, when a handler or an authorization requirement asks. Background jobs and domain-event handlers *push* — the system context is seeded up front because there's no user to resolve. The holder is the same in every case; only *who fills it, and when* changes.
+Step back and the design is one idea: **one pair of resolvers that every context feeds differently.** HTTP requests and command handlers *pull* — resolution happens lazily, on demand, when a handler or an authorization requirement asks. Background jobs and domain-event handlers *push* — the system context is put in the ambient holder up front, because there's no user to resolve, and the resolvers find it there. The handler can't tell the difference; only *who provides the answer, and when* changes.
 
 The handler, at the end of all this, knows none of it. It declares `Principal` and `Identity` as parameters and trusts that they're correct — whether the caller was a browser, an API client, an event from another module, or a 3 a.m. cron job.
 

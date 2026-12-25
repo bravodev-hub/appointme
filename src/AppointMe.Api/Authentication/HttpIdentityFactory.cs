@@ -11,13 +11,19 @@ public sealed class HttpIdentityFactory(
 {
     public async ValueTask<Identity> Create(CancellationToken cancellationToken)
     {
-        var principal = httpContextAccessor.HttpContext?.User;
-        if (principal?.Identity?.IsAuthenticated != true)
+        if (httpContextAccessor.HttpContext is not { User: { Identity.IsAuthenticated: true } principal } httpContext)
         {
             return new AnonymousIdentity();
         }
 
-        var authenticatedUser = principal.ToAuthenticatedUser();
-        return await userIdentityRegistry.GetOrRegister(authenticatedUser, cancellationToken);
+        // Remembered per signed-in user, so a request that signs in as somebody else gets the new one.
+        if (httpContext.Items[principal] is UserIdentity remembered)
+        {
+            return remembered;
+        }
+
+        var user = await userIdentityRegistry.GetOrRegister(principal.ToAuthenticatedUser(), cancellationToken);
+        httpContext.Items[principal] = user;
+        return user;
     }
 }

@@ -12,7 +12,7 @@ public class CurrentPrincipalResolverTests
     {
         var currentCompany = new CurrentCompany();
         var user = new UserIdentity(new UserId(Guid.NewGuid()), PersonName.Create("Anna", "Owner"), Email.Create("anna@example.test"));
-        var resolver = new CurrentPrincipalResolver(new StubIdentityResolver(user), new CurrentPrincipal(), currentCompany,
+        var resolver = new CurrentPrincipalResolver(new StubIdentityResolver(user), currentCompany,
             memberPrincipalFactory: null!);
 
         using (currentCompany.Change(new WithoutCompany()))
@@ -20,6 +20,21 @@ public class CurrentPrincipalResolverTests
             var principal = await resolver.Resolve(CancellationToken.None);
 
             Assert.IsType<UserPrincipal>(principal.Value);
+        }
+    }
+
+    [Fact]
+    public async Task should_be_the_system_when_the_message_runs_as_the_system()
+    {
+        var currentCompany = new CurrentCompany();
+        var resolver = new CurrentPrincipalResolver(new StubIdentityResolver(new SystemIdentity()), currentCompany,
+            memberPrincipalFactory: null!);
+
+        using (currentCompany.Change(new ResolvedCompany(new CompanyId(Guid.NewGuid()))))
+        {
+            var principal = await resolver.Resolve(CancellationToken.None);
+
+            Assert.IsType<SystemPrincipal>(principal.Value);
         }
     }
 

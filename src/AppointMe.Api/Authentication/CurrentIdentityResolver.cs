@@ -9,13 +9,6 @@ public sealed class CurrentIdentityResolver(
 {
     public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
     {
-        if (currentIdentity.Identity is { } resolved)
-        {
-            return resolved;
-        }
-
-        var identity = await httpIdentityFactory.Create(cancellationToken);
-        currentIdentity.Change(identity);
-        return identity;
+        return currentIdentity.Identity ?? await httpIdentityFactory.Create(cancellationToken);
     }
 }

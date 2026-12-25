@@ -7,7 +7,6 @@ public static class AuthorizationServiceCollectionExtensions
     public static IServiceCollection AddAppointMeAuthorization(this IServiceCollection services)
     {
         services
-            .AddSingleton<ICurrentPrincipal, CurrentPrincipal>()
             .AddScoped<IAuthorizationHandler, RegisteredUserAuthorizationHandler>()
             .AddScoped<IAuthorizationHandler, SuperAdminAuthorizationHandler>()
             .AddSingleton<PermissionRegistry>();
