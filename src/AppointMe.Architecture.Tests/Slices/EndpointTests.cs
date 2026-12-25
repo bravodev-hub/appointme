@@ -1,5 +1,4 @@
 using AppointMe.Shared.Endpoints;
-using ArchUnitNET.Domain.Dependencies;
 using Microsoft.AspNetCore.Builder;
 
 namespace AppointMe.Architecture.Tests.Slices;
@@ -83,17 +82,5 @@ public class EndpointTests
         Rule.HasNoViolations(violations,
             "Anyone can call an anonymous endpoint, so it is limited with RequireClientRateLimit(…) or " +
             "RequireRateLimiting(policy), or says it needs no limit with DisableRateLimiting():");
-    }
-}
-
-file static class EndpointCalls
-{
-    extension(Type type)
-    {
-        public bool Calls(Type declaringType, string method) => type.Dependencies
-            .OfType<MethodCallDependency>()
-            .Any(call => call.Target.FullName == declaringType.FullName
-                && (call.TargetMember.Name.StartsWith(method + "(", StringComparison.Ordinal)
-                    || call.TargetMember.Name.StartsWith(method + "<", StringComparison.Ordinal)));
     }
 }

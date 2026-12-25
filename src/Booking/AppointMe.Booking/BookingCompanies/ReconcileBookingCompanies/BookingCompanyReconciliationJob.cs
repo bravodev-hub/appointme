@@ -8,7 +8,7 @@ public sealed partial class BookingCompanyReconciliationJob(
 {
     public async Task Run(CancellationToken cancellationToken)
     {
-        await bus.InvokeAsync(new ReconcileBookingCompaniesCommand(), cancellationToken);
+        await bus.InvokeAsSystemWithoutCompany(new ReconcileBookingCompaniesCommand(), cancellationToken);
         LogReconciliationScheduled();
     }
 

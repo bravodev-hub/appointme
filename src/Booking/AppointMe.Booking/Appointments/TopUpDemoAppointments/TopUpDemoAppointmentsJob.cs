@@ -14,7 +14,7 @@ public sealed class TopUpDemoAppointmentsJob(BookingDbContext dbContext, IMessag
         var companies = await dbContext.BookingCompanies.ToListAsync(cancellationToken);
         foreach (var company in companies)
         {
-            await bus.InvokeForCompany(company.Id,
+            await bus.InvokeAsSystem(company.Id,
                 new TopUpDemoAppointmentsCommand(Count: AppointmentsPerCompany), cancellationToken);
         }
     }

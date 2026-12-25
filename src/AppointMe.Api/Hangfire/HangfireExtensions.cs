@@ -15,17 +15,14 @@ public static class HangfireExtensions
             var connectionString = configuration.GetConnectionString("AppointMeSql")
                                    ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found");
 
-            services.AddSingleton<SystemContextJobFilter>();
-
-            services.AddHangfire((serviceProvider, config) => config
+            services.AddHangfire(config => config
                 .UseSimpleAssemblyNameTypeSerializer()
                 .UseRecommendedSerializerSettings()
                 .UseSqlServerStorage(connectionString, new SqlServerStorageOptions
                 {
                     SchemaName = "hangfire",
                     PrepareSchemaIfNecessary = true,
-                })
-                .UseFilter(serviceProvider.GetRequiredService<SystemContextJobFilter>()));
+                }));
 
             services.AddHangfireServer();
             services.AddSingleton<HangfireDashboardAccess>();

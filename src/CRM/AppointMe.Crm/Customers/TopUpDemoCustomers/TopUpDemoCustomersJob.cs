@@ -11,7 +11,7 @@ public sealed class TopUpDemoCustomersJob(ICompanyRehydrationSource companySourc
         var companies = await companySource.GetAll(cancellationToken);
         foreach (var company in companies)
         {
-            await bus.InvokeForCompany(company.CompanyId, new TopUpDemoCustomersCommand(CustomersPerCompany),
+            await bus.InvokeAsSystem(company.CompanyId, new TopUpDemoCustomersCommand(CustomersPerCompany),
                 cancellationToken);
         }
     }

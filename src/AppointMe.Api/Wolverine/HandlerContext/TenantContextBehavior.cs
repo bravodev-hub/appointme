@@ -4,21 +4,24 @@ namespace AppointMe.Api.Wolverine.HandlerContext;
 
 public static class TenantContextBehavior
 {
-    private const string DefaultTenantSentinel = "*DEFAULT*";
-
-    public static Task Apply(ICurrentCompany currentCompany, Envelope envelope)
+    public static void Apply(ICurrentCompany currentCompany, Envelope envelope)
     {
-        if (string.IsNullOrEmpty(envelope.TenantId) || envelope.TenantId == DefaultTenantSentinel)
+        if (string.IsNullOrEmpty(envelope.TenantId))
         {
-            return Task.CompletedTask;
+            return;
+        }
+
+        if (envelope.TenantId == TenantIds.WithoutCompany)
+        {
+            currentCompany.Change(new WithoutCompany());
+            return;
         }
 
         if (!Guid.TryParse(envelope.TenantId, out var tenantId))
         {
-            throw new InvalidOperationException($"Envelope has a non-GUID TenantId '{envelope.TenantId}'.");
+            throw new FormatException($"Envelope has a non-GUID TenantId '{envelope.TenantId}'.");
         }
 
         currentCompany.Change(new ResolvedCompany(new CompanyId(tenantId)));
-        return Task.CompletedTask;
     }
 }

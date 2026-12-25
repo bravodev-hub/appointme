@@ -132,7 +132,7 @@ That last constraint is the one that shapes everything. It means the clean handl
 
 So how do you build that layer?
 
-That's what the next part is about: the resolvers, the two kinds of laziness that make it cheap, and the Wolverine handler policies, ASP.NET Core auth policies, and job filters that wire it into every entry point — without a single handler ever knowing the difference.
+That's what the next part is about: the resolvers, the two kinds of laziness that make it cheap, and the Wolverine handler policies and ASP.NET Core auth policies that wire it into every entry point — without a single handler ever knowing the difference.
 
 ---
 
@@ -273,7 +273,7 @@ If principal resolution runs a query against `OrganizationsDbContext`, and our c
 
 The way out is: **resolution must finish before the handler's transaction begins.** By the time a handler runs, identity and principal are already resolved and sitting in the ambient holder. The handler just receives them as parameters — which is exactly the clean signature we started with in part 1.
 
-So resolution gets wired into each entry point, *ahead* of the handler. Four contexts, four native framework seams, one ambient holder behind them all.
+So resolution gets wired into each entry point, *ahead* of the handler. Four contexts, four seams, one ambient holder behind them all.
 
 ## Seam 1 — HTTP, via an authorization handler
 
@@ -355,54 +355,40 @@ The shape is identical; only two things change. The selection predicate is `chai
 
 This is the "magic" part of Wolverine in both good and bad senses.
 
-## Seam 3 — background jobs, via a Hangfire filter
+## Seam 3 — background jobs, by saying so
 
-Jobs in our case simply need to run under System:
+A job has no user and no `HttpContext`, so there is nothing to pull. Instead it says that it acts as the system, and for which company, every time it sends a message:
 
 ```csharp
-public sealed class SystemContextJobFilter(ICurrentIdentity currentIdentity, ICurrentPrincipal currentPrincipal)
-    : IServerFilter
+public sealed class AttendeeReconciliationJob(BookingDbContext dbContext, IMessageBus bus)
 {
-    private const string StateKey = "SystemContextJobFilter.State";
-
-    public void OnPerforming(PerformingContext context)
+    public async Task Run(CancellationToken cancellationToken)
     {
-        var identityScope = currentIdentity.Change(new SystemIdentity());
-        var principalScope = currentPrincipal.Change(new SystemPrincipal());
-
-        context.Items[StateKey] = new State(identityScope, principalScope);
-    }
-
-    public void OnPerformed(PerformedContext context)
-    {
-        if (!context.Items.TryGetValue(StateKey, out var value) || value is not State state)
+        var companies = await dbContext.BookingCompanies.ToListAsync(cancellationToken);
+        foreach (var company in companies)
         {
-            return;
+            await bus.InvokeAsSystem(company.Id, new ReconcileAttendeesCommand(), cancellationToken);
         }
-
-        state.PrincipalScope.Dispose();
-        state.IdentityScope.Dispose();
     }
-
-    private sealed record State(IDisposable IdentityScope, IDisposable PrincipalScope);
 }
 ```
 
-A job has no user and no `HttpContext`. So instead of resolving, the filter **pushes** `SystemIdentity` and `SystemPrincipal` into the holder *before* the job body runs. When a resolver's cache-check runs inside the job, the holder is already populated, so it returns the system context immediately — it never touches `HttpIdentityFactory`, never hits the database. The job runs as the system with full rights.
+`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. The next seam turns the header into `SystemIdentity` and `SystemPrincipal` before the handler runs, so the resolvers find the holder already populated: they never touch `HttpIdentityFactory` and never hit the database.
+
+A Hangfire filter could make every job the system in one place. But then the rights would come from the scheduler, out of sight of the job's own code. Here you can read them in the line that uses them.
 
 ## Seam 4 — domain event handlers, via a handler policy
 
 There's a fourth context hiding in the async path. When a handler reacts to a domain event raised by *another* module, there's no user behind it — the originating action already happened, possibly in a different request. These handlers should run as the system.
 
-The same Wolverine policy mechanism from Seam 2 applies, but with a different selection rule and the opposite strategy. Instead of selecting handlers that *use* `Identity`, we select handlers whose message *is* a domain event, and instead of pulling, we push:
+The same Wolverine policy mechanism from Seam 2 applies, but with a different selection rule and the opposite strategy. Instead of selecting handlers that *use* `Identity`, we put a step in front of every handler and let the message decide: it runs as the system when it says so. Instead of pulling, we push:
 
 ```csharp
-public class DomainEventContextPolicy : IHandlerPolicy
+public class SystemContextPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
-        foreach (var chain in chains
-                     .Where(handlerChain => handlerChain.MessageType.IsAssignableTo(typeof(IDomainEvent))))
+        foreach (var chain in chains)
         {
             chain.Middleware.Insert(0, new MethodCall(typeof(SystemContextBehavior),
                 nameof(SystemContextBehavior.Apply)));
@@ -411,11 +397,20 @@ public class DomainEventContextPolicy : IHandlerPolicy
 }
 ```
 
-Note `Insert(0, ...)` rather than `Add`: the system context is pushed in at the very front of the chain, so the handler — and any other middleware — sees the system identity already in place. It's the same **push** strategy as the Hangfire filter, expressed through Wolverine's policy system: a domain-event handler runs as `SystemIdentity` / `SystemPrincipal`, with no resolution and no database hit.
+`Apply` pushes the system context only when the envelope's `caller` header says `system`. Domain events get that header in the one line that publishes what the aggregates raised:
 
-The two pushes differ in one detail of housekeeping. The Hangfire filter keeps the `IDisposable` that `Change` hands back and disposes it in `OnPerformed`, restoring whatever the holder contained before the job. `SystemContextBehavior.Apply` doesn't — it pushes the system context and walks away, relying on the message's async context ending with the handler. Both are correct for their setting; just don't read them as byte-for-byte identical.
+```csharp
+options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root =>
+    root.Events.Select(domainEvent => domainEvent.AsSystem()));
+```
 
-So the same Wolverine mechanism serves two of our contexts in opposite ways. Command handlers that declare `Identity` get the resolver wired in and **pull** lazily. Domain-event handlers get the system context **pushed** in up front. The selection criterion — "uses `Identity`" versus "is an `IDomainEvent`" — decides which.
+A job or a saga that acts for a company sets it explicitly: `bus.InvokeAsSystem(companyId, message)` for an inline call, `message.AsSystem(companyId)` for a message the saga cascades. The header matters because of the durable queue. A cascaded message is written to the outbox and picked up later by a listener that has no HTTP context and none of the sender's ambient holders, so without the header it would run as anonymous. The header travels with the envelope, as the tenant id does, and survives that hop.
+
+Note `Insert(0, ...)` rather than `Add`: the system context is pushed in at the very front of the chain, so the handler — and any other middleware — sees the system identity already in place. That is what makes it a **push**: a domain-event handler runs as `SystemIdentity` / `SystemPrincipal`, with no resolution and no database hit.
+
+One detail of housekeeping: `Change` hands back an `IDisposable` that restores the previous value, and `SystemContextBehavior.Apply` ignores it. It pushes the system context and walks away, relying on the message's async context ending with the handler.
+
+So the same Wolverine mechanism serves three of our contexts, in opposite ways. Command handlers that declare `Identity` get the resolver wired in and **pull** lazily. Domain events, and messages sent as the system, get the system context **pushed** in up front. The selection criterion — "uses `Identity`" versus "carries `caller: system`" — decides which.
 
 ## The shape of the whole thing
 

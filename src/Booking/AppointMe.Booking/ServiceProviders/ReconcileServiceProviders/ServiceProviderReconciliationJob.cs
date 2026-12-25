@@ -9,7 +9,7 @@ public sealed class ServiceProviderReconciliationJob(BookingDbContext dbContext,
         var companies = await dbContext.BookingCompanies.ToListAsync(cancellationToken);
         foreach (var company in companies)
         {
-            await bus.InvokeForCompany(company.Id, new ReconcileServiceProvidersCommand(), cancellationToken);
+            await bus.InvokeAsSystem(company.Id, new ReconcileServiceProvidersCommand(), cancellationToken);
         }
     }
 }

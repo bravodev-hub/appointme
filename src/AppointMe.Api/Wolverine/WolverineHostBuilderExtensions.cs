@@ -56,13 +56,16 @@ public static class HostBuilderExtensions
                 options.AddSagaType<DemoSeedingSaga>();
 
                 options.Policies.Add<TenantContextPolicy>();
-                options.Policies.Add<DomainEventContextPolicy>();
+                options.Policies.Add<SystemContextPolicy>();
                 options.Policies.Add<IdentityContextPolicy>();
                 options.Policies.Add<PrincipalContextPolicy>();
                 options.Policies.Add<CompanyContextPolicy>();
 
                 options.UseEntityFrameworkCoreTransactions();
-                options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root => root.Events);
+                options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root =>
+                {
+                    return root.Events.Select(domainEvent => domainEvent.AsSystem());
+                });
                 options.Policies.UseDurableLocalQueues();
                 options.Policies.AutoApplyTransactions();
 
@@ -73,7 +76,8 @@ public static class HostBuilderExtensions
                 // the collisions that remain when several nodes share the queue.
                 options.LocalQueueFor<AttendeeProjected>().Sequential();
                 options.OnException<SagaConcurrencyException>()
-                    .RetryWithCooldown(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(250), TimeSpan.FromSeconds(1));
+                    .RetryWithCooldown(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(250),
+                        TimeSpan.FromSeconds(1));
 
                 switch (transport)
                 {

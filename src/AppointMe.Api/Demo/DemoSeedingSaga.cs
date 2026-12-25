@@ -45,7 +45,7 @@ public sealed class DemoSeedingSaga : Saga
 
         CustomerSeedingTriggered = true;
         return new SeedDemoCustomersCommand(CustomersExpected)
-            .WithCompany(@event.CompanyId);
+            .AsSystem(@event.CompanyId);
     }
 
     public object Handle([SagaIdentityFrom(nameof(AttendeeProjected.CompanyId))] AttendeeProjected @event)
@@ -57,7 +57,7 @@ public sealed class DemoSeedingSaga : Saga
         }
 
         return new SeedDemoAppointmentsCommand(@event.AttendeeId, AppointmentsPerAttendee)
-            .WithCompany(@event.CompanyId);
+            .AsSystem(@event.CompanyId);
     }
 
     // Service providers and attendees keep being projected for as long as a company lives, while its

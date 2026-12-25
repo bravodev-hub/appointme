@@ -82,6 +82,12 @@ internal static class Solution
         public bool DependsOnNamespace(string @namespace) => type.Dependencies.Any(dependency =>
             dependency.Target.Namespace.FullName == @namespace
             || dependency.Target.Namespace.FullName.StartsWith(@namespace + ".", StringComparison.Ordinal));
+
+        public bool Calls(Type declaringType, string method) => type.Dependencies
+            .OfType<MethodCallDependency>()
+            .Any(call => call.Target.FullName == declaringType.FullName
+                && (call.TargetMember.Name.StartsWith(method + "(", StringComparison.Ordinal)
+                    || call.TargetMember.Name.StartsWith(method + "<", StringComparison.Ordinal)));
     }
 
     private static Assembly[] LoadSolutionAssemblies()
