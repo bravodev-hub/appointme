@@ -1,3 +1,4 @@
+using AppointMe.Shared.Domain.Errors;
 using Wolverine;
 
 namespace AppointMe.Api.Wolverine.HandlerContext;
@@ -8,6 +9,11 @@ public static class TenantContextBehavior
     {
         if (string.IsNullOrEmpty(envelope.TenantId))
         {
+            if (currentCompany.Resolution is UnresolvedCompany)
+            {
+                throw new AccessDeniedException("This operation was called without saying which company it is for.");
+            }
+
             return;
         }
 
