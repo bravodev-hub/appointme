@@ -42,7 +42,7 @@ public static class OrganizationsModule
                 .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
                     new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
                 .AddScoped<TeamRepository>()
-                .AddScoped<UserPrincipalFactory>()
+                .AddScoped<MemberPrincipalFactory>()
                 .AddScoped<ICurrentPrincipalResolver, CurrentPrincipalResolver>()
                 .AddScoped<RolePermissionOverridesCache>()
                 .AddScoped<ICompanyRehydrationSource, CompanyRehydrationSource>()

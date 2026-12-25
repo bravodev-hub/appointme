@@ -4,16 +4,16 @@ public sealed class GetCurrentUserAccessQueryHandler
 {
     public static GetCurrentUserAccessResponse Handle(GetCurrentUserAccessQuery query, Principal principal)
     {
-        if (principal is not UserPrincipal userPrincipal)
+        if (principal is not MemberPrincipal memberPrincipal)
         {
             throw new AccessDeniedException("User is not authenticated");
         }
 
         return new GetCurrentUserAccessResponse
         {
-            CompanyId = userPrincipal.CompanyId.Value,
-            Roles = [.. userPrincipal.Roles.Select(role => role.Name)],
-            Permissions = [.. userPrincipal.Permissions.Select(permission => permission.Code)]
+            CompanyId = memberPrincipal.CompanyId.Value,
+            Roles = [.. memberPrincipal.Roles.Select(role => role.Name)],
+            Permissions = [.. memberPrincipal.Permissions.Select(permission => permission.Code)]
         };
     }
 }

@@ -33,14 +33,14 @@ public sealed record AnonymousIdentity;
 **Principal — what are you allowed to do?**
 
 ```csharp
-public union Principal(AnonymousPrincipal, SystemPrincipal, UserPrincipal, UserWithoutCompanyPrincipal)
+public union Principal(AnonymousPrincipal, SystemPrincipal, MemberPrincipal, UserPrincipal)
 {
     public bool HasRole(Role role) => this switch
     {
         AnonymousPrincipal anonymous => anonymous.HasRole(role),
         SystemPrincipal system => system.HasRole(role),
-        UserPrincipal user => user.HasRole(role),
-        UserWithoutCompanyPrincipal => false,
+        MemberPrincipal member => member.HasRole(role),
+        UserPrincipal => false,
         null => false,
     };
 
@@ -48,8 +48,8 @@ public union Principal(AnonymousPrincipal, SystemPrincipal, UserPrincipal, UserW
     {
         AnonymousPrincipal anonymous => anonymous.HasPermission(permission),
         SystemPrincipal system => system.HasPermission(permission),
-        UserPrincipal user => user.HasPermission(permission),
-        UserWithoutCompanyPrincipal => false,
+        MemberPrincipal member => member.HasPermission(permission),
+        UserPrincipal => false,
         null => false,
     };
 }
@@ -57,10 +57,10 @@ public union Principal(AnonymousPrincipal, SystemPrincipal, UserPrincipal, UserW
 
 Like `Identity`, it is a union, and it forwards the two questions to whichever case it holds. The `null` arms cover a default, unset principal, which is denied everything.
 
-A registered user has roles and permissions granted within a company:
+A member of a company has roles and permissions granted within it:
 
 ```csharp
-public sealed record UserPrincipal(CompanyId CompanyId, IReadOnlySet<Role> Roles, IReadOnlySet<Permission> Permissions)
+public sealed record MemberPrincipal(CompanyId CompanyId, IReadOnlySet<Role> Roles, IReadOnlySet<Permission> Permissions)
 {
     public bool HasRole(Role role) => Roles.Contains(role);
     public bool HasPermission(Permission permission) => Permissions.Contains(permission);
@@ -87,10 +87,10 @@ public sealed record AnonymousPrincipal
 }
 ```
 
-Neither can a signed-in user while no company is involved, for example during onboarding. Roles and permissions are granted within a company, so there are none to load:
+Neither can a user who is signed in but not acting for a company, for example during onboarding. Roles and permissions are granted within a company, so there are none to load:
 
 ```csharp
-public sealed record UserWithoutCompanyPrincipal;
+public sealed record UserPrincipal;
 ```
 
 This is a simple model, but it's a powerful starting point for writing business logic. The following example is a `DeleteEmployee` command handler that uses both abstractions:
@@ -179,7 +179,7 @@ public sealed class CurrentPrincipalResolver(
     IIdentityResolver identityResolver,
     ICurrentPrincipal currentPrincipal,
     ICurrentCompany currentCompany,
-    UserPrincipalFactory userPrincipalFactory
+    MemberPrincipalFactory memberPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
     public async ValueTask<Principal> Resolve(CancellationToken cancellationToken)
@@ -195,8 +195,8 @@ public sealed class CurrentPrincipalResolver(
         {
             AnonymousIdentity => new AnonymousPrincipal(),
             SystemIdentity => new SystemPrincipal(),
-            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserWithoutCompanyPrincipal(),
-            UserIdentity user => await userPrincipalFactory.Create(user, cancellationToken),
+            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserPrincipal(),
+            UserIdentity user => await memberPrincipalFactory.Create(user, cancellationToken),
         };
 
         currentPrincipal.Change(principal);
@@ -205,7 +205,7 @@ public sealed class CurrentPrincipalResolver(
 }
 ```
 
-Look at the `switch`. This is where the "don't waste a database query" requirement is enforced: an anonymous caller, a system caller and a user without a company get their principals constructed in memory, instantly. Only a real `UserIdentity` acting for a company triggers `userPrincipalFactory.Create` — the one path that actually touches the database.
+Look at the `switch`. This is where the "don't waste a database query" requirement is enforced: an anonymous caller, a system caller and a user without a company get their principals constructed in memory, instantly. Only a real `UserIdentity` acting for a company triggers `memberPrincipalFactory.Create` — the one path that actually touches the database.
 
 ## Two kinds of laziness
 
@@ -244,13 +244,13 @@ Two things worth noting. `ToAuthenticatedUser()` reads the provider's normalized
 ## Where the principal actually comes from
 
 ```csharp
-public class UserPrincipalFactory(
+public class MemberPrincipalFactory(
     OrganizationsDbContext dbContext,
     ICurrentCompany currentCompany,
     PermissionResolver permissionResolver,
     RolePermissionOverridesCache permissionOverridesCache)
 {
-    public async ValueTask<UserPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
+    public async ValueTask<MemberPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
     {
         var companyId = currentCompany.RequireCompanyId();
 
@@ -267,7 +267,7 @@ public class UserPrincipalFactory(
         var permissionOverrides = await permissionOverridesCache.GetAsync(companyId, cancellationToken);
 
         var userRoles = roles.ToHashSet();
-        return new UserPrincipal(
+        return new MemberPrincipal(
             CompanyId: companyId,
             Roles: userRoles,
             Permissions: permissionResolver.Resolve(userRoles, permissionOverrides));

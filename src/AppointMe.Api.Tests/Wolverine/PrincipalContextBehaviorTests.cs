@@ -16,7 +16,7 @@ public class PrincipalContextBehaviorTests
     [Fact]
     public async Task should_load_a_member_of_the_company()
     {
-        var member = new UserPrincipal(Company, new HashSet<Role>(), new HashSet<Permission>());
+        var member = new MemberPrincipal(Company, new HashSet<Role>(), new HashSet<Permission>());
 
         using (_currentCompany.Change(new ResolvedCompany(Company)))
         {

@@ -13,13 +13,13 @@ public class CurrentPrincipalResolverTests
         var currentCompany = new CurrentCompany();
         var user = new UserIdentity(new UserId(Guid.NewGuid()), PersonName.Create("Anna", "Owner"), Email.Create("anna@example.test"));
         var resolver = new CurrentPrincipalResolver(new StubIdentityResolver(user), new CurrentPrincipal(), currentCompany,
-            userPrincipalFactory: null!);
+            memberPrincipalFactory: null!);
 
         using (currentCompany.Change(new WithoutCompany()))
         {
             var principal = await resolver.Resolve(CancellationToken.None);
 
-            Assert.IsType<UserWithoutCompanyPrincipal>(principal.Value);
+            Assert.IsType<UserPrincipal>(principal.Value);
         }
     }
 

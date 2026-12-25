@@ -83,14 +83,14 @@ public class PrincipalAuthorizationExtensionsTests
     [Fact]
     public void should_deny_a_user_without_a_company_access()
     {
-        Principal principal = new UserWithoutCompanyPrincipal();
+        Principal principal = new UserPrincipal();
 
         Assert.Throws<AccessDeniedException>(() => principal.RequireAccessTo(Company));
     }
 
-    private static UserPrincipal MemberOf(CompanyId companyId) =>
+    private static MemberPrincipal MemberOf(CompanyId companyId) =>
         new(companyId, new HashSet<Role>(), new HashSet<Permission>());
 
     private static Principal PrincipalWith(params Permission[] granted) =>
-        new UserPrincipal(new CompanyId(Guid.NewGuid()), new HashSet<Role>(), granted.ToHashSet());
+        new MemberPrincipal(new CompanyId(Guid.NewGuid()), new HashSet<Role>(), granted.ToHashSet());
 }

@@ -3,13 +3,13 @@ using AppointMe.Organizations.Settings.Permissions.Infrastructure;
 
 namespace AppointMe.Organizations.Infrastructure;
 
-public class UserPrincipalFactory(
+public class MemberPrincipalFactory(
     OrganizationsDbContext dbContext,
     ICurrentCompany currentCompany,
     PermissionResolver permissionResolver,
     RolePermissionOverridesCache permissionOverridesCache)
 {
-    public async ValueTask<UserPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
+    public async ValueTask<MemberPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
     {
         var companyId = currentCompany.RequireCompanyId();
 
@@ -26,7 +26,7 @@ public class UserPrincipalFactory(
         var permissionOverrides = await permissionOverridesCache.GetAsync(companyId, cancellationToken);
 
         var userRoles = roles.ToHashSet();
-        return new UserPrincipal(
+        return new MemberPrincipal(
             CompanyId: companyId,
             Roles: userRoles,
             Permissions: permissionResolver.Resolve(userRoles, permissionOverrides));

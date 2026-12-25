@@ -4,7 +4,7 @@ public sealed class CurrentPrincipalResolver(
     IIdentityResolver identityResolver,
     ICurrentPrincipal currentPrincipal,
     ICurrentCompany currentCompany,
-    UserPrincipalFactory userPrincipalFactory
+    MemberPrincipalFactory memberPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
     public async ValueTask<Principal> Resolve(CancellationToken cancellationToken)
@@ -20,8 +20,8 @@ public sealed class CurrentPrincipalResolver(
         {
             AnonymousIdentity => new AnonymousPrincipal(),
             SystemIdentity => new SystemPrincipal(),
-            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserWithoutCompanyPrincipal(),
-            UserIdentity user => await userPrincipalFactory.Create(user, cancellationToken),
+            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserPrincipal(),
+            UserIdentity user => await memberPrincipalFactory.Create(user, cancellationToken),
         };
 
         currentPrincipal.Change(principal);
