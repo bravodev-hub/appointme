@@ -1,8 +1,7 @@
-using JasperFx;
-
 namespace AppointMe.Shared.Companies;
 
 public static class TenantIds
 {
-    public const string WithoutCompany = StorageConstants.DefaultTenantId;
+    // Not Wolverine's default tenant id: that one also stands for a company nobody named.
+    public const string WithoutCompany = "without-company";
 }

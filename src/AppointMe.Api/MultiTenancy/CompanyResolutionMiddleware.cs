@@ -1,13 +1,23 @@
 using AppointMe.Shared.Companies.Detection;
 using AppointMe.Shared.Endpoints;
+using Wolverine;
 
 namespace AppointMe.Api.MultiTenancy;
 
 public class CompanyResolutionMiddleware(RequestDelegate next, IEnumerable<ICompanyDetection> strategies)
 {
-    public async Task InvokeAsync(HttpContext context, ICurrentCompany currentCompany)
+    public async Task InvokeAsync(HttpContext context, ICurrentCompany currentCompany, IMessageBus bus)
     {
-        using (currentCompany.Change(ResolveCompany(context)))
+        var company = ResolveCompany(context);
+
+        bus.TenantId = company switch
+        {
+            ResolvedCompany resolved => resolved.CompanyId.ToTenantId(),
+            WithoutCompany => TenantIds.WithoutCompany,
+            UnresolvedCompany => null,
+        };
+
+        using (currentCompany.Change(company))
         {
             await next(context);
         }
@@ -20,14 +30,10 @@ public class CompanyResolutionMiddleware(RequestDelegate next, IEnumerable<IComp
             return new WithoutCompany();
         }
 
-        foreach (var strategy in strategies)
-        {
-            if (strategy.Detect(context) is { } companyId)
-            {
-                return new ResolvedCompany(companyId);
-            }
-        }
+        var detected = strategies
+            .Select(strategy => strategy.Detect(context))
+            .FirstOrDefault(detected => detected is not null);
 
-        return new UnresolvedCompany();
+        return detected is { } companyId ? new ResolvedCompany(companyId) : new UnresolvedCompany();
     }
 }

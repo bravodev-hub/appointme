@@ -1,6 +1,7 @@
 using AppointMe.Api.Wolverine.HandlerContext;
 using AppointMe.Shared.Companies;
 using AppointMe.Shared.Domain.Errors;
+using JasperFx;
 using Wolverine;
 
 namespace AppointMe.Api.Tests.Wolverine;
@@ -33,31 +34,16 @@ public class TenantContextBehaviorTests
         Assert.IsType<WithoutCompany>(_currentCompany.Resolution.Value);
     }
 
-    [Fact]
-    public void should_keep_the_current_company_when_the_message_says_nothing()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(StorageConstants.DefaultTenantId)]
+    public void should_refuse_a_message_that_does_not_say_which_company_it_is_for(string? tenantId)
     {
         _currentCompany.Change(new ResolvedCompany(Company));
 
-        TenantContextBehavior.Apply(_currentCompany, new Envelope(new SomeCommand()));
-
-        Assert.Equal(new ResolvedCompany(Company), _currentCompany.Resolution.Value);
-    }
-
-    [Fact]
-    public void should_refuse_a_message_when_nobody_said_which_company_it_is_for()
-    {
         Assert.Throws<AccessDeniedException>(() =>
-            TenantContextBehavior.Apply(_currentCompany, new Envelope(new SomeCommand())));
-    }
-
-    [Fact]
-    public void should_accept_a_message_when_the_request_needs_no_company()
-    {
-        _currentCompany.Change(new WithoutCompany());
-
-        TenantContextBehavior.Apply(_currentCompany, new Envelope(new SomeCommand()));
-
-        Assert.IsType<WithoutCompany>(_currentCompany.Resolution.Value);
+            TenantContextBehavior.Apply(_currentCompany, new Envelope(new SomeCommand()) { TenantId = tenantId }));
     }
 
     [Fact]
