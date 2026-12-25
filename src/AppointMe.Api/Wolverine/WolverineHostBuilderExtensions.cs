@@ -60,6 +60,7 @@ public static class HostBuilderExtensions
                 options.Policies.Add<IdentityContextPolicy>();
                 options.Policies.Add<PrincipalContextPolicy>();
                 options.Policies.Add<CompanyContextPolicy>();
+                options.MetadataRules.Add(new QueuedMessageRule());
 
                 options.UseEntityFrameworkCoreTransactions();
                 options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root =>

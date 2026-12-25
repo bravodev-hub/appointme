@@ -5,6 +5,7 @@ using AppointMe.Shared.Domain;
 using AppointMe.Shared.Endpoints;
 using Microsoft.Extensions.Hosting;
 using Wolverine.Configuration;
+using IEnvelopeRule = Wolverine.IEnvelopeRule;
 using MessageBusExtensions = AppointMe.Shared.Companies.MessageBusExtensions;
 
 namespace AppointMe.Architecture.Tests.Slices;
@@ -84,17 +85,17 @@ public class HandlerContextTests
     }
 
     [Fact]
-    public void should_register_every_handler_policy()
+    public void should_register_every_handler_policy_and_envelope_rule()
     {
         var registered = typeof(HostBuilderExtensions).Dependencies
             .Select(dependency => dependency.Target.FullName)
             .ToHashSet();
 
         var violations = Solution.Types
-            .Where(type => type.IsAssignableTo(typeof(IHandlerPolicy)))
+            .Where(type => type.IsAssignableTo(typeof(IHandlerPolicy)) || type.IsAssignableTo(typeof(IEnvelopeRule)))
             .Select(type => type.FullName!)
             .Where(type => !registered.Contains(type));
 
-        Rule.HasNoViolations(violations, "A handler policy does nothing until AddWolverine registers it:");
+        Rule.HasNoViolations(violations, "A handler policy or an envelope rule does nothing until AddWolverine registers it:");
     }
 }

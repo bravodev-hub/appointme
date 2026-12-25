@@ -429,7 +429,7 @@ options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root =>
     root.Events.Select(domainEvent => domainEvent.AsSystem()));
 ```
 
-A job or a saga that acts for a company sets it explicitly: `bus.InvokeAsSystem(companyId, message)` for an inline call, `message.AsSystem(companyId)` for a message the saga cascades. The header matters because of the durable queue. A cascaded message is written to the outbox and picked up later by a listener that has no HTTP context and none of the sender's ambient holders, so without the header it would run as anonymous. The header travels with the envelope, as the tenant id does, and survives that hop.
+A job or a saga that acts for a company sets it explicitly: `bus.InvokeAsSystem(companyId, message)` for an inline call, `message.AsSystem(companyId)` for a message the saga cascades. The header matters because of the durable queue. A cascaded message is written to the outbox and picked up later by a listener that has no HTTP context and none of the sender's ambient holders, so without the header it would run as anonymous. The header travels with the envelope, as the tenant id does, and survives that hop. A message without it is refused before it reaches the queue (`QueuedMessageRule`), so a user's command can't end up there and lose its user.
 
 Note `Insert(0, ...)` rather than `Add`: the system context is pushed in at the very front of the chain, so the handler — and any other middleware — sees the system identity already in place. That is what makes it a **push**: a domain-event handler runs as `SystemIdentity` / `SystemPrincipal`, with no resolution and no database hit.
 

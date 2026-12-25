@@ -252,6 +252,8 @@ Slice rules:
 
 **Work without a user**: A job, a hosted service, and a handler or saga that receives only events have no user, so they send messages as the system. They call `bus.InvokeAsSystem(companyId, message)`, or `bus.InvokeAsSystemWithoutCompany(message)` when the work needs no company. A saga returns `message.AsSystem(companyId)`. An event that an aggregate raises is sent as the system too. Architecture tests check who sends as the system, and keep endpoints from sending events.
 
+**What can go on the queue**: The queue keeps the company of a message, but not its user. So only a message sent as the system can go there. A user's command is refused with an exception where it is sent, whether an endpoint publishes it or a handler returns it. Run it with `bus.InvokeAsync(command)`, or let the aggregate raise an event.
+
 **CQRS Pattern**:
 - Writes use Entity Framework Core
 - Reads use Dapper with `IDbConnectionFactory` where hand-written SQL earns its place (paging, search, unions, reporting); a simple read may use EF Core directly

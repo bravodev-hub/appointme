@@ -184,16 +184,16 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **The company travels on the message.** `CompanyResolutionMiddleware` puts it on the messages of the request, and what a handler sends inherits it, events included. "Needs no company" has its own value, so a forgotten company can't pass for it.
 - **There is no current company outside a handler.** An endpoint that queries a `DbContext` itself, without the bus, gets 403 instead of the header's company.
 - **Work without a user says so.** Jobs and the demo-seeding saga send their messages with `InvokeAsSystem` or `AsSystem`, and events that aggregates raise are sent as the system. Architecture tests allow that only in code without a user, and keep endpoints from sending events.
+- **Only the system uses the queue.** The queue keeps a message's company but not its user, so a user's command that would go there is refused where it is sent (`QueuedMessageRule`).
 - Tests:
   - `PrincipalContextBehaviorTests` (4), `PrincipalAuthorizationExtensionsTests` (5 of 9) and `CurrentPrincipalResolverTests` (1): who may act for a company.
   - `CompanyResolutionMiddlewareTests` (4), `TenantContextBehaviorTests` (4), `HeaderCompanyDetectionTests` (2), `CurrentCompanyTests` (2) and `CurrentCompanyExtensionsTests` (3): which company, and the refusal when nobody said.
-  - `SystemContextBehaviorTests` (2), `MessageBusExtensionsTests` (2) and `CascadingMessageExtensionsTests` (5): running as the system.
-  - `HandlerContextTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy is registered.
+  - `SystemContextBehaviorTests` (2), `MessageBusExtensionsTests` (2), `CascadingMessageExtensionsTests` (5) and `QueuedMessageRuleTests` (4): running as the system, and what can go on the queue.
+  - `HandlerContextTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy and envelope rule is registered.
 - Verified with throwaway tests, through the real app and SQL Server:
   - A signed-in user asked for another company's customer count through an endpoint whose handler takes only `CompanyId`, and through one that queries the `DbContext` itself. Both returned the count before the fix, and 403 after it.
   - The app's own requests, the five recurring jobs and demo seeding (150 customers, 450 appointments) gave the same results as before.
 - **Still open:**
-  - The queue keeps a message's company but not its user. A plain command that a handler returns or an endpoint publishes is therefore refused only once it comes off the queue. Nothing in the app does this today.
   - An endpoint or a handler that uses `IgnoreQueryFilters` or its own SQL still has to check the company itself.
   - On Azure Service Bus, whoever can write to the queues can name any company and act as the system.
 - **At the next deploy:** messages already in the queue that name no company are refused once and end up in the dead letters.
