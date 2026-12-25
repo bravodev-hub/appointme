@@ -150,34 +150,16 @@ In part 1 we established the shape of the problem: handlers want `Identity` and 
 
 ## The resolvers
 
-At the center are two resolvers with the same shape: take what was pushed in, or else work it out.
-
-```csharp
-public sealed class CurrentIdentityResolver(
-    ICurrentIdentity currentIdentity,
-    HttpIdentityFactory httpIdentityFactory
-) : IIdentityResolver
-{
-    public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
-    {
-        return currentIdentity.Identity ?? await httpIdentityFactory.Create(cancellationToken);
-    }
-}
-```
-
-`ICurrentIdentity` is an *ambient* holder — a singleton backed by `AsyncLocal`, so its value flows with the current async context (an HTTP request, a background job, a message handler) rather than living in a DI scope. Its `Change` method returns an `IDisposable` that restores the previous value, which is what makes nested contexts safe. It holds an identity only when somebody pushed one in, which is how a message runs as the system. Otherwise the identity comes from the HTTP request. The principal resolver layers on top, and this is where the execution contexts converge into a single decision:
+At the center are two resolvers. The first, `IIdentityResolver`, finds out who made the HTTP request; we'll look inside it in a moment. The second turns an identity into a principal, and this is where the execution contexts converge into a single decision:
 
 ```csharp
 public sealed class CurrentPrincipalResolver(
-    IIdentityResolver identityResolver,
     ICurrentCompany currentCompany,
     MemberPrincipalFactory memberPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
-    public async ValueTask<Principal> Resolve(CancellationToken cancellationToken)
+    public async ValueTask<Principal> Resolve(Identity identity, CancellationToken cancellationToken)
     {
-        var identity = await identityResolver.Resolve(cancellationToken);
-
         return identity switch
         {
             AnonymousIdentity => new AnonymousPrincipal(),
@@ -197,19 +179,19 @@ There are actually two distinct mechanisms keeping this cheap, and it's worth se
 
 **Runtime memoization** — the user is read from the database at most once per request, no matter how many times the identity is asked for. We'll see where it is remembered in the next section. The principal isn't remembered: it is loaded once for each message, because it depends on the company the message is for.
 
-**Bootstrap-time selectivity** — we'll see this in a moment with the Wolverine policy: a handler gets the middleware that loads its `Identity` only if it *declares* one. The principal is different: every handler gets that one, because it also checks that the caller may act for the company.
+**Paying only for what the caller needs** — the `switch` you just saw. A system caller costs no query at all, and neither does an anonymous one. A user costs one, and only a user acting for a company costs another for the principal.
 
 ## Turning an external `ClaimsPrincipal` into an internal identity
 
 On the HTTP path, identity is built from the incoming `ClaimsPrincipal`:
 
 ```csharp
-public sealed class HttpIdentityFactory(
+public sealed class HttpIdentityResolver(
     IHttpContextAccessor httpContextAccessor,
     IUserIdentityRegistry userIdentityRegistry
-)
+) : IIdentityResolver
 {
-    public async ValueTask<Identity> Create(CancellationToken cancellationToken)
+    public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
     {
         if (httpContextAccessor.HttpContext is not { User: { Identity.IsAuthenticated: true } principal } httpContext)
         {
@@ -295,7 +277,7 @@ public sealed class RegisteredUserAuthorizationHandler(
 }
 ```
 
-This plugs straight into ASP.NET Core's authorization pipeline. Only endpoints carrying `RegisteredUserRequirement` invoke it — anonymous endpoints don't, so resolution never runs for them. When it does run, the resolver lazily builds identity from the HTTP context. This is the **pull** model: resolution happens on demand.
+This plugs straight into ASP.NET Core's authorization pipeline. Only endpoints carrying `RegisteredUserRequirement` invoke it — anonymous endpoints don't, so resolution never runs for them. When it does run, the resolver builds the identity from the HTTP context.
 
 Note that this handler only resolves *identity*, and only to **gate** the endpoint — it answers "is this a registered user?" before the request is allowed through. The *principal* a handler later needs isn't produced here. An HTTP endpoint dispatches a command into Wolverine, and the principal is resolved there, by the policy in Seam 2. HTTP gating and principal production aren't competing entry points; they compose.
 
@@ -306,7 +288,7 @@ public class IdentityContextPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
-        foreach (var chain in chains.Where(chain => chain.Uses<Identity>()))
+        foreach (var chain in chains)
         {
             chain.Middleware.Add(
                 new MethodCall(typeof(IdentityContextBehavior), nameof(IdentityContextBehavior.Load)));
@@ -316,15 +298,17 @@ public class IdentityContextPolicy : IHandlerPolicy
 
 public static class IdentityContextBehavior
 {
-    public static async Task<Identity> Load(IIdentityResolver identityResolver,
+    public static async Task<Identity> Load(Envelope envelope, IIdentityResolver identityResolver,
         CancellationToken cancellationToken)
     {
-        return await identityResolver.Resolve(cancellationToken);
+        return SystemCaller.Sent(envelope)
+            ? new SystemIdentity()
+            : await identityResolver.Resolve(cancellationToken);
     }
 }
 ```
 
-This is the bootstrap-time selectivity from earlier. At code-generation time, Wolverine inspects every handler chain; only the ones whose handler actually *uses* `Identity` get the `Load` middleware attached. Wolverine threads the middleware's return value down the chain, so the handler can take `Identity` as a parameter and it's simply there. Handlers that don't take `Identity` don't get this step. Like HTTP, this is **pull**: the middleware calls the resolver on demand.
+At code-generation time, Wolverine puts the `Load` step in front of every handler and threads its return value down the chain, so the handler can take `Identity` as a parameter and it's simply there. The step asks the message first: one that was sent as the system says so in a header, and the next two seams are about who sets it. Any other message runs for whoever made the HTTP request.
 
 Identity is only half of what `DeleteEmployeeCommandHandler` asked for back in part 1 — it also takes `Principal`. That's wired by a second policy:
 
@@ -343,10 +327,10 @@ public class PrincipalContextPolicy : IHandlerPolicy
 
 public static class PrincipalContextBehavior
 {
-    public static async Task<Principal> LoadAsync(ICurrentCompany currentCompany,
+    public static async Task<Principal> LoadAsync(Identity identity, ICurrentCompany currentCompany,
         ICurrentPrincipalResolver principalResolver, CancellationToken cancellationToken)
     {
-        var principal = await principalResolver.Resolve(cancellationToken);
+        var principal = await principalResolver.Resolve(identity, cancellationToken);
 
         switch (currentCompany.Resolution)
         {
@@ -364,15 +348,15 @@ public static class PrincipalContextBehavior
 }
 ```
 
-The shape is similar, with one important difference: there is no `Where`. Every handler gets this middleware, whether or not it takes a `Principal`, because it also checks that the caller may act for the company. If only the handlers that take a `Principal` were checked, one that takes just a `CompanyId` would trust whatever company the request names.
+It takes the `Identity` that the first step returned. And every handler gets this middleware, whether or not it takes a `Principal`, because it also checks that the caller may act for the company. If only the handlers that take a `Principal` were checked, one that takes just a `CompanyId` would trust whatever company the request names.
 
-The behavior delegates to the `CurrentPrincipalResolver` we built at the start of this part — which is what finally gives that resolver its entry point. And because principal resolution calls into identity resolution underneath (the `switch` we saw earlier), the two compose: resolving the principal resolves the identity too.
+The behavior delegates to the `CurrentPrincipalResolver` we built at the start of this part — which is what finally gives that resolver its entry point.
 
 This is the "magic" part of Wolverine in both good and bad senses.
 
 ## Seam 3 — background jobs, by saying so
 
-A job has no user and no `HttpContext`, so there is nothing to pull. Instead it says that it acts as the system, and for which company, every time it sends a message:
+A job has no user and no `HttpContext`, so there is nobody to look up. Instead it says that it acts as the system, and for which company, every time it sends a message:
 
 ```csharp
 public sealed class AttendeeReconciliationJob(BookingDbContext dbContext, IMessageBus bus)
@@ -388,48 +372,28 @@ public sealed class AttendeeReconciliationJob(BookingDbContext dbContext, IMessa
 }
 ```
 
-`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. The next seam turns the header into a `SystemIdentity` before the handler runs. The resolvers find it in the ambient holder and make a `SystemPrincipal` from it: they never touch `HttpIdentityFactory` and never hit the database.
+`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. `IdentityContextBehavior` turns the header into a `SystemIdentity`, and that becomes a `SystemPrincipal`, without asking `HttpIdentityResolver` and without a database query.
 
 A Hangfire filter could make every job the system in one place. But then the rights would come from the scheduler, out of sight of the job's own code. Here you can read them in the line that uses them.
 
-## Seam 4 — domain event handlers, via a handler policy
+## Seam 4 — domain event handlers, by the same header
 
 There's a fourth context hiding in the async path. When a handler reacts to a domain event raised by *another* module, there's no user behind it — the originating action already happened, possibly in a different request. These handlers should run as the system.
 
-The same Wolverine policy mechanism from Seam 2 applies, but with a different selection rule and the opposite strategy. Instead of selecting handlers that *use* `Identity`, we put a step in front of every handler and let the message decide: it runs as the system when it says so. Instead of pulling, we push:
-
-```csharp
-public class SystemContextPolicy : IHandlerPolicy
-{
-    public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
-    {
-        foreach (var chain in chains)
-        {
-            chain.Middleware.Insert(0, new MethodCall(typeof(SystemContextBehavior),
-                nameof(SystemContextBehavior.Apply)));
-        }
-    }
-}
-```
-
-`Apply` pushes the system context only when the envelope's `caller` header says `system`. Domain events get that header in the one line that publishes what the aggregates raised:
+Nothing new is needed for that: the event only has to carry the header. It gets it in the one line that publishes what the aggregates raised:
 
 ```csharp
 options.PublishDomainEventsFromEntityFrameworkCore<AggregateRoot>(root =>
     root.Events.Select(domainEvent => domainEvent.AsSystem()));
 ```
 
-A job or a saga that acts for a company sets it explicitly: `bus.InvokeAsSystem(companyId, message)` for an inline call, `message.AsSystem(companyId)` for a message the saga cascades. The header matters because of the durable queue. A cascaded message is written to the outbox and picked up later by a listener that has no HTTP context and none of the sender's ambient holders, so without the header it would run as anonymous. The header travels with the envelope, as the tenant id does, and survives that hop. A message without it is refused before it reaches the queue (`QueuedMessageRule`), so a user's command can't end up there and lose its user.
+A job or a saga that acts for a company sets it explicitly: `bus.InvokeAsSystem(companyId, message)` for an inline call, `message.AsSystem(companyId)` for a message the saga cascades. The header matters because of the durable queue. A cascaded message is written to the outbox and picked up later by a listener that has no HTTP context, so without the header it would run as anonymous. The header travels with the envelope, as the tenant id does, and survives that hop. A message without it is refused before it reaches the queue (`QueuedMessageRule`), so a user's command can't end up there and lose its user.
 
-Note `Insert(0, ...)` rather than `Add`: the system context is pushed in at the very front of the chain, so the handler — and any other middleware — sees the system identity already in place. That is what makes it a **push**: a domain-event handler runs as `SystemIdentity` / `SystemPrincipal`, with no database hit.
-
-One detail of housekeeping: `Change` hands back an `IDisposable` that restores the previous value, and `SystemContextBehavior.Apply` ignores it. It pushes the system context and walks away, relying on the message's async context ending with the handler.
-
-So the same Wolverine mechanism serves three of our contexts, in opposite ways. Command handlers that declare `Identity` get the resolver wired in and **pull** lazily. Domain events, and messages sent as the system, get the system context **pushed** in up front. The selection criterion — "uses `Identity`" versus "carries `caller: system`" — decides which.
+So one Wolverine step serves three of our contexts, and the message decides between them: with `caller: system` the handler runs as the system, and without it as whoever made the HTTP request.
 
 ## The shape of the whole thing
 
-Step back and the design is one idea: **one pair of resolvers that every context feeds differently.** HTTP requests and command handlers *pull* — resolution happens lazily, on demand, when a handler or an authorization requirement asks. Background jobs and domain-event handlers *push* — the system context is put in the ambient holder up front, because there's no user to resolve, and the resolvers find it there. The handler can't tell the difference; only *who provides the answer, and when* changes.
+Step back and the design is one idea: **who is calling is read from the place that knows it.** For a request, that's the `HttpContext`. For a job or an event, it's the header on the message. Both give an `Identity`, one `switch` turns it into a `Principal`, and from there on they are ordinary parameters. There is no "current user" in between that some other code could change.
 
 The handler, at the end of all this, knows none of it. It declares `Principal` and `Identity` as parameters and trusts that they're correct — whether the caller was a browser, an API client, an event from another module, or a 3 a.m. cron job.
 
@@ -437,4 +401,4 @@ The handler, at the end of all this, knows none of it. It declares `Principal` a
 
 The design is clean, but it has one real cost, and it's the same constraint that created it: resolution lives *outside* the handler because of the Wolverine auto-transaction / cross-module `DbContext` problem. That means the rule "resolve before the transaction opens" is enforced by convention and by the four seams being wired correctly — not by the compiler. Add a fifth entry point and forget to wire the seam, and a handler could run with an unresolved principal. There's no type-level guarantee; there's discipline and tests.
 
-Which raises a question I've been circling the whole time I've worked on this: what if the handler just took the current user as an explicit argument that the *caller* had to supply — no ambient holder, no middleware, no seams at all? That's a genuinely different philosophy, with a different set of tradeoffs, and I've built systems both ways. It's also the approach I'm planning to use for AppointMe's upcoming billing module — so the same codebase will soon demonstrate both. That's where this goes next.
+Which raises a question I've been circling the whole time I've worked on this: what if the handler just took the current user as an explicit argument that the *caller* had to supply — no middleware, no seams at all? That's a genuinely different philosophy, with a different set of tradeoffs, and I've built systems both ways. It's also the approach I'm planning to use for AppointMe's upcoming billing module — so the same codebase will soon demonstrate both. That's where this goes next.

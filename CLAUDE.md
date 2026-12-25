@@ -250,7 +250,7 @@ Slice rules:
 
 **Who may act for the company**: When there is a company, every handler checks that the caller is a member of it, or is the system. The check doesn't depend on what the handler takes. What a member may do is still up to the handler: `principal.Require(permission)`.
 
-**Work without a user**: A job, a hosted service, and a handler or saga that receives only events have no user, so they send messages as the system. They call `bus.InvokeAsSystem(companyId, message)`, or `bus.InvokeAsSystemWithoutCompany(message)` when the work needs no company. A saga returns `message.AsSystem(companyId)`. An event that an aggregate raises is sent as the system too. Architecture tests check who sends as the system, and keep endpoints from sending events.
+**Work without a user**: A job, a hosted service, and a handler or saga that receives only events have no user, so they send messages as the system. They call `bus.InvokeAsSystem(companyId, message)`, or `bus.InvokeAsSystemWithoutCompany(message)` when the work needs no company. A saga returns `message.AsSystem(companyId)`. Each message says it for itself: a plain `InvokeAsync` inside a handler that runs as the system isn't sent as the system. An event that an aggregate raises is sent as the system too. Architecture tests check who sends as the system, and keep endpoints from sending events.
 
 **What can go on the queue**: The queue keeps the company of a message, but not its user. So only a message sent as the system can go there. A user's command is refused with an exception where it is sent, whether an endpoint publishes it or a handler returns it. Run it with `bus.InvokeAsync(command)`, or let the aggregate raise an event.
 

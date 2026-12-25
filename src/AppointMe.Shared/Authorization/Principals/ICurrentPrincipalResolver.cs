@@ -1,6 +1,8 @@
+using AppointMe.Shared.Authentication;
+
 namespace AppointMe.Shared.Authorization.Principals;
 
 public interface ICurrentPrincipalResolver
 {
-    ValueTask<Principal> Resolve(CancellationToken cancellationToken);
+    ValueTask<Principal> Resolve(Identity identity, CancellationToken cancellationToken);
 }

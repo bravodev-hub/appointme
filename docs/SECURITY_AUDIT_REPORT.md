@@ -188,7 +188,7 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - Tests:
   - `PrincipalContextBehaviorTests` (4), `PrincipalAuthorizationExtensionsTests` (5 of 9) and `CurrentPrincipalResolverTests` (1): who may act for a company.
   - `CompanyResolutionMiddlewareTests` (4), `TenantContextBehaviorTests` (4), `HeaderCompanyDetectionTests` (2), `CurrentCompanyTests` (2) and `CurrentCompanyExtensionsTests` (3): which company, and the refusal when nobody said.
-  - `SystemContextBehaviorTests` (2), `MessageBusExtensionsTests` (2), `CascadingMessageExtensionsTests` (5) and `QueuedMessageRuleTests` (4): running as the system, and what can go on the queue.
+  - `IdentityContextBehaviorTests` (2), `MessageBusExtensionsTests` (2), `CascadingMessageExtensionsTests` (5) and `QueuedMessageRuleTests` (4): running as the system, and what can go on the queue.
   - `HandlerContextTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy and envelope rule is registered.
 - Verified with throwaway tests, through the real app and SQL Server:
   - A signed-in user asked for another company's customer count through an endpoint whose handler takes only `CompanyId`, and through one that queries the `DbContext` itself. Both returned the count before the fix, and 403 after it.

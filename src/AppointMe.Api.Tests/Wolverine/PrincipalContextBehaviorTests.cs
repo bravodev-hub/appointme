@@ -1,4 +1,5 @@
 using AppointMe.Api.Wolverine.HandlerContext;
+using AppointMe.Shared.Authentication;
 using AppointMe.Shared.Authorization.Permissions;
 using AppointMe.Shared.Authorization.Principals;
 using AppointMe.Shared.Authorization.Roles;
@@ -6,6 +7,8 @@ using AppointMe.Shared.Companies;
 using AppointMe.Shared.Domain.Errors;
 
 namespace AppointMe.Api.Tests.Wolverine;
+
+using Identity = AppointMe.Shared.Authentication.Identity;
 
 public class PrincipalContextBehaviorTests
 {
@@ -52,10 +55,12 @@ public class PrincipalContextBehaviorTests
     }
 
     private Task<Principal> Load(Principal caller) =>
-        PrincipalContextBehavior.LoadAsync(_currentCompany, new StubPrincipalResolver(caller), CancellationToken.None);
+        PrincipalContextBehavior.LoadAsync(new AnonymousIdentity(), _currentCompany, new StubPrincipalResolver(caller),
+            CancellationToken.None);
 
     private sealed class StubPrincipalResolver(Principal caller) : ICurrentPrincipalResolver
     {
-        public ValueTask<Principal> Resolve(CancellationToken cancellationToken) => ValueTask.FromResult(caller);
+        public ValueTask<Principal> Resolve(Identity identity, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(caller);
     }
 }

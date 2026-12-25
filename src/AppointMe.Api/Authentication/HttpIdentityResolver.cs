@@ -4,12 +4,12 @@ namespace AppointMe.Api.Authentication;
 
 using Identity = AppointMe.Shared.Authentication.Identity;
 
-public sealed class HttpIdentityFactory(
+public sealed class HttpIdentityResolver(
     IHttpContextAccessor httpContextAccessor,
     IUserIdentityRegistry userIdentityRegistry
-)
+) : IIdentityResolver
 {
-    public async ValueTask<Identity> Create(CancellationToken cancellationToken)
+    public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
     {
         if (httpContextAccessor.HttpContext is not { User: { Identity.IsAuthenticated: true } principal } httpContext)
         {

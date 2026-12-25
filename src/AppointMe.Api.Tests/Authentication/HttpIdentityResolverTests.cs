@@ -9,7 +9,7 @@ namespace AppointMe.Api.Tests.Authentication;
 
 using Identity = AppointMe.Shared.Authentication.Identity;
 
-public class HttpIdentityFactoryTests
+public class HttpIdentityResolverTests
 {
     private readonly DefaultHttpContext _httpContext = new();
     private readonly CountingRegistry _registry = new();
@@ -19,8 +19,8 @@ public class HttpIdentityFactoryTests
     {
         _httpContext.User = SignedIn("anna");
 
-        var first = await Create();
-        var second = await Create();
+        var first = await Resolve();
+        var second = await Resolve();
 
         Assert.Equal(first.Value, second.Value);
         Assert.Equal(1, _registry.Lookups);
@@ -30,17 +30,17 @@ public class HttpIdentityFactoryTests
     public async Task should_look_up_the_new_user_when_the_request_gets_another_one()
     {
         _httpContext.User = SignedIn("anna");
-        await Create();
+        await Resolve();
 
         _httpContext.User = SignedIn("bob");
-        var identity = await Create();
+        var identity = await Resolve();
 
         Assert.Equal("bob@example.test", Assert.IsType<UserIdentity>(identity.Value).Email.Value);
     }
 
-    private async Task<Identity> Create() =>
-        await new HttpIdentityFactory(new HttpContextAccessor { HttpContext = _httpContext }, _registry)
-            .Create(CancellationToken.None);
+    private async Task<Identity> Resolve() =>
+        await new HttpIdentityResolver(new HttpContextAccessor { HttpContext = _httpContext }, _registry)
+            .Resolve(CancellationToken.None);
 
     private static ClaimsPrincipal SignedIn(string name) => new(new ClaimsIdentity(
     [

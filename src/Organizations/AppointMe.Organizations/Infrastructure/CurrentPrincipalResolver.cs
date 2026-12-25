@@ -1,15 +1,12 @@
 namespace AppointMe.Organizations.Infrastructure;
 
 public sealed class CurrentPrincipalResolver(
-    IIdentityResolver identityResolver,
     ICurrentCompany currentCompany,
     MemberPrincipalFactory memberPrincipalFactory
 ) : ICurrentPrincipalResolver
 {
-    public async ValueTask<Principal> Resolve(CancellationToken cancellationToken)
+    public async ValueTask<Principal> Resolve(Identity identity, CancellationToken cancellationToken)
     {
-        var identity = await identityResolver.Resolve(cancellationToken);
-
         return identity switch
         {
             AnonymousIdentity => new AnonymousPrincipal(),

@@ -142,9 +142,7 @@ internal static class AuthenticationExtensions
 
             return services
                 .AddHttpContextAccessor()
-                .AddSingleton<ICurrentIdentity, CurrentIdentity>()
-                .AddScoped<HttpIdentityFactory>()
-                .AddScoped<IIdentityResolver, CurrentIdentityResolver>();
+                .AddScoped<IIdentityResolver, HttpIdentityResolver>();
         }
     }
 }

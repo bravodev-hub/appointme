@@ -56,7 +56,6 @@ public static class HostBuilderExtensions
                 options.AddSagaType<DemoSeedingSaga>();
 
                 options.Policies.Add<TenantContextPolicy>();
-                options.Policies.Add<SystemContextPolicy>();
                 options.Policies.Add<IdentityContextPolicy>();
                 options.Policies.Add<PrincipalContextPolicy>();
                 options.Policies.Add<CompanyContextPolicy>();
