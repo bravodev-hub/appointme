@@ -16,6 +16,7 @@ public class OrganizationsDbContext(DbContextOptions<OrganizationsDbContext> opt
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<EmployeeInvitation> Invitations => Set<EmployeeInvitation>();
+    public DbSet<CompanyPermissionPolicy> PermissionPolicies => Set<CompanyPermissionPolicy>();
     public DbSet<RolePermissionOverride> RolePermissionOverrides => Set<RolePermissionOverride>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -35,6 +36,9 @@ public class OrganizationsDbContext(DbContextOptions<OrganizationsDbContext> opt
 
         modelBuilder.Entity<EmployeeInvitation>()
             .HasQueryFilter(EmployeeInvitationFilters.CompanyId, invitation => invitation.CompanyId == currentCompany.RequireCompanyId());
+
+        modelBuilder.Entity<CompanyPermissionPolicy>()
+            .HasQueryFilter(CompanyPermissionPolicyFilters.CompanyId, policy => policy.CompanyId == currentCompany.RequireCompanyId());
 
         modelBuilder.Entity<RolePermissionOverride>()
             .HasQueryFilter(RolePermissionOverrideFilters.CompanyId, o => o.CompanyId == currentCompany.RequireCompanyId());

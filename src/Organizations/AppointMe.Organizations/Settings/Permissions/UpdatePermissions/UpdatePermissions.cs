@@ -8,7 +8,7 @@ public static class UpdatePermissions
 {
     extension(CompanyPermissionPolicy policy)
     {
-        public CompanyPermissionsChanged? ApplyGrants(IReadOnlyList<RolePermissionGrantDto> grants,
+        public void ApplyGrants(IReadOnlyList<RolePermissionGrantDto> grants,
             PermissionRegistry registry, UserId? changedBy)
         {
             ValidateGrants(grants, registry);
@@ -22,15 +22,17 @@ public static class UpdatePermissions
             foreach (var grant in uniqueGrants)
             {
                 var defaultGranted = registry.IsGrantedByDefault(grant.Role, grant.PermissionKey);
-                policy.Overrides.TryGetValue((grant.PermissionKey, grant.Role), out var existing);
+                var existing = policy.Overrides.FirstOrDefault(permissionOverride =>
+                    permissionOverride.Role == grant.Role && permissionOverride.PermissionCode == grant.PermissionKey);
 
                 var action = PermissionGrantDecision.Decide(grant.IsGranted, defaultGranted, existing?.IsGranted);
                 anyChange |= policy.Apply(action, grant, existing);
             }
 
-            return anyChange
-                ? new CompanyPermissionsChanged(policy.CompanyId.Value, changedBy?.Value)
-                : null;
+            if (anyChange)
+            {
+                policy.Raise(new CompanyPermissionsChanged(policy.CompanyId.Value, changedBy?.Value));
+            }
         }
 
         private bool Apply(PermissionGrantAction action, RolePermissionGrantDto grant,
@@ -39,15 +41,13 @@ public static class UpdatePermissions
             switch (action)
             {
                 case PermissionGrantAction.Add:
-                    var added = new RolePermissionOverride
+                    policy.Overrides.Add(new RolePermissionOverride
                     {
                         CompanyId = policy.CompanyId,
                         PermissionCode = grant.PermissionKey,
                         Role = grant.Role,
                         IsGranted = grant.IsGranted,
-                    };
-                    policy.Overrides[(grant.PermissionKey, grant.Role)] = added;
-                    policy.Added.Add(added);
+                    });
                     return true;
 
                 case PermissionGrantAction.Update when existing is not null:
@@ -55,8 +55,7 @@ public static class UpdatePermissions
                     return true;
 
                 case PermissionGrantAction.Remove when existing is not null:
-                    policy.Overrides.Remove((grant.PermissionKey, grant.Role));
-                    policy.Removed.Add(existing);
+                    policy.Overrides.Remove(existing);
                     return true;
 
                 case PermissionGrantAction.NoOp:

@@ -1,4 +1,3 @@
-using AppointMe.Organizations.Companies;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AppointMe.Organizations.Settings.Permissions.Database;
@@ -31,11 +30,6 @@ public sealed class RolePermissionOverrideTypeConfiguration : IEntityTypeConfigu
 
         builder.Property(permissionOverride => permissionOverride.IsGranted)
             .IsRequired();
-
-        builder.HasOne<Company>()
-            .WithMany()
-            .HasForeignKey(permissionOverride => permissionOverride.CompanyId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         builder.Property<byte[]>("Version")
             .IsRowVersion()

@@ -1,4 +1,5 @@
 using System.Reflection;
+using AppointMe.Shared.Domain;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
@@ -25,6 +26,10 @@ public class HandlerTests
                                           || returnType == typeof(ValueTask)
                                           || returnType == typeof(ValueTask<>);
     }
+
+    /// <summary>The type itself, and what it wraps: an event in a task, a tuple or a list.</summary>
+    private static IEnumerable<Type> TypesIn(Type type) =>
+        [type, .. type.GetGenericArguments().SelectMany(TypesIn), .. type.IsArray ? TypesIn(type.GetElementType()!) : []];
 
     [Fact]
     public void should_find_handlers()
@@ -76,6 +81,18 @@ public class HandlerTests
             .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}");
 
         Rule.HasNoViolations(violations, "A synchronous handler method is named Handle:");
+    }
+
+    [Fact]
+    public void should_not_return_events()
+    {
+        var violations = Handlers
+            .SelectMany(HandlerMethods)
+            .Where(method => TypesIn(method.ReturnType).Any(type => type.IsAssignableTo(typeof(IDomainEvent))))
+            .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}");
+
+        Rule.HasNoViolations(violations,
+            "A handler does not return an event. An aggregate raises it, and only a raised event is sent as the system:");
     }
 
     [Fact]
