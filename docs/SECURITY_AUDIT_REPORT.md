@@ -28,14 +28,14 @@
 | M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider); **fixed** in code, Devtest rollout pending |
 | M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4) |
 | M-07 | Medium | Every generated project ships the same Keycloak realm secrets, including a service account with `manage-users` | Confirmed (conditional) |
-| M-08 | Medium | Company membership is checked only when a handler opts in; a company-only endpoint handler would have none | Latent, not exploitable today |
+| M-08 | Medium | Company membership is checked only when a handler opts in; a company-only endpoint handler would have none | Latent; **fixed** |
 | M-09 | Medium | Release job packs the nupkg and then runs dependency code before publishing it | Plausible |
 | L-01…L-18 | Low | Hardening; see below | |
 
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, and M-08 on 2026-12-25. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -177,6 +177,27 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - Decide Devtest's hosting: B1 with the custom domain on App Service, or no custom domain.
   - Then check the client IP Devtest sees, and decide on the signup cap across all clients (M-03): remove it, or make it a setting.
   - L-16 (`AllowedHosts: "*"`) is unchanged; the forwarded host now has its own allow-list.
+
+### M-08 — fixed
+- **Every handler checks membership.** `PrincipalContextPolicy` loads the principal for every handler, whatever the handler takes. When there is a company, a caller who is neither a member of it nor the system gets 403.
+- **A request says which company it is for.** The `X-Company-Id` header names it, and an endpoint that needs none declares `.WithoutCompany()`. If neither says so, the command or query is refused with 403 before its handler runs.
+- **The company travels on the message.** `CompanyResolutionMiddleware` puts it on the messages of the request, and what a handler sends inherits it, events included. "Needs no company" has its own value, so a forgotten company can't pass for it.
+- **There is no current company outside a handler.** An endpoint that queries a `DbContext` itself, without the bus, gets 403 instead of the header's company.
+- **Work without a user says so.** Jobs and the demo-seeding saga send their messages with `InvokeAsSystem` or `AsSystem`, and events that aggregates raise are sent as the system. Architecture tests allow that only in code without a user, and keep endpoints from sending events.
+- Tests:
+  - `PrincipalContextBehaviorTests` (4), `PrincipalAuthorizationExtensionsTests` (5 of 9) and `CurrentPrincipalResolverTests` (1): who may act for a company.
+  - `CompanyResolutionMiddlewareTests` (4), `TenantContextBehaviorTests` (4), `HeaderCompanyDetectionTests` (2), `CurrentCompanyTests` (2) and `CurrentCompanyExtensionsTests` (3): which company, and the refusal when nobody said.
+  - `SystemContextBehaviorTests` (2), `MessageBusExtensionsTests` (2) and `CascadingMessageExtensionsTests` (5): running as the system.
+  - `HandlerContextTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy is registered.
+- Verified with throwaway tests, through the real app and SQL Server:
+  - A signed-in user asked for another company's customer count through an endpoint whose handler takes only `CompanyId`, and through one that queries the `DbContext` itself. Both returned the count before the fix, and 403 after it.
+  - The app's own requests, the five recurring jobs and demo seeding (150 customers, 450 appointments) gave the same results as before.
+- **Still open:**
+  - The queue keeps a message's company but not its user. A plain command that a handler returns or an endpoint publishes is therefore refused only once it comes off the queue. Nothing in the app does this today.
+  - An endpoint or a handler that uses `IgnoreQueryFilters` or its own SQL still has to check the company itself.
+  - On Azure Service Bus, whoever can write to the queues can name any company and act as the system.
+- **At the next deploy:** messages already in the queue that name no company are refused once and end up in the dead letters.
+
 ---
 
 ## High
@@ -457,7 +478,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | L2 (committed secrets) | Open. `appsettings.Devtest.json` is now withheld from the package, but the local realm and client secrets ship to every generated project (M-07). |
 | L9 (`AllowedHosts`) | Open (L-16). |
 | L10 (Key Vault) | Open (L-10). |
-| L13 (membership as a side effect) | Open, latent (M-08). |
+| L13 (membership as a side effect) | Fixed (M-08). |
 
 ## Checked and clean
 - **SQL:** 5 Dapper repositories and 8 queries, all values bound. No client-chosen sort or column names. No raw EF SQL in app code. Page size clamped to 1–100.
