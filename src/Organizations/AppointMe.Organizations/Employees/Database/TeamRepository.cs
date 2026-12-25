@@ -44,7 +44,7 @@ public sealed class TeamRepository(IDbConnectionFactory connectionFactory)
                      LOWER(Invitations.[Email]) AS [SearchKey]
               FROM [organizations].[EmployeeInvitations] Invitations
               WHERE Invitations.[CompanyId] = @CompanyId
-                AND Invitations.[Status] <> 'Accepted') TeamMembers
+                AND Invitations.[Status] = 'Pending') TeamMembers
         /**where**/
         ORDER BY TeamMembers.[RegistrationDate] DESC, TeamMembers.[Id] DESC
         /**pagination**/

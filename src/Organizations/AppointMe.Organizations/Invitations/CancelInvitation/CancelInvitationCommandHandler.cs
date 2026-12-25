@@ -15,7 +15,6 @@ public sealed class CancelInvitationCommandHandler(OrganizationsDbContext dbCont
 
         invitation.Cancel();
 
-        dbContext.Invitations.Remove(invitation);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

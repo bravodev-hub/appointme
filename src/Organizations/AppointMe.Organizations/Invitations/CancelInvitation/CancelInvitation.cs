@@ -13,6 +13,7 @@ public static class CancelInvitation
                 throw new ValidationException("Only pending invitations can be cancelled.");
             }
 
+            invitation.Status = InvitationStatus.Cancelled;
             invitation.Raise(new EmployeeInvitationCancelled(invitation.Id.Value, invitation.CompanyId.Value));
         }
     }
