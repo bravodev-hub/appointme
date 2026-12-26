@@ -865,7 +865,11 @@ export function useGetCurrentUserSuspense<TData = Awaited<ReturnType<typeof getC
 }
 
 export const resendInvitation = (id: string, signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/invitations/${id}/resend`, method: 'POST', signal });
+    return apiClient<void>({
+        url: `/api/v1/invitations/${encodeURIComponent(String(id))}/resend`,
+        method: 'POST',
+        signal,
+    });
 };
 
 export const getResendInvitationMutationKey = () => ['resendInvitation'] as const;
@@ -1189,7 +1193,7 @@ export function useGetPendingInvitationsSuspense<
 }
 
 export const cancelInvitation = (id: string, signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/invitations/${id}`, method: 'DELETE', signal });
+    return apiClient<void>({ url: `/api/v1/invitations/${encodeURIComponent(String(id))}`, method: 'DELETE', signal });
 };
 
 export const getCancelInvitationMutationKey = () => ['cancelInvitation'] as const;
@@ -1269,7 +1273,11 @@ export const useCancelInvitation = <TError = unknown, TContext = unknown>(
 };
 
 export const acceptInvitation = (id: string, signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/invitations/${id}/accept`, method: 'POST', signal });
+    return apiClient<void>({
+        url: `/api/v1/invitations/${encodeURIComponent(String(id))}/accept`,
+        method: 'POST',
+        signal,
+    });
 };
 
 export const getAcceptInvitationMutationKey = () => ['acceptInvitation'] as const;
@@ -1336,7 +1344,7 @@ export const updateRoles = (
     signal?: AbortSignal,
 ) => {
     return apiClient<void>({
-        url: `/api/v1/employees/${id}/roles`,
+        url: `/api/v1/employees/${encodeURIComponent(String(id))}/roles`,
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         data: updateEmployeeRolesRequest,
@@ -1542,7 +1550,7 @@ export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, 
 }
 
 export const deleteEmployee = (id: string, signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/employees/${id}`, method: 'DELETE', signal });
+    return apiClient<void>({ url: `/api/v1/employees/${encodeURIComponent(String(id))}`, method: 'DELETE', signal });
 };
 
 export const getDeleteEmployeeMutationKey = () => ['deleteEmployee'] as const;
@@ -1693,7 +1701,7 @@ export const useOnboarding = <TError = unknown, TContext = unknown>(
 
 export const updateCustomer = (id: string, updateCustomerRequest: UpdateCustomerRequest, signal?: AbortSignal) => {
     return apiClient<void>({
-        url: `/api/v1/customers/${id}`,
+        url: `/api/v1/customers/${encodeURIComponent(String(id))}`,
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         data: updateCustomerRequest,
@@ -1782,7 +1790,11 @@ export const useUpdateCustomer = <TError = unknown, TContext = unknown>(
 };
 
 export const getCustomer = (id: string, signal?: AbortSignal) => {
-    return apiClient<CustomerDto>({ url: `/api/v1/customers/${id}`, method: 'GET', signal });
+    return apiClient<CustomerDto>({
+        url: `/api/v1/customers/${encodeURIComponent(String(id))}`,
+        method: 'GET',
+        signal,
+    });
 };
 
 export const getGetCustomerQueryKey = (id: string) => {
@@ -1921,7 +1933,7 @@ export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCust
 }
 
 export const deleteCustomer = (id: string, signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/customers/${id}`, method: 'DELETE', signal });
+    return apiClient<void>({ url: `/api/v1/customers/${encodeURIComponent(String(id))}`, method: 'DELETE', signal });
 };
 
 export const getDeleteCustomerMutationKey = () => ['deleteCustomer'] as const;
@@ -3121,7 +3133,7 @@ export const rescheduleAppointment = (
     signal?: AbortSignal,
 ) => {
     return apiClient<void>({
-        url: `/api/v1/appointments/${id}/reschedule`,
+        url: `/api/v1/appointments/${encodeURIComponent(String(id))}/reschedule`,
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         data: rescheduleAppointmentRequest,
@@ -3208,7 +3220,11 @@ export const useRescheduleAppointment = <TError = unknown, TContext = unknown>(
 };
 
 export const getAppointment = (id: string, signal?: AbortSignal) => {
-    return apiClient<AppointmentDto>({ url: `/api/v1/appointments/${id}`, method: 'GET', signal });
+    return apiClient<AppointmentDto>({
+        url: `/api/v1/appointments/${encodeURIComponent(String(id))}`,
+        method: 'GET',
+        signal,
+    });
 };
 
 export const getGetAppointmentQueryKey = (id: string) => {
@@ -3352,7 +3368,11 @@ export function useGetAppointmentSuspense<TData = Awaited<ReturnType<typeof getA
 }
 
 export const cancelAppointment = (id: string, signal?: AbortSignal) => {
-    return apiClient<void>({ url: `/api/v1/appointments/${id}/cancel`, method: 'POST', signal });
+    return apiClient<void>({
+        url: `/api/v1/appointments/${encodeURIComponent(String(id))}/cancel`,
+        method: 'POST',
+        signal,
+    });
 };
 
 export const getCancelAppointmentMutationKey = () => ['cancelAppointment'] as const;

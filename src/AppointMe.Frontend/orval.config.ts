@@ -10,6 +10,8 @@ export default defineConfig({
             mode: 'split',
             httpClient: 'axios',
             client: 'react-query',
+            // An id can come from the page's address: encoded, it can't change which endpoint is called.
+            urlEncodeParameters: true,
             override: {
                 query: {
                     useSuspenseQuery: true,
