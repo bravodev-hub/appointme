@@ -264,6 +264,10 @@ Bicep can't switch them by itself. Keep to this order, because turning off passw
      --display-name "$SQL_ADMIN_NAME" --object-id "$SQL_ADMIN_OBJECT_ID"
    ```
 
+   If you have subscriptions in several tenants, run `az account set --subscription <this-subscription>` first. The command
+   takes the tenant from your default subscription, even with `--subscription`. With the wrong tenant, the server refuses
+   the admin with "not currently configured to accept this token".
+
 3. Create [the app's database user](#the-apps-database-user).
 4. Put the new connection string in [the `AppointMeSql` secret](#the-secrets). App Service can keep the old value for up
    to 24 hours, so make it read the new one, and restart:
