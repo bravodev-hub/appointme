@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07 and M-09 on 2026-12-26. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09 and L-03 on 2026-12-26. L-01 was fixed together with H-01. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -242,6 +242,13 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - Verified by running the workflow's own scripts: an untouched package passes; a changed one, a missing hash, a wrong tag and a second package are refused.
 - **Not yet run on GitHub:** `pack` and `verify` run with the next push or PR, `publish` only with the next release tag.
 - Not done: the actions are still pinned by tag, not by SHA (L-11).
+
+### L-03 — fixed
+- **Only Owners and Managers can invite people or change roles.** `employees:invite` and `employees:update_roles` are fixed permissions now (`SystemPermission`): the permissions page doesn't offer them, and the API refuses to change them.
+- **A saved change to a fixed permission is ignored** (`PermissionResolver.cs`), so a grant from before this fix no longer works.
+- **Only an Owner can change their own roles** (`UpdateEmployeeRoles.cs`). A Manager needs another member to do it.
+- **Unknown role names are refused** with a 400, and so is `null`. An unknown role that is already in the database is an error too.
+- Not done, on purpose: roles are not compared by their permissions. Roles are different jobs, so a Manager may assign Staff even when Staff can do something that Managers can't. A Manager could therefore get such a permission through a second account of their own.
 
 ---
 

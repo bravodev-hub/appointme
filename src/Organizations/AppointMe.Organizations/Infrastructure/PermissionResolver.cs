@@ -20,6 +20,7 @@ public sealed class PermissionResolver(PermissionRegistry registry, IOverrideCon
         // when multiple roles disagree on the same permission.
         var overridesByPermission = overrides
             .Where(permissionOverride => roles.Contains(permissionOverride.Role))
+            .Where(permissionOverride => registry.Get(permissionOverride.PermissionCode) is not SystemPermission)
             .GroupBy(permissionOverride => permissionOverride.PermissionCode);
 
         foreach (var permissionGroup in overridesByPermission)
