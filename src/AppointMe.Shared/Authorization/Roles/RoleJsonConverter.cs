@@ -5,6 +5,8 @@ namespace AppointMe.Shared.Authorization.Roles;
 
 public sealed class RoleJsonConverter : JsonConverter<Role>
 {
+    public override bool HandleNull => true;
+
     public override Role Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
         Role.Create(reader.GetString() ?? throw new JsonException("Role name expected."));
 

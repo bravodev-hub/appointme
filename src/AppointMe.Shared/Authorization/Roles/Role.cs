@@ -17,20 +17,8 @@ public static class RoleFactory
 {
     extension(Role)
     {
-        public static Role Create(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                throw new ValidationException("Role name cannot be empty.", code: "role_name_empty");
-            }
-
-            if (name.Length > Role.MaxLength)
-            {
-                throw new ValidationException($"Role name cannot exceed {Role.MaxLength} characters.",
-                    code: "role_name_too_long");
-            }
-
-            return Role.BuiltIn.FirstOrDefault(role => role.Name == name) ?? new Role(name);
-        }
+        public static Role Create(string name) =>
+            Role.BuiltIn.FirstOrDefault(role => role.Name == name)
+            ?? throw new ValidationException($"Unknown role: '{name}'.", code: "unknown_role");
     }
 }

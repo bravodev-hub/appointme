@@ -115,15 +115,4 @@ public class UpdateEmployeeRolesTests
         Assert.Equivalent(new[] { Role.Manager }, employee.Roles, strict: true);
         Assert.DoesNotContain(employee.Events, @event => @event is EmployeeRolesUpdated);
     }
-
-    [Fact]
-    public void should_allow_assigning_custom_roles()
-    {
-        var employee = EmployeeWithRoles(Role.Staff);
-
-        employee.UpdateRoles(new HashSet<Role> { Role.Staff, new("Groomer") }, new HashSet<Role>(),
-            canManageSystemRoles: false);
-
-        Assert.Equivalent(new[] { Role.Staff, new Role("Groomer") }, employee.Roles, strict: true);
-    }
 }
