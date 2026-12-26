@@ -29,7 +29,7 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "Password1"
     ports:
-      - "60740:1433"
+      - "127.0.0.1:60740:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
     healthcheck:
@@ -40,7 +40,7 @@ services:
       start_period: 20s
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.6
+    image: quay.io/keycloak/keycloak:26.8
     container_name: appointme-keycloak
     command: ["start-dev", "--import-realm"]
     environment:
@@ -51,7 +51,7 @@ services:
       KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/keycloak.crt
       KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/keycloak.key
     ports:
-      - "8082:8443"
+      - "127.0.0.1:8082:8443"
     volumes:
       - keycloak-data:/opt/keycloak/data
       - ./src/AppointMe.Aspire/appointme-realm.json:/opt/keycloak/data/import/appointme-realm.json:ro
@@ -76,8 +76,8 @@ services:
         aliases:
           - Mailpit
     ports:
-      - "8026:8025"   # web UI  -> http://localhost:8026
-      - "1026:1025"   # SMTP
+      - "127.0.0.1:8026:8025"   # web UI  -> http://localhost:8026
+      - "127.0.0.1:1026:1025"   # SMTP
 
 volumes:
   sqlserver-data:

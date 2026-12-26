@@ -1,5 +1,6 @@
 ﻿**/.dockerignore
 **/.env
+**/.env*.local
 **/.git
 **/.gitignore
 **/.project
@@ -18,6 +19,7 @@
 # MSBuild globbing (MSB3552).
 **/bin\\*
 **/charts
+**/dist
 **/docker-compose*
 **/Dockerfile*
 **/node_modules
@@ -25,5 +27,13 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
+**/*.local.json
+**/*.pfx
+**/*.DotSettings.user
+**/.DS_Store
+# The exported dev certificate with its private key (docker/keycloak/export-dev-cert.sh).
+docker/keycloak/certs
+.superpowers
+artifacts
 LICENSE
 README.md

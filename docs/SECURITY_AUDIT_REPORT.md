@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-12 was fixed the same day, and so was L-11, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-12 and L-13 were fixed the same day, and so was L-11, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -296,6 +296,13 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **The scanner's download is checked** against its published SHA-256.
 - Not done, on purpose: no `CODEOWNERS` on `.gitleaks.toml`. `main` has no protection rule, so it would block nothing. GitHub's own secret scanning, on since L-11, doesn't use this file.
 - Verified with the same gitleaks version on planted keys, before and after, and on the whole history: no findings.
+
+### L-13 — fixed
+- **`compose.yaml` opens its ports on `127.0.0.1` only.** Aspire already did.
+- **`.dockerignore` leaves local files out**, including the exported dev certificate with its private key. For `.env` files it only skips the local ones (`.env*.local`), not `.env.*` as suggested below: `.env.development` is in git, and an image build may need a `.env.production`.
+- **Found on the way:** `compose.yaml` still used Keycloak 26.6 while Aspire had moved to 26.8. Both use 26.8 now.
+- Not done, on purpose: base images are not pinned by digest. Microsoft puts the monthly security fixes behind tags such as `aspnet:11.0`, and every release picks them up. Pinned, an image would stay old until somebody merges an update. So Dependabot doesn't watch them either.
+- Verified with a copy of the Compose services: the ports answer on this machine and not on its network address, and `appointme-api` can use the admin API after an update from 26.6. An image build gets the same files from git as before.
 
 ---
 
