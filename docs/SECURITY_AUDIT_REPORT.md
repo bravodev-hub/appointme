@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -257,6 +257,12 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **Only an Owner can change their own roles** (`UpdateEmployeeRoles.cs`). A Manager needs another member to do it.
 - **Unknown role names are refused** with a 400, and so is `null`. An unknown role that is already in the database is an error too.
 - Not done, on purpose: roles are not compared by their permissions. Roles are different jobs, so a Manager may assign Staff even when Staff can do something that Managers can't. A Manager could therefore get such a permission through a second account of their own.
+
+### L-04 — fixed
+- **A permission change now reaches every node.** The node that handles `CompanyPermissionsChanged` broadcasts `ClearPermissionsCacheCommand` with Wolverine's `BroadcastToAllNodesAsync`, and each node clears its own cache. It doesn't need a broker: without one, the nodes talk to each other through the database.
+- **A cached entry lives for 5 minutes instead of an hour**, because delivery to the other nodes isn't guaranteed.
+- Accepted: a node can use the old permissions for up to 5 minutes if it misses the broadcast, or if the change lands while it is reading them from the database.
+- Verified with two copies of the app on one database. Before the fix, the second copy still allowed a forbidden request after 25 seconds; now it refuses within about a second. **Not tested with Azure Service Bus.**
 
 ### L-06 — fixed
 - **Switching company forgets the previous company's answers** (`current-company-context.tsx`). Only the signed-in user stays cached. Every page also starts afresh, so page numbers, ticked rows and open dialogs don't carry over.
@@ -635,7 +641,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | M2 (7-day sliding cookie) | Accepted risk, unchanged. |
 | M3 (forwarded headers) | Fixed in code (M-05). |
 | M4 (SQL network exposure) | Fixed in Bicep (M-06). |
-| M5 (permission cache) | Open (L-04). |
+| M5 (permission cache) | Fixed (L-04). |
 | L2 (committed secrets) | Partly fixed. `appsettings.Devtest.json` is now withheld from the package, and the local client secrets are generated per project (M-07). The local SQL and demo passwords still ship. |
 | L9 (`AllowedHosts`) | Closed, no code change (L-16). |
 | L10 (Key Vault) | Purge protection stays off, on purpose (L-10). |

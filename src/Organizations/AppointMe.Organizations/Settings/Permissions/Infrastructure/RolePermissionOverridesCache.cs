@@ -5,10 +5,11 @@ namespace AppointMe.Organizations.Settings.Permissions.Infrastructure;
 
 public sealed class RolePermissionOverridesCache(OrganizationsDbContext dbContext, HybridCache cache)
 {
+    // Short, because a node can miss the message that clears its entry.
     private static readonly HybridCacheEntryOptions Options = new()
     {
-        Expiration = TimeSpan.FromHours(1),
-        LocalCacheExpiration = TimeSpan.FromHours(1),
+        Expiration = TimeSpan.FromMinutes(5),
+        LocalCacheExpiration = TimeSpan.FromMinutes(5),
     };
 
     public ValueTask<IReadOnlyList<RolePermissionOverride>> GetAsync(CompanyId companyId,

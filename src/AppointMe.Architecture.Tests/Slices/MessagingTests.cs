@@ -16,6 +16,7 @@ public class MessagingTests
     [
         (typeof(MessageBusExtensions), nameof(MessageBusExtensions.InvokeAsSystem)),
         (typeof(MessageBusExtensions), nameof(MessageBusExtensions.InvokeAsSystemWithoutCompany)),
+        (typeof(MessageBusExtensions), nameof(MessageBusExtensions.BroadcastAsSystem)),
         (typeof(CascadingMessageExtensions), nameof(CascadingMessageExtensions.AsSystem)),
     ];
 

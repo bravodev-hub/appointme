@@ -38,6 +38,14 @@ public static class MessageBusExtensions
         {
             return bus.InvokeAsync(message, SystemOptions(companyId: null), cancellationToken);
         }
+
+        /// <summary>
+        /// Runs the message on every node, as the system for the company. A node can miss it. For code without a user only.
+        /// </summary>
+        public ValueTask BroadcastAsSystem(CompanyId companyId, object message)
+        {
+            return bus.BroadcastToAllNodesAsync(message, SystemOptions(companyId));
+        }
     }
 
     private static DeliveryOptions SystemOptions(CompanyId? companyId)

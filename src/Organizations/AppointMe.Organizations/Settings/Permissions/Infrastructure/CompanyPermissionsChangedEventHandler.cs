@@ -2,10 +2,10 @@ using AppointMe.Organizations.Contracts.Settings.Permissions.Events;
 
 namespace AppointMe.Organizations.Settings.Permissions.Infrastructure;
 
-public sealed class CompanyPermissionsChangedEventHandler(RolePermissionOverridesCache cache)
+public sealed class CompanyPermissionsChangedEventHandler(IMessageBus bus)
 {
-    public ValueTask HandleAsync(CompanyPermissionsChanged @event, CancellationToken cancellationToken)
+    public ValueTask HandleAsync(CompanyPermissionsChanged @event)
     {
-        return cache.InvalidateAsync(new CompanyId(@event.CompanyId), cancellationToken);
+        return bus.BroadcastAsSystem(new CompanyId(@event.CompanyId), new ClearPermissionsCacheCommand());
     }
 }
