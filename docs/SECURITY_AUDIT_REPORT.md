@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-12 and L-13 were fixed the same day, and so was L-11, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-12, L-13 and L-17 were fixed the same day, and so was L-11, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -303,6 +303,14 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **Found on the way:** `compose.yaml` still used Keycloak 26.6 while Aspire had moved to 26.8. Both use 26.8 now.
 - Not done, on purpose: base images are not pinned by digest. Microsoft puts the monthly security fixes behind tags such as `aspnet:11.0`, and every release picks them up. Pinned, an image would stay old until somebody merges an update. So Dependabot doesn't watch them either.
 - Verified with a copy of the Compose services: the ports answer on this machine and not on its network address, and `appointme-api` can use the admin API after an update from 26.6. An image build gets the same files from git as before.
+
+### L-17 — fixed
+- **Cloudflare's cache file is out of git**, and `.wrangler/` is ignored. An old design document in `docs/superpowers` had the same account id and email address; they are gone from there too.
+- **Both values stay in the git history**, on purpose. They have been public since August, and removing them would change every commit and release tag. An account id is not a credential.
+- **The Worker's origin is a setting in `wrangler.jsonc`** (`ORIGIN_HOST`), next to the route. The public host comes from the request, so there is nothing to edit in `index.js`.
+- **The template case was different from what this report says.** A generated project didn't get our origin but a renamed one, such as `app-contoso-booking-devtest-ze5tkm.azurewebsites.net`, which nobody owns and anybody could register. It gets `your-app-service.example` now, and the smoke test checks that.
+- **The root `.gitignore` has `.claude/settings.local.json`.**
+- Verified by running the old and the new Worker code on the same requests: both send on the same address, headers and body. The live Worker changes only with the next `wrangler deploy`.
 
 ---
 

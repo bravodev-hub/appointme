@@ -398,6 +398,12 @@ else
   pass "client secrets and UserSecretsId are the project's own"
 fi
 
+if grep -q '"ORIGIN_HOST": "your-app-service.example"' "$GEN_DIR/infra/cloudflare-worker/wrangler.jsonc"; then
+  pass "the Worker's origin is a placeholder"
+else
+  fail "the Worker's origin is not the placeholder -- update workerOrigin in template.json if the upstream address changed"
+fi
+
 # The generated API client is brand-neutral on purpose (see templates/README.md):
 # if its file name carried the brand, the rename would change the length of every
 # `@/api/...` import line, and the generated frontend would fall out of Oxfmt's

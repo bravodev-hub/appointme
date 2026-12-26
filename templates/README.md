@@ -148,6 +148,10 @@ and `guids` does the same for the AppHost's `UserSecretsId`. They match the upst
 in the realm file, and its `replaces` has to change with it. The smoke test fails if an upstream secret reaches a
 generated project.
 
+**The Worker's origin.** `workerOrigin` replaces this repo's Web App address in `infra/cloudflare-worker/wrangler.jsonc`
+with `your-app-service.example`. Renamed like any other `appointme-` string, it would be an address that nobody owns yet
+and anybody could register. It matches the upstream address literally too, and the smoke test checks the result.
+
 This is a **closed enumeration** over these 16 followers (7 + 3 + 6 above),
 independently measured with a byte-level scan (not `grep`, which — see the
 residual-check comments in `templates/smoke-test.sh` — silently strips

@@ -5,5 +5,8 @@
   "workers_dev": false,
   "routes": [
     { "pattern": "app.appointme.dev/*", "zone_name": "appointme.dev" }
-  ]
+  ],
+  "vars": {
+    "ORIGIN_HOST": "app-appointme-devtest-ze5tkm.azurewebsites.net"
+  }
 }

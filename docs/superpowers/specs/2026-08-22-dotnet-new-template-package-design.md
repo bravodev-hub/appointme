@@ -346,8 +346,7 @@ that stays unproven until the owner tags a release.
 ## Side finding (outside this work)
 
 `infra/cloudflare-worker/.wrangler/cache/wrangler-account.json` is committed and
-contains the Cloudflare account id `a2fd8e764329bd5be409b4136b4fc167` and the
-account name `Info@bravo-dev.com's Account`. A Cloudflare account id is not a
+contains the Cloudflare account id and an account name with an email address. A Cloudflare account id is not a
 credential — it appears in dashboard URLs and commonly in `wrangler.toml` — but
 it is a build-cache artifact that should not be tracked, and the account email is
 gratuitous exposure in a public repo. gitleaks does not flag it because it

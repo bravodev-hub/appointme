@@ -123,7 +123,7 @@ or, in one case, values that are actively wrong rather than merely unset:
   others can reach.
 - `infra/cloudflare-worker/wrangler.jsonc` — the `routes` pattern and `zone_name`
   point at a domain derived from your project name, which almost certainly is not
-  yours.
+  yours. `ORIGIN_HOST` is a placeholder for your Web App's address.
 - `.github/workflows/devtest.yml` — expects the Azure OIDC secrets listed in
   `infra/README.md` section 5. It fails until you set them, and does nothing
   harmful in the meantime.

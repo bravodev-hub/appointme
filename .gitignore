@@ -384,5 +384,11 @@ src/AppointMe.Api/Internal/Generated/
 docker/keycloak/certs/*.crt
 docker/keycloak/certs/*.key
 
+# Cloudflare's wrangler cache, which holds the account id and name
+.wrangler/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
 # Superpowers brainstorming companion (local mockups and session state)
 .superpowers/

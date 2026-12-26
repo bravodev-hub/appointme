@@ -2,16 +2,14 @@
 // forbids custom hostname bindings. Cloudflare terminates TLS for
 // app.appointme.dev and this Worker forwards to the azurewebsites origin,
 // carrying the public hostname in X-Original-Host (mapped by
-// ForwardedHeadersOptions in Program.cs).
-const ORIGIN_HOST = 'app-appointme-devtest-ze5tkm.azurewebsites.net';
-const PUBLIC_HOST = 'app.appointme.dev';
-
+// ForwardedHeadersOptions in Program.cs). ORIGIN_HOST is set in wrangler.jsonc.
 export default {
-    async fetch(request) {
+    async fetch(request, env) {
         const url = new URL(request.url);
-        url.hostname = ORIGIN_HOST;
+        const publicHost = url.hostname;
+        url.hostname = env.ORIGIN_HOST;
         const upstream = new Request(url, request);
-        upstream.headers.set('X-Original-Host', PUBLIC_HOST);
+        upstream.headers.set('X-Original-Host', publicHost);
         return fetch(upstream);
     },
 };

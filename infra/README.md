@@ -310,9 +310,9 @@ the custom domain terminates at the edge instead. This template ships a
 Cloudflare Worker for that (requires your DNS on Cloudflare — free plan is
 enough):
 
-- Edit `infra/cloudflare-worker/` — set your public hostname and
-  azurewebsites origin in `src/index.js` and the route in `wrangler.jsonc` —
-  then `npx wrangler deploy`.
+- Edit `infra/cloudflare-worker/wrangler.jsonc` — set your public hostname in
+  the route and your azurewebsites origin in `ORIGIN_HOST` — then
+  `npx wrangler deploy`.
 - The Worker forwards requests to the origin and carries the public hostname
   in an `X-Original-Host` header; the app maps it via
   `ForwardedHeadersOptions` (`src/AppointMe.Api/ForwardedHeaders`), keeping

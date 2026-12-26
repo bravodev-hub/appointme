@@ -73,7 +73,9 @@
 
     "secretFrontend": { "type": "generated", "generator": "guid", "replaces": "d7BP1AYRxH9Ku2yGQ99AzBApfbxyJhVB", "parameters": { "defaultFormat": "N" } },
     "secretApi": { "type": "generated", "generator": "guid", "replaces": "X3RcYV9FL3FSDvHh5dBYNURvxdZzawii", "parameters": { "defaultFormat": "N" } },
-    "secretDemo": { "type": "generated", "generator": "guid", "replaces": "bi1MGHagc1j021UgTt28HMdN349CWUxN", "parameters": { "defaultFormat": "N" } }
+    "secretDemo": { "type": "generated", "generator": "guid", "replaces": "bi1MGHagc1j021UgTt28HMdN349CWUxN", "parameters": { "defaultFormat": "N" } },
+
+    "workerOrigin": { "type": "generated", "generator": "constant", "replaces": "app-appointme-devtest-ze5tkm.azurewebsites.net", "parameters": { "value": "your-app-service.example" } }
   },
   "sources": [
     {
