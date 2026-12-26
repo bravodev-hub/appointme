@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -268,6 +268,12 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **Files in `/assets` are cached for a year** as `immutable`, and other static files get `no-cache` (same file).
 - **The missing cache headers were partly wrong in this report.** Over HTTPS, pages and API answers to a GET already had `no-cache, no-store`, because `AntiforgeryMiddleware` issues a token with them. Only a direct request for `/index.html` had no header.
 - A known address called with the wrong method now also gets a 404; before, it was a 405.
+
+### Signed-out API calls (Info) — fixed
+- **A signed-out caller of `/api` gets a 401** instead of a redirect to the identity provider (`DisableCookieRedirect` on the API group and on the fallback for unknown addresses). The frontend already opens the login page on a 401, but it never got one.
+- **What people saw when their session ended:** "Network Error" and an empty table, with no way to sign in except reloading the page.
+- The Hangfire page still redirects to sign-in, now through `/api/v1/login`.
+- Verified in a browser: the session ends, the next click opens the sign-in page, and signing in leads back to the app.
 
 ---
 

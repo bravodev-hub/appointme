@@ -18,7 +18,9 @@ public static class EndpointsApplicationBuilderExtensions
 
             var versionedGroup = app
                 .MapGroup("api/v1")
-                .WithApiVersionSet(apiVersionSet);
+                .WithApiVersionSet(apiVersionSet)
+                // A signed-out caller gets a 401 instead of a redirect to the login page.
+                .DisableCookieRedirect();
 
             var endpoints = app.Services
                 .GetRequiredService<IEnumerable<IEndpoint>>();

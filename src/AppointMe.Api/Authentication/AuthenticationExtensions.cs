@@ -44,7 +44,6 @@ internal static class AuthenticationExtensions
                 {
                     options.DefaultScheme = HybridAuthenticationDefaults.AuthenticationScheme;
                     options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
                 })
                 .AddPolicyScheme(HybridAuthenticationDefaults.AuthenticationScheme, "Cookie or Bearer", options =>
                 {
@@ -60,6 +59,7 @@ internal static class AuthenticationExtensions
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
                     options.SlidingExpiration = true;
+                    options.LoginPath = "/api/v1/login";
                 })
                 .AddOpenIdConnect()
                 .AddJwtBearer();
@@ -84,16 +84,6 @@ internal static class AuthenticationExtensions
 
                     oidc.Events = new OpenIdConnectEvents
                     {
-                        OnRedirectToIdentityProvider = context =>
-                        {
-                            if (context.Request.HasBearerTokenHeader())
-                            {
-                                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                                context.HandleResponse();
-                            }
-
-                            return Task.CompletedTask;
-                        },
                         OnTokenValidated = context =>
                         {
                             // Persist only the id_token (logout sends it as id_token_hint). SaveTokens would

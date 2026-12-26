@@ -24,8 +24,9 @@ public static class FrontendExtensions
         public IEndpointRouteBuilder MapAppointMeFrontend()
         {
             // Without this, an unknown API address gets the page below, with a 200.
-            endpoints.MapFallback("/api/{**rest}",
-                () => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound));
+            endpoints
+                .MapFallback("/api/{**rest}", () => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound))
+                .DisableCookieRedirect();
             endpoints.MapFallbackToFile("index.html").AllowAnonymous();
 
             return endpoints;
