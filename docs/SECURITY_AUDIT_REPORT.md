@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 is fixed in the repo; its GitHub settings are still open. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 is fixed too, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -275,12 +275,18 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - The Hangfire page still redirects to sign-in, now through `/api/v1/login`.
 - Verified in a browser: the session ends, the next click opens the sign-in page, and signing in leads back to the app.
 
-### L-11 — fixed in the repo, GitHub settings open
+### L-11 — fixed, one GitHub setting open
 - **Every action is pinned to a commit**, with its version in a comment that Dependabot updates too.
 - **Only the deploy job can request the Azure token.** `id-token: write` moved from the whole `devtest.yml` to `deploy-devtest`.
 - **No checkout keeps its token** (`persist-credentials: false`).
 - **CodeQL also scans the workflows** (language `actions`).
-- **Still open, on GitHub** (checked on 2026-12-26): there is no rule that protects `v*` tags, and neither environment asks for approval. The limits on what can deploy are in place: `v*` tags for `nuget`, `main` and `v*` tags for `devtest`.
+- **GitHub settings changed on 2026-12-26:**
+  - Nobody can move or delete a `v*` tag.
+  - Publishing to nuget.org waits for approval (`nuget` environment). Devtest deploys without one, because it's only a demo.
+  - The default workflow token is read-only and can't approve pull requests.
+  - Secret scanning, push protection and Dependabot security updates are on. They were off, which this report had missed.
+- **Already in place:** only `v*` tags can deploy to `nuget`, and only `main` and `v*` tags to `devtest`.
+- **Still open:** allow only pinned actions. The workflows on GitHub use tags until the next push, so they would fail.
 - **Not yet run on GitHub.** The workflows passed `actionlint`, and a comparison with the old ones shows no other change.
 
 ---
