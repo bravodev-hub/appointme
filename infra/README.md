@@ -360,6 +360,9 @@ It expects:
 - Nothing reaching the app except through that proxy. App Service guarantees
   this: every request, whatever hostname it uses, passes through its front
   end.
+- The proxy passing on only your own host names, as App Service does. If yours
+  passes on any name, list your names in `AllowedHosts`, including the one its
+  health check uses.
 - `ASPNETCORE_FORWARDEDHEADERS_ENABLED` not set. It would add the middleware a
   second time, and the second read takes a value the client sent.
 

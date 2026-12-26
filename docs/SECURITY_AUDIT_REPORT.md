@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -334,6 +334,12 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - `/health` still asks the database on every request. That took about 1 ms, less than the anonymous `/api/v1/me`.
 - Verified against a running API with a table missing: the failed request, the failed queued message and the failed job were all logged with their exception.
 
+### L-16 — closed, no code change
+- **`AllowedHosts` stays `*`.** A forged host name does no harm: Keycloak refuses it as a return address, the redirect from http to https only reaches whoever sent it, and the links in emails use `Frontend:BaseUrl`. An attacker can't make somebody else's browser send one.
+- **A strict list would break things.** With only the public name allowed, the app refuses every request from the Cloudflare Worker, which calls it by its `azurewebsites.net` name, and a health check that calls it by IP address.
+- **`infra/README.md` says when the list is needed:** when the proxy in front of the app passes on any host name. App Service only passes on the app's own.
+- Verified against a running API, with both settings.
+
 ### L-17 — fixed
 - **Cloudflare's cache file is out of git**, and `.wrangler/` is ignored. An old design document in `docs/superpowers` had the same account id and email address; they are gone from there too.
 - **Both values stay in the git history**, on purpose. They have been public since August, and removing them would change every commit and release tag. An account id is not a credential.
@@ -341,6 +347,9 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **The template case was different from what this report says.** A generated project didn't get our origin but a renamed one, such as `app-contoso-booking-devtest-ze5tkm.azurewebsites.net`, which nobody owns and anybody could register. It gets `your-app-service.example` now, and the smoke test checks that.
 - **The root `.gitignore` has `.claude/settings.local.json`.**
 - Verified by running the old and the new Worker code on the same requests: both send on the same address, headers and body. The live Worker changes only with the next `wrangler deploy`.
+
+### L-18 — closed, branch deleted
+- The finding was only about unfinished work on `feature/app-status`, which was never merged. `main` has none of that code.
 
 ---
 
@@ -620,7 +629,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | M4 (SQL network exposure) | Fixed in Bicep (M-06). |
 | M5 (permission cache) | Open (L-04). |
 | L2 (committed secrets) | Partly fixed. `appsettings.Devtest.json` is now withheld from the package, and the local client secrets are generated per project (M-07). The local SQL and demo passwords still ship. |
-| L9 (`AllowedHosts`) | Open (L-16). |
+| L9 (`AllowedHosts`) | Closed, no code change (L-16). |
 | L10 (Key Vault) | Purge protection stays off, on purpose (L-10). |
 | L13 (membership as a side effect) | Fixed (M-08). |
 
