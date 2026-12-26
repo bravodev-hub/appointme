@@ -397,6 +397,18 @@ else
 fi
 assert_absent "src/$NAME.Aspire/appointme-realm.json"
 
+# Every project gets client secrets and a UserSecretsId of its own. RealmTests, which run with the generated solution
+# below, check that the realm file and the app settings got the same secrets.
+UPSTREAM_VALUES="$(sed -n -E 's/^ *("secret": "|<UserSecretsId>)([^"<]+)("|<).*/\2/p' \
+  "$REPO_ROOT/src/AppointMe.Aspire/appointme-realm.json" "$REPO_ROOT/src/AppointMe.Aspire/AppointMe.Aspire.csproj")"
+if [[ "$(wc -l <<< "$UPSTREAM_VALUES" | tr -d ' ')" != 4 ]]; then
+  fail "expected 3 client secrets and a UserSecretsId upstream -- update this check and the secret* symbols in template.json"
+elif grep -rIlF -f <(echo "$UPSTREAM_VALUES") "$GEN_DIR" >&2; then
+  fail "the files above still have an upstream client secret or UserSecretsId"
+else
+  pass "client secrets and UserSecretsId are the project's own"
+fi
+
 # The generated API client is brand-neutral on purpose (see templates/README.md):
 # if its file name carried the brand, the rename would change the length of every
 # `@/api/...` import line, and the generated frontend would fall out of Oxfmt's

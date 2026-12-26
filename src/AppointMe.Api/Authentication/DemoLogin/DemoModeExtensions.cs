@@ -19,6 +19,9 @@ internal static class DemoModeExtensions
             switch (provider)
             {
                 case "Keycloak":
+                    services.AddOptions<KeycloakDemoOptions>()
+                        .BindConfiguration("Demo:Keycloak")
+                        .ValidateDataAnnotations();
                     services.AddHttpClient<IDemoUserAuthenticator, KeycloakDemoUserAuthenticator>();
                     break;
                 case "EntraExternalId":

@@ -23,4 +23,8 @@
     <ProjectReference Include="..\AppointMe.Api\AppointMe.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\AppointMe.Aspire\appointme-realm.json" Link="appointme-realm.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

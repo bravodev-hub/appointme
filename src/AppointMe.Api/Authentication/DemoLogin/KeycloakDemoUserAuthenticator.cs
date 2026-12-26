@@ -1,15 +1,17 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
 
 namespace AppointMe.Api.Authentication.DemoLogin;
 
 /// <summary>
 /// Demo login for Keycloak via the OAuth2 Resource Owner Password Credentials (ROPC) grant.
-/// Reuses the configured OIDC client; the realm client must have "Direct Access Grants" enabled.
+/// The client in <see cref="KeycloakDemoOptions"/> must have "Direct Access Grants" enabled.
 /// </summary>
 internal sealed partial class KeycloakDemoUserAuthenticator(
     HttpClient httpClient,
     IdentityProviderOptions providerOptions,
+    IOptions<KeycloakDemoOptions> demoOptions,
     ILogger<KeycloakDemoUserAuthenticator> logger
 ) : IDemoUserAuthenticator
 {
@@ -20,8 +22,8 @@ internal sealed partial class KeycloakDemoUserAuthenticator(
         using var content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "password",
-            ["client_id"] = providerOptions.OidcClientId,
-            ["client_secret"] = providerOptions.OidcClientSecret,
+            ["client_id"] = demoOptions.Value.ClientId,
+            ["client_secret"] = demoOptions.Value.ClientSecret,
             ["username"] = email,
             ["password"] = password,
             ["scope"] = "openid profile email"

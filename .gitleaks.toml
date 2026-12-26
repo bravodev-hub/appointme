@@ -22,6 +22,7 @@ regexes = [
   # valid only against the local Keycloak realm.
   '''d7BP1AYRxH9Ku2yGQ99AzBApfbxyJhVB''',
   '''X3RcYV9FL3FSDvHh5dBYNURvxdZzawii''',
+  '''bi1MGHagc1j021UgTt28HMdN349CWUxN''',
   # Azure Service Bus *emulator* placeholder SAS key (UseDevelopmentEmulator=true).
   '''SAS_KEY_VALUE''',
   # Public, well-known Azure built-in role definition ID for "Key Vault Secrets User"

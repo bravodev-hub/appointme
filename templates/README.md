@@ -142,6 +142,12 @@ lowercase alphanumeric only (no hyphens, no dots); `tokD` is the illustrative
 kept consistent with it rather than given its own style; `tokUnder`
 has no occurrence at the moment (it was `main.bicepparam`'s SQL admin login).
 
+**Values that every project gets anew.** `secretFrontend`, `secretApi` and `secretDemo` replace the Keycloak client
+secrets wherever they occur (the realm file, `appsettings.Development.json`, `.gitleaks.toml`) with a generated value,
+and `guids` does the same for the AppHost's `UserSecretsId`. They match the upstream values literally: change a secret
+in the realm file, and its `replaces` has to change with it. The smoke test fails if an upstream secret reaches a
+generated project.
+
 This is a **closed enumeration** over these 16 followers (7 + 3 + 6 above),
 independently measured with a byte-level scan (not `grep`, which — see the
 residual-check comments in `templates/smoke-test.sh` — silently strips

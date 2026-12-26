@@ -35,7 +35,7 @@
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
   "editUsernameAllowed": false,
-  "bruteForceProtected": false,
+  "bruteForceProtected": true,
   "permanentLockout": false,
   "maxTemporaryLockouts": 0,
   "bruteForceStrategy": "MULTIPLE",
@@ -645,7 +645,7 @@
       "consentRequired": false,
       "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "publicClient": true,
       "frontchannelLogout": false,
@@ -688,7 +688,8 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "X3RcYV9FL3FSDvHh5dBYNURvxdZzawii",
       "redirectUris": [
-        "https://localhost:5173/*"
+        "https://localhost:5173/auth/login",
+        "https://localhost:5173/auth/login?returnUrl=/onboarding"
       ],
       "webOrigins": [
         "https://localhost:5173"
@@ -696,9 +697,9 @@
       "notBefore": 0,
       "bearerOnly": false,
       "consentRequired": false,
-      "standardFlowEnabled": true,
+      "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "publicClient": false,
       "frontchannelLogout": true,
@@ -755,6 +756,33 @@
       ]
     },
     {
+      "id": "202b91f3-7ea2-427e-8391-df95740edd1b",
+      "clientId": "appointme-demo",
+      "description": "The demo login of the app. Delete it together with demo mode.",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "bi1MGHagc1j021UgTt28HMdN349CWUxN",
+      "redirectUris": [],
+      "webOrigins": [],
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "post.logout.redirect.uris": "https://localhost:7233/signout-callback-oidc"
+      },
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "acr",
+        "profile",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
       "id": "4942bab0-8aa1-44bb-b4b7-16609ffbb861",
       "clientId": "appointme-frontend",
       "name": "",
@@ -766,11 +794,9 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
+      "secret": "d7BP1AYRxH9Ku2yGQ99AzBApfbxyJhVB",
       "redirectUris": [
         "https://localhost:5173/signin-oidc",
-        "https://localhost:5173/*",
-        "https://localhost:5173/onboarding",
-        "https://localhost:7233/*",
         "https://localhost:7233/signin-oidc"
       ],
       "webOrigins": [
@@ -782,13 +808,15 @@
       "consentRequired": false,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "publicClient": true,
+      "publicClient": false,
       "frontchannelLogout": true,
       "protocol": "openid-connect",
       "attributes": {
         "request.object.signature.alg": "any",
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://localhost:7233/signout-callback-oidc",
         "frontchannel.logout.session.required": "true",
         "oauth2.device.authorization.grant.enabled": "false",
         "use.jwks.url": "false",

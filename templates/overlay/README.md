@@ -112,13 +112,15 @@ or, in one case, values that are actively wrong rather than merely unset:
   super-admin email and demo account. It is the deployment config; nothing works
   without it. (`appsettings.Devtest.json` itself is never shipped — it would leak
   real secrets — so the `.example.json` file is what you actually get.)
-- `src/AppointMe.Api/appsettings.Development.json` — ships with fixed local
-  Keycloak client secrets (`FrontendClientSecret`, `KeycloakAdmin.ClientSecret`)
-  and the `Password1` / `AppointMe1` credential pair. These are already public
+- `src/AppointMe.Api/appsettings.Development.json` — ships with the
+  `Password1` / `AppointMe1` credential pair. These are already public
   in the upstream repo and only ever protect containers on your own machine —
   not new exposure — but every project generated from this template starts out
-  sharing the exact same values. Rotate them before you rely on this
-  environment for anything beyond local development.
+  with values that are easy to guess. Rotate them before you rely on this
+  environment for anything beyond local development. The Keycloak client secrets
+  were generated for this project, and the local realm file has the same ones.
+  Both files are committed, so never import that realm into a Keycloak that
+  others can reach.
 - `infra/cloudflare-worker/wrangler.jsonc` — the `routes` pattern and `zone_name`
   point at a domain derived from your project name, which almost certainly is not
   yours.

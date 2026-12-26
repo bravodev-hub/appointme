@@ -12,6 +12,7 @@
   },
   "preferNameDirectory": true,
   "sourceName": "__TemplateSourceNamePlaceholder__",
+  "guids": [ "edaf3021-5220-4b07-baff-a801291f250e" ],
   "forms": {
     "compactSafeName": { "identifier": "replace", "pattern": "[^A-Za-z0-9]", "replacement": "" },
     "compactSafeNameLower": { "identifier": "chain", "steps": [ "lowerCaseInvariant", "compactSafeName" ] }
@@ -68,7 +69,11 @@
     "tokDollar":  { "type": "generated", "generator": "join", "replaces": "appointme$",  "parameters": { "symbols": [ { "type": "ref", "value": "lowerCompact" }, { "type": "const", "value": "$" } ] } },
     "tokBrace":   { "type": "generated", "generator": "join", "replaces": "appointme{",  "parameters": { "symbols": [ { "type": "ref", "value": "lowerCompact" }, { "type": "const", "value": "{" } ] } },
     "tokD":       { "type": "generated", "generator": "join", "replaces": "appointmed",  "parameters": { "symbols": [ { "type": "ref", "value": "lowerCompact" }, { "type": "const", "value": "d" } ] } },
-    "tokUnder":   { "type": "generated", "generator": "join", "replaces": "appointme_",  "parameters": { "symbols": [ { "type": "ref", "value": "lowerCompact" }, { "type": "const", "value": "_" } ] } }
+    "tokUnder":   { "type": "generated", "generator": "join", "replaces": "appointme_",  "parameters": { "symbols": [ { "type": "ref", "value": "lowerCompact" }, { "type": "const", "value": "_" } ] } },
+
+    "secretFrontend": { "type": "generated", "generator": "guid", "replaces": "d7BP1AYRxH9Ku2yGQ99AzBApfbxyJhVB", "parameters": { "defaultFormat": "N" } },
+    "secretApi": { "type": "generated", "generator": "guid", "replaces": "X3RcYV9FL3FSDvHh5dBYNURvxdZzawii", "parameters": { "defaultFormat": "N" } },
+    "secretDemo": { "type": "generated", "generator": "guid", "replaces": "bi1MGHagc1j021UgTt28HMdN349CWUxN", "parameters": { "defaultFormat": "N" } }
   },
   "sources": [
     {

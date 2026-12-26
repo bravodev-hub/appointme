@@ -173,7 +173,7 @@ EF Core migrations are applied when **you** start the API in step 3 (same as Asp
 | API health | https://localhost:7233/health (with the database) and `/alive` (process only) | — |
 | SQL Server | `localhost:60740` | `sa` / `Password1` |
 
-> **About these credentials.** Every secret used in local development — the SQL `sa` password, the Keycloak `admin` account, and the Keycloak client secrets in `appsettings.Development.json` and `appointme-realm.json` — is a throwaway default. It only protects containers running on your machine, and it's committed on purpose so the stack runs with zero setup. These are safe to keep in a public repo, but **never reuse them in a real deployment**. Production secrets live in Azure Key Vault and are injected at deploy time — see [`infra/`](./infra). A `gitleaks` workflow scans every push/PR to catch any *real* secret that slips in.
+> **About these credentials.** Every secret used in local development — the SQL `sa` password, the Keycloak `admin` account, and the Keycloak client secrets in `appsettings.Development.json` and `appointme-realm.json` — is a throwaway default. It only protects containers running on your machine, and it's committed on purpose so the stack runs with zero setup. These are safe to keep in a public repo, but **never reuse them in a real deployment**, and never import `appointme-realm.json` into a Keycloak that others can reach. A project generated from the template gets Keycloak client secrets of its own. Production secrets live in Azure Key Vault and are injected at deploy time — see [`infra/`](./infra). A `gitleaks` workflow scans every push/PR to catch any *real* secret that slips in.
 
 ### Create your first account
 

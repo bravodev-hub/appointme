@@ -27,7 +27,7 @@
 | M-04 | Medium | Statistics endpoints accept any date range, enough to exhaust memory or CPU; `/appointments` is unpaged | Confirmed; **fixed** |
 | M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider); **fixed** in code, Devtest rollout pending |
 | M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4); **fixed** in Bicep, Devtest rollout pending |
-| M-07 | Medium | Every generated project ships the same Keycloak realm secrets, including a service account with `manage-users` | Confirmed (conditional) |
+| M-07 | Medium | Every generated project ships the same Keycloak realm secrets, including a service account with `manage-users` | Confirmed (conditional); **fixed** |
 | M-08 | Medium | Company membership is checked only when a handler opts in; a company-only endpoint handler would have none | Latent; **fixed** |
 | M-09 | Medium | Release job packs the nupkg and then runs dependency code before publishing it | Plausible |
 | L-01…L-18 | Low | Hardening; see below | |
@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06 on 2026-12-26. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06 and M-07 on 2026-12-26. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -189,6 +189,28 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - Not done:
   - No separate identity for migrations. The app migrates at startup, so its user can change tables.
   - No Microsoft Defender for SQL, which costs extra. The audit log shows who did what, but nothing raises an alert on an SQL injection.
+
+### M-07 — fixed
+- **Secrets per project.** `dotnet new appointme` generates the three Keycloak client secrets and the AppHost's `UserSecretsId` (`secret*` symbols and `guids` in `.template.config/template.json`). The realm file, the app settings and the gitleaks list get the same values.
+- **Passwords only from the demo client.** The demo login has its own client, `appointme-demo`, with its own secret (`Demo:Keycloak`). Password grant is off for `appointme-frontend`, `appointme-api` and Keycloak's built-in `admin-cli`, which this finding missed: it is public, so it allowed the same guessing.
+- **The sign-in client is confidential.** `appointme-frontend` was public, so the secret in the app settings did nothing. It now needs the secret and S256 PKCE.
+- **Exact addresses.** Sign-in returns only to `/signin-oidc`, logout only to `/signout-callback-oidc`. `appointme-api` can no longer sign anyone in; it keeps the two `/auth/login` addresses that the links in its emails lead to.
+- **Brute-force protection** is on, with Keycloak's default limits.
+- `infra/README.md`, `README.md` and the generated README say never to import the realm into a Keycloak that others can reach.
+- Tests: `RealmTests` (5): the secrets match the settings, only the demo client accepts passwords, no wildcard addresses. The template smoke test fails if an upstream secret reaches a generated project.
+- Verified with the old and the new realm in Keycloak 26.8, and the new one in 26.6 (Compose):
+
+  | Attempt | Old realm | New realm |
+  |---|---|---|
+  | Password grant without a secret (`appointme-frontend`, `admin-cli`) | token | refused |
+  | Sign-in without PKCE, or back to any path | login form | refused |
+  | Right password after 40 wrong ones | token | refused for now |
+
+  With the real app: form sign-in, demo login, logout from both, and sign-up through the email link to the first sign-in all work.
+- **Existing local Keycloak:** a volume that already holds the realm keeps the old one. Everything works there except the demo login, which needs the new client: add it by hand, or start with a new `AppointMe-Keycloak` volume.
+- Not done:
+  - The demo user's password still follows from the project's name, and the SQL password is the same everywhere. Both protect only local containers.
+  - The realm still has a Google sign-in with the upstream project's Google client ID and no secret, so "Continue with Google" can't work in a generated project.
 
 ### M-08 — fixed
 - **Every handler checks membership.** `PrincipalPolicy` loads the principal for every handler, whatever the handler takes. When there is a company, a caller who is neither a member of it nor the system gets 403.
@@ -489,7 +511,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | M3 (forwarded headers) | Fixed in code (M-05). |
 | M4 (SQL network exposure) | Fixed in Bicep (M-06). |
 | M5 (permission cache) | Open (L-04). |
-| L2 (committed secrets) | Open. `appsettings.Devtest.json` is now withheld from the package, but the local realm and client secrets ship to every generated project (M-07). |
+| L2 (committed secrets) | Partly fixed. `appsettings.Devtest.json` is now withheld from the package, and the local client secrets are generated per project (M-07). The local SQL and demo passwords still ship. |
 | L9 (`AllowedHosts`) | Open (L-16). |
 | L10 (Key Vault) | Open (L-10). |
 | L13 (membership as a side effect) | Fixed (M-08). |

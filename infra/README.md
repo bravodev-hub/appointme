@@ -32,6 +32,8 @@ Deliberately **not** in the Bicep:
 - **Microsoft Entra External ID tenant** and app registration — tenant creation is portal-only (step 2).
 - **Key Vault secret values** — you seed them once after provisioning (step 3).
 - **Keycloak** — local development only; `Authentication:Provider` selects `Keycloak` (local) or `EntraExternalId` (deployed).
+  Never import `src/AppointMe.Aspire/appointme-realm.json` into a Keycloak that others can reach: its client secrets and
+  the demo user's password are committed to the repository, and one of those clients can manage every user.
 - **WAF, private endpoints, VNet integration, deployment slots** — see [the prod-hardening checklist](#prod-hardening-checklist).
 
 **What to expect on the free (F1) plan:** the app unloads after ~20 minutes
