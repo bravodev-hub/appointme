@@ -5,6 +5,8 @@ namespace AppointMe.Booking.Appointments;
 
 public sealed record Appointment : AggregateRoot
 {
+    public static readonly TimeSpan MaxDuration = TimeSpan.FromDays(1);
+
     public required AppointmentId Id { get; init; }
     public required CompanyId CompanyId { get; init; }
     public required ServiceProviderId ProviderId { get; set; }

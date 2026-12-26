@@ -26,7 +26,8 @@ public static class DateTimeOffsetPeriodFactory
             var period = Create(start, end);
             if (end - start > maxLength)
             {
-                throw new ValidationException($"The period can't be longer than {maxLength.TotalDays:0} days.");
+                var days = maxLength == TimeSpan.FromDays(1) ? "1 day" : $"{maxLength.TotalDays:0} days";
+                throw new ValidationException($"The period can't be longer than {days}.");
             }
 
             return period;

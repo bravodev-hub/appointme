@@ -23,7 +23,7 @@ public sealed class RescheduleAppointmentCommandHandler(BookingDbContext dbConte
             throw new ValidationException("Service provider not found.");
         }
 
-        var timePeriod = DateTimeOffsetPeriod.Create(command.Start, command.End);
+        var timePeriod = DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration);
         appointment.Reschedule(providerId, timePeriod);
 
         await dbContext.SaveChangesAsync(cancellationToken);

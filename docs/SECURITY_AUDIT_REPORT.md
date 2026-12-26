@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-12, L-13 and L-17 were fixed the same day, and so was L-11, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 to L-14 and L-17 were fixed the same day. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -275,7 +275,7 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - The Hangfire page still redirects to sign-in, now through `/api/v1/login`.
 - Verified in a browser: the session ends, the next click opens the sign-in page, and signing in leads back to the app.
 
-### L-11 — fixed, one GitHub setting open
+### L-11 — fixed
 - **Every action is pinned to a commit**, with its version in a comment that Dependabot updates too.
 - **Only the deploy job can request the Azure token.** `id-token: write` moved from the whole `devtest.yml` to `deploy-devtest`.
 - **No checkout keeps its token** (`persist-credentials: false`).
@@ -285,9 +285,9 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - Publishing to nuget.org waits for approval (`nuget` environment). Devtest deploys without one, because it's only a demo.
   - The default workflow token is read-only and can't approve pull requests.
   - Secret scanning, push protection and Dependabot security updates are on. They were off, which this report had missed.
+  - Only pinned actions are allowed; a workflow with an unpinned one fails.
 - **Already in place:** only `v*` tags can deploy to `nuget`, and only `main` and `v*` tags to `devtest`.
-- **Still open:** allow only pinned actions. The workflows on GitHub use tags until the next push, so they would fail.
-- **Not yet run on GitHub.** The workflows passed `actionlint`, and a comparison with the old ones shows no other change.
+- Verified on GitHub: all four workflows pass on `main`, and the first CodeQL scan of the workflows has no findings. The deploy and publish jobs only run with a release or a manual deploy, so they haven't run yet.
 
 ### L-12 — fixed
 - **The gitleaks exceptions match the whole secret now**, not the text around it (`.gitleaks.toml`). Before, a real key was missed when its setting's name contained `Password1` or `SAS_KEY_VALUE`, or when the key contained one of the local secrets.
@@ -303,6 +303,14 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **Found on the way:** `compose.yaml` still used Keycloak 26.6 while Aspire had moved to 26.8. Both use 26.8 now.
 - Not done, on purpose: base images are not pinned by digest. Microsoft puts the monthly security fixes behind tags such as `aspnet:11.0`, and every release picks them up. Pinned, an image would stay old until somebody merges an update. So Dependabot doesn't watch them either.
 - Verified with a copy of the Compose services: the ports answer on this machine and not on its network address, and `appointme-api` can use the admin API after an update from 26.6. An image build gets the same files from git as before.
+
+### L-14 — fixed
+- **An appointment lasts 24 hours at most** (`Appointment.MaxDuration`), when it's scheduled and when it's rescheduled. A longer one gets a 400.
+- **The dashboard's counters didn't overflow any more:** M-04 had made them `long`. A very long appointment still made the booked time meaningless.
+- Not done, on purpose:
+  - Appointments in the past are allowed, because people enter a walk-in or a forgotten visit afterwards.
+  - Overlapping appointments of one provider are allowed. Some businesses want them, such as for group sessions, and the demo data has them. A rule against them would also have to handle two people booking the same slot at once.
+- Verified against a running API: exactly 24 hours is accepted, one second more is refused, and a refused change leaves the appointment as it was.
 
 ### L-17 — fixed
 - **Cloudflare's cache file is out of git**, and `.wrangler/` is ignored. An old design document in `docs/superpowers` had the same account id and email address; they are gone from there too.

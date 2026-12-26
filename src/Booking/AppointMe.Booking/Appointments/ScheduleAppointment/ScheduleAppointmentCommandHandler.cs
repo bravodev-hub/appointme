@@ -36,7 +36,7 @@ public sealed class ScheduleAppointmentCommandHandler(
             companyId: companyId,
             providerId: providerId,
             attendeeId: attendeeId,
-            period: DateTimeOffsetPeriod.Create(command.Start, command.End),
+            period: DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration),
             notes: LongString.CreateOrNull(command.Notes),
             scheduledAt: timeProvider.GetUtcNow());
 
