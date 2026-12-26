@@ -33,7 +33,7 @@ export const router = createBrowserRouter([
                         children: [
                             { path: '/auth/login', element: <Login /> },
                             { path: '/auth/signup', element: <Signup /> },
-                            { path: '/auth/verify-email/:email?', element: <VerifyEmail /> },
+                            { path: '/auth/verify-email', element: <VerifyEmail /> },
                         ],
                     },
 

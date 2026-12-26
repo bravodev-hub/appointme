@@ -35,7 +35,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const onSubmit = async (data: SignupFormValues) => {
         try {
             await signup({ data });
-            void navigate(`/auth/verify-email/${data.email}`);
+            void navigate('/auth/verify-email', { state: { email: data.email } });
         } catch (error) {
             if (isAxiosError(error)) {
                 const code = error.response?.data?.code;

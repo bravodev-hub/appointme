@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and most of M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-05, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. The rest of M-02 was closed that day as well. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
+H-01, H-02, M-01 and most of M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-05, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. The rest of M-02 was closed that day as well. L-16 was closed without a code change, and L-18 because its branch was deleted. The other notes under Info were closed on 2026-12-26 too. What is left is the Devtest rollout of M-05, M-06 and L-10.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -55,7 +55,6 @@ H-01, H-02, M-01 and most of M-02 were fixed on 2026-12-19, the day of the audit
 
 - Not done:
   - No unique index on `Users.Email`. Existing databases need a clean-up first: on Devtest, every Entra signup left a second row with the same email (L-01). Since only sign-in writes users now, from the token's email, it's defence in depth.
-  - `email_verified` is still not checked (L-02).
   - Rows already created through this hole are not found or removed. On Keycloak, a local user whose stored email differs from its Keycloak account's email is a candidate.
   - Signup now tells an existing email apart (409) on purpose. Keycloak's own registration page already does. The M-03 enumeration note is about the old 500.
 - Found while verifying: Keycloak 26.8, which Aspire.Hosting.Keycloak 17 has used since 2026-12-12, accepts admin API tokens only with the `kc-admin-api` client scope. `appointme-realm.json` doesn't give `appointme-api` that scope, so its admin calls get 401. Local signup and invitations have failed ever since, and so would they in every newly generated project.
@@ -378,6 +377,12 @@ H-01, H-02, M-01 and most of M-02 were fixed on 2026-12-19, the day of the audit
 
 ### L-18 — closed, branch deleted
 - The finding was only about unfinished work on `feature/app-status`, which was never merged. `main` has none of that code.
+
+### Other notes (Info) — closed
+- **Search finds `%`, `_` and `[` as ordinary characters** (`SqlBuilderExtensions.WhereSearch`). Before, `%` and `_` matched every customer and team member, and `[` matched none.
+- **The email address is no longer in the page address after sign-up.** The verify-email page gets it from the browser's navigation state, so it can't end up in server logs. It survives a reload; opened directly, the page leaves the address out.
+- **Projection updates in Booking still don't compare the company**, on purpose. The ids are GUIDs that the server generates, so an id can't belong to two companies.
+- Verified with the app in a browser and against SQL Server.
 
 ---
 

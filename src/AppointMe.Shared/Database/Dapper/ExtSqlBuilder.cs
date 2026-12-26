@@ -35,7 +35,7 @@ public static class SqlBuilderExtensions
             {
                 var parameters = new DynamicParameters();
                 parameters.Add($"SearchToken{i}", searchTokens[i]);
-                sqlBuilder.Where($"{column} LIKE '%' + @SearchToken{i} + '%'", parameters);
+                sqlBuilder.Where($"CHARINDEX(@SearchToken{i}, {column}) > 0", parameters);
             }
 
             return sqlBuilder;

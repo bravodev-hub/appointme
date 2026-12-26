@@ -1,9 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, FieldDescription } from '@/components/ui';
 import { MailCheck } from 'lucide-react';
-import { useParams } from 'react-router';
+import { useLocation } from 'react-router';
 
 export const VerifyEmail = () => {
-    const { email } = useParams();
+    const state = useLocation().state as { email?: string } | null;
+    const email = state?.email;
+
     return (
         <div className='flex min-h-[80vh] items-center justify-center px-4'>
             <Card className='w-full max-w-md'>
