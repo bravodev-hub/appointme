@@ -41,6 +41,6 @@ internal sealed partial class ConflictExceptionHandler(
         return await problemDetailsService.TryWriteAsync(context);
     }
 
-    [LoggerMessage(LogLevel.Error, "Conflict occurred")]
+    [LoggerMessage(LogLevel.Debug, "Conflict occurred")]
     private partial void LogConflict(Exception exception);
 }

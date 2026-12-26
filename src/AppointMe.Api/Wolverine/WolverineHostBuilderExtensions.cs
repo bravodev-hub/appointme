@@ -68,6 +68,9 @@ public static class HostBuilderExtensions
                 options.Policies.UseDurableLocalQueues();
                 options.Policies.AutoApplyTransactions();
 
+                // InvokeAsync throws the failure to its caller, which logs it. A queued message is logged as an
+                // error once it's moved to the error queue.
+                options.Policies.MessageFailureLogLevel(LogLevel.Debug);
                 options.OnException<ValidationException>().MoveToErrorQueue();
 
                 // Demo seeding projects 150 attendees at once, and every one of those events updates the

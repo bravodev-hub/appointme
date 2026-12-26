@@ -7,10 +7,13 @@ public sealed record PaginationFilter
 
     private const int MinPage = 1;
 
+    // Keeps the offset within an int.
+    private const int MaxPage = int.MaxValue / MaxLimit;
+
     public PaginationFilter(int limit, int page)
     {
         Limit = Math.Clamp(limit, MinLimit, MaxLimit);
-        Page = Math.Max(page, MinPage);
+        Page = Math.Clamp(page, MinPage, MaxPage);
     }
 
     public int Limit { get; }

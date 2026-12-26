@@ -41,6 +41,6 @@ internal sealed partial class ValidationExceptionHandler(
         return await problemDetailsService.TryWriteAsync(context);
     }
 
-    [LoggerMessage(LogLevel.Error, "Unhandled validation exception occurred")]
+    [LoggerMessage(LogLevel.Debug, "Unhandled validation exception occurred")]
     private partial void LogValidationFailed(Exception exception);
 }

@@ -35,6 +35,6 @@ internal sealed partial class NotFoundExceptionHandler(
         return await problemDetailsService.TryWriteAsync(context);
     }
 
-    [LoggerMessage(LogLevel.Warning, "Resource not found")]
+    [LoggerMessage(LogLevel.Debug, "Resource not found")]
     private partial void LogNotFound(Exception exception);
 }

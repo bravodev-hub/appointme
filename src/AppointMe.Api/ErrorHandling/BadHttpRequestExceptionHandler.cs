@@ -37,6 +37,6 @@ internal sealed partial class BadHttpRequestExceptionHandler(
         return await problemDetailsService.TryWriteAsync(context);
     }
 
-    [LoggerMessage(LogLevel.Warning, "Bad request")]
+    [LoggerMessage(LogLevel.Debug, "Bad request")]
     private partial void LogBadRequest(Exception exception);
 }

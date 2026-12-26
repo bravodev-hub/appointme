@@ -30,15 +30,17 @@ internal sealed partial class ConcurrencyExceptionHandler(
             {
                 Title = "Conflict",
                 Detail = "The record was modified by another operation. Reload and try again.",
-                Status = StatusCodes.Status409Conflict
+                Status = StatusCodes.Status409Conflict,
+                Extensions =
+                {
+                    ["code"] = "concurrency_conflict"
+                }
             }
         };
-
-        context.ProblemDetails.Extensions["code"] = "concurrency_conflict";
 
         return await problemDetailsService.TryWriteAsync(context);
     }
 
-    [LoggerMessage(LogLevel.Warning, "Optimistic concurrency conflict")]
+    [LoggerMessage(LogLevel.Debug, "Optimistic concurrency conflict")]
     private partial void LogConcurrencyConflict(Exception exception);
 }

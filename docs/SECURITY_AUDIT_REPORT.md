@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 to L-14 and L-17 were fixed the same day. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 to L-15 and L-17 were fixed the same day. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -311,6 +311,15 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - Appointments in the past are allowed, because people enter a walk-in or a forgotten visit afterwards.
   - Overlapping appointments of one provider are allowed. Some businesses want them, such as for group sessions, and the demo data has them. A rule against them would also have to handle two people booking the same slot at once.
 - Verified against a running API: exactly 24 hours is accepted, one second more is refused, and a refused change leaves the appointment as it was.
+
+### L-15 — fixed
+- **Refused requests are no longer logged as errors.** The handlers for 400, 404 and 409 log at `Debug`, which is off by default. A refused access (403) is still a warning, and an unexpected failure (500) is still an error.
+- **Wolverine logged each of them as an error too**, which this report had missed. Its failure level is `Debug` now (`MessageFailureLogLevel`), because the failure is logged where it ends up: by the API's error handler, by Hangfire for a job, or by Wolverine when a queued message goes to the error queue. A failed attempt that succeeds on a retry is no longer visible.
+- **A huge page number returns an empty page** instead of a 500. `PaginationFilter` limits the page to 21,474,836, the last one whose offset fits an `int`.
+- Not done, on purpose:
+  - `RecordException` stays on. The same SQL error text is in the error log, where it's needed to find the cause, so switching it off would remove only one of several copies.
+  - `/health` still asks the database on every request. That took about 1 ms, less than the anonymous `/api/v1/me`.
+- Verified against a running API with a table missing: the failed request, the failed queued message and the failed job were all logged with their exception.
 
 ### L-17 — fixed
 - **Cloudflare's cache file is out of git**, and `.wrangler/` is ignored. An old design document in `docs/superpowers` had the same account id and email address; they are gone from there too.

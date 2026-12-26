@@ -41,4 +41,12 @@ public class PaginationFilterTests
         var filter = new PaginationFilter(limit: 25, page: 3);
         Assert.Equal(50, filter.Offset);
     }
+
+    [Fact]
+    public void should_clamp_page_down_when_the_offset_would_overflow()
+    {
+        var filter = new PaginationFilter(limit: 100, page: int.MaxValue);
+        Assert.Equal(21_474_836, filter.Page);
+        Assert.Equal(2_147_483_500, filter.Offset);
+    }
 }
