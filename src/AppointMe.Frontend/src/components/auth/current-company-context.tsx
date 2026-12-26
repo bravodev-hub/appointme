@@ -1,5 +1,6 @@
 import { CurrentCompanyContext } from './use-current-company';
 import { useCurrentUser } from './use-current-user';
+import { getGetCurrentUserQueryKey } from '@/api/client';
 import { currentCompanyStore, useCurrentCompanyId } from '@/components/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
@@ -13,30 +14,33 @@ export const CurrentCompanyProvider = ({ children }: { children: ReactNode }) =>
         return companies?.find(company => company.companyId === currentCompanyId);
     }, [companies, currentCompanyId]);
 
-    useEffect(() => {
-        if (companies?.length && !currentCompany) {
-            currentCompanyStore.set(companies[0].companyId);
-        }
-    }, [companies, currentCompany]);
-
     const setCurrentCompany = useCallback(
-        async (companyId: string) => {
+        (companyId: string) => {
             if (currentCompanyId === companyId) {
                 return;
             }
 
             currentCompanyStore.set(companyId);
-            await queryClient.invalidateQueries();
+            // Only the signed-in user stays cached: every other answer belongs to the previous company.
+            const [currentUserKey] = getGetCurrentUserQueryKey();
+            queryClient.removeQueries({ predicate: query => query.queryKey[0] !== currentUserKey });
         },
         [currentCompanyId, queryClient],
     );
+
+    useEffect(() => {
+        if (companies?.length && !currentCompany) {
+            setCurrentCompany(companies[0].companyId);
+        }
+    }, [companies, currentCompany, setCurrentCompany]);
 
     if (!currentCompany) {
         return null;
     }
 
     return (
-        <CurrentCompanyContext.Provider value={{ currentCompany, setCurrentCompany }}>
+        // The key starts every page afresh for the new company.
+        <CurrentCompanyContext.Provider key={currentCompany.companyId} value={{ currentCompany, setCurrentCompany }}>
             {children}
         </CurrentCompanyContext.Provider>
     );

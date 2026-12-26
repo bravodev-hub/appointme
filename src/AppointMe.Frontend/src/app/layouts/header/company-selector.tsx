@@ -20,9 +20,9 @@ export const CompanySelector = () => {
         <Combobox
             items={companies ?? []}
             value={currentCompany}
-            onValueChange={async (company: Company | null) => {
+            onValueChange={(company: Company | null) => {
                 if (company && company.companyId !== currentCompany.companyId) {
-                    await setCurrentCompany(company.companyId);
+                    setCurrentCompany(company.companyId);
                 }
             }}
             itemToStringLabel={(company: Company) => company.companyName}

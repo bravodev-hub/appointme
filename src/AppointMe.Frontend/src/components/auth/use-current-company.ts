@@ -3,7 +3,7 @@ import { createContext, use } from 'react';
 
 export interface CurrentCompanyContextValue {
     currentCompany: CompanyMembership;
-    setCurrentCompany: (companyId: string) => Promise<void>;
+    setCurrentCompany: (companyId: string) => void;
 }
 
 export const CurrentCompanyContext = createContext<CurrentCompanyContextValue | null>(null);
