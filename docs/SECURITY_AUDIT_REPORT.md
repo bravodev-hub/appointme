@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 is fixed too, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-12 was fixed the same day, and so was L-11, except for one GitHub setting that has to wait for the next push. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -288,6 +288,14 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **Already in place:** only `v*` tags can deploy to `nuget`, and only `main` and `v*` tags to `devtest`.
 - **Still open:** allow only pinned actions. The workflows on GitHub use tags until the next push, so they would fail.
 - **Not yet run on GitHub.** The workflows passed `actionlint`, and a comparison with the old ones shows no other change.
+
+### L-12 — fixed
+- **The gitleaks exceptions match the whole secret now**, not the text around it (`.gitleaks.toml`). Before, a real key was missed when its setting's name contained `Password1` or `SAS_KEY_VALUE`, or when the key contained one of the local secrets.
+- **The exceptions for `Password1` and `SAS_KEY_VALUE` are gone.** gitleaks doesn't report those values anyway.
+- **This report was wrong about `Password123!`:** gitleaks doesn't report such weak passwords, with or without the exception.
+- **The scanner's download is checked** against its published SHA-256.
+- Not done, on purpose: no `CODEOWNERS` on `.gitleaks.toml`. `main` has no protection rule, so it would block nothing. GitHub's own secret scanning, on since L-11, doesn't use this file.
+- Verified with the same gitleaks version on planted keys, before and after, and on the whole history: no findings.
 
 ---
 

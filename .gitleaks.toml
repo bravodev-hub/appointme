@@ -1,11 +1,11 @@
 # gitleaks configuration for AppointMe.
 #
 # Runs the full default ruleset, then allowlists the handful of *local-development*
-# credentials that are committed on purpose. These only protect containers on a
-# developer's machine (local SQL Server, local Keycloak, the Service Bus emulator)
-# and are never reused in any real deployment — production secrets live in Azure
-# Key Vault (see infra/). The allowlist matches by value, NOT by file, so a real
-# secret accidentally added to any of these files will still be caught.
+# credentials that are committed on purpose. These only protect the local Keycloak
+# on a developer's machine and are never reused in any real deployment — production
+# secrets live in Azure Key Vault (see infra/). The allowlist matches the whole
+# secret, NOT the file or the text around it, so a real secret accidentally added
+# next to one of these values will still be caught.
 
 title = "AppointMe"
 
@@ -13,19 +13,15 @@ title = "AppointMe"
 useDefault = true
 
 [allowlist]
-description = "Committed local-development-only credentials and placeholders"
-regexTarget = "match"
+description = "Committed local-development-only credentials and a public Azure ID"
+regexTarget = "secret"
 regexes = [
-  # Local SQL Server 'sa' password (compose.yaml, appsettings.Development.json)
-  '''Password1''',
   # Local Keycloak client secrets (appsettings.Development.json, appointme-realm.json) —
   # valid only against the local Keycloak realm.
-  '''d7BP1AYRxH9Ku2yGQ99AzBApfbxyJhVB''',
-  '''X3RcYV9FL3FSDvHh5dBYNURvxdZzawii''',
-  '''bi1MGHagc1j021UgTt28HMdN349CWUxN''',
-  # Azure Service Bus *emulator* placeholder SAS key (UseDevelopmentEmulator=true).
-  '''SAS_KEY_VALUE''',
+  '''^d7BP1AYRxH9Ku2yGQ99AzBApfbxyJhVB$''',
+  '''^X3RcYV9FL3FSDvHh5dBYNURvxdZzawii$''',
+  '''^bi1MGHagc1j021UgTt28HMdN349CWUxN$''',
   # Public, well-known Azure built-in role definition ID for "Key Vault Secrets User"
   # (infra Bicep) — a fixed Azure constant, not a secret. Flagged by generic-api-key.
-  '''4633458b-17de-408a-b874-0445c86b69e6''',
+  '''^4633458b-17de-408a-b874-0445c86b69e6$''',
 ]
