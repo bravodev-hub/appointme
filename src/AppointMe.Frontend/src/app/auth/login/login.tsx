@@ -1,12 +1,15 @@
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui';
 import { LogInIcon } from 'lucide-react';
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { type Location, useLocation, useSearchParams } from 'react-router';
 
 export const Login = () => {
     const [params] = useSearchParams();
+    const state = useLocation().state as { from?: Location } | null;
+    const from = state?.from?.pathname;
+
     useEffect(() => {
-        const returnUrl = params.get('returnUrl') ?? '/';
+        const returnUrl = params.get('returnUrl') ?? from ?? '/';
         const provider = params.get('provider');
 
         const query = new URLSearchParams();
@@ -16,7 +19,7 @@ export const Login = () => {
         }
 
         window.location.href = `/api/v1/login?${query.toString()}`;
-    }, [params]);
+    }, [params, from]);
 
     return (
         <Empty>

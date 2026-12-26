@@ -12,8 +12,9 @@ axiosInstance.interceptors.response.use(
     response => response,
     error => {
         if (error?.response?.status === 401) {
-            if (!globalThis.location.pathname.startsWith('/auth/login')) {
-                globalThis.location.href = '/auth/login';
+            const { pathname } = globalThis.location;
+            if (!pathname.startsWith('/auth/login')) {
+                globalThis.location.href = `/auth/login?returnUrl=${encodeURIComponent(pathname)}`;
             }
         }
         return Promise.reject(error);
