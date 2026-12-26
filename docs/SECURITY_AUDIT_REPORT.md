@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03, L-06, L-07 and L-08 on 2026-12-26. L-01 was fixed together with H-01. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -262,6 +262,12 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 ### L-08 — fixed
 - **The CSRF token only goes to our own origin.** `withXSRFToken: true` is gone from `lib/axios.ts`, and without it axios checks the origin itself.
 - Verified in a browser, before and after the fix: saving and signing out still work, and a call to another origin no longer carries the token.
+
+### L-09 — fixed
+- **An unknown `/api` address gets a 404** instead of `index.html` with a 200 (`Frontend/FrontendExtensions.cs`). A signed-out caller is asked to sign in, as for any other API address. `/customers/abc` in the browser now shows "not found"; before, it showed an empty customer profile.
+- **Files in `/assets` are cached for a year** as `immutable`, and other static files get `no-cache` (same file).
+- **The missing cache headers were partly wrong in this report.** Over HTTPS, pages and API answers to a GET already had `no-cache, no-store`, because `AntiforgeryMiddleware` issues a token with them. Only a direct request for `/index.html` had no header.
+- A known address called with the wrong method now also gets a 404; before, it was a 405.
 
 ---
 

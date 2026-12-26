@@ -6,6 +6,7 @@ using AppointMe.Api.Authorization;
 using AppointMe.Api.DataProtection;
 using AppointMe.Api.ErrorHandling;
 using AppointMe.Api.ForwardedHeaders;
+using AppointMe.Api.Frontend;
 using AppointMe.Api.Hangfire;
 using AppointMe.Api.HealthChecks;
 using AppointMe.Api.Json;
@@ -103,7 +104,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseExceptionHandler();
-app.UseStaticFiles();
+app.UseAppointMeFrontendFiles();
 app.UseAppointMeMultiTenancy();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -118,7 +119,7 @@ if (!isCodegen)
     app.MapAppointMeHangfireDashboard();
 }
 
-app.MapFallbackToFile("index.html").AllowAnonymous();
+app.MapAppointMeFrontend();
 
 // The OpenAPI build step only needs a running host, and it fails the build on anything written to standard
 // error. RunJasperFxCommands reports its command discovery there, so this run starts the host without it.
