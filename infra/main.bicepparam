@@ -9,8 +9,8 @@ param sqlAdminType = readEnvironmentVariable('SQL_ADMIN_TYPE', 'User')
 
 // Entra External ID values, Wolverine transport, and demo flag now live in
 // src/AppointMe.Api/appsettings.<Env>.json — Bicep no longer pushes them as App Service
-// settings. Only secrets (KV refs), App Service plumbing, and ASPNETCORE_ENVIRONMENT remain
-// in Bicep's appSettings.
+// settings. Only secrets (KV refs), addresses of the resources created here, App Service plumbing,
+// and ASPNETCORE_ENVIRONMENT remain in Bicep's appSettings.
 //
 // On the very first deployment use the public hello-world container so App Service can stand
 // up before any image has been pushed. CI overwrites the image on each deploy via

@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 to L-15 and L-17 were fixed the same day. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -274,6 +274,19 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **What people saw when their session ended:** "Network Error" and an empty table, with no way to sign in except reloading the page.
 - The Hangfire page still redirects to sign-in, now through `/api/v1/login`.
 - Verified in a browser: the session ends, the next click opens the sign-in page, and signing in leads back to the app.
+
+### L-10 — fixed in Bicep and code; Devtest rollout pending
+- **The app's cookie keys are encrypted** with a key in Key Vault (`DataProtectionExtensions.cs`). The app reaches the key and the file with its managed identity, so the `DataProtectionStorage` secret is gone.
+- **The storage account no longer accepts its account key** (`allowSharedKeyAccess: false`). The app has a role on the one container it uses, and on the one key that encrypts the file.
+- **The keys start afresh, in a new file.** The unencrypted keys in the old one stop working, and everyone signs in again once.
+- **Kudu and FTP accept no password.** Deployments don't use one.
+- **The fallback to local keys was not silent:** ASP.NET Core logs a warning when it keeps keys in the container, and another one when they aren't encrypted. Now an incomplete setting stops the app at startup.
+- **The setup guide lacked the Microsoft Graph permissions** that the app needs to invite people. They are in `infra/README.md`.
+- Not done, on purpose:
+  - Purge protection is off. It can't be turned off again, and a deleted environment couldn't be set up under the same name for 7 days. Everything in the vault can be recreated.
+  - Key Vault has a public address. Closing it needs a private network, which the free plan doesn't have. Access needs a role either way.
+  - Sign-in and invitations share one client secret. Both belong to the same Entra app, so a second secret would have the same rights. Two Entra apps would help little, because our app would hold both secrets.
+- Verified with the app in a container, a storage emulator and a stand-in for Key Vault and the managed identity: the stored key is encrypted, and a cookie still works after a restart. While its rights are missing, the app answers with a 500, and it recovers without a restart. The roles and settings themselves can only be tested on Azure.
 
 ### L-11 — fixed
 - **Every action is pinned to a commit**, with its version in a comment that Dependabot updates too.
@@ -608,7 +621,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | M5 (permission cache) | Open (L-04). |
 | L2 (committed secrets) | Partly fixed. `appsettings.Devtest.json` is now withheld from the package, and the local client secrets are generated per project (M-07). The local SQL and demo passwords still ship. |
 | L9 (`AllowedHosts`) | Open (L-16). |
-| L10 (Key Vault) | Open (L-10). |
+| L10 (Key Vault) | Purge protection stays off, on purpose (L-10). |
 | L13 (membership as a side effect) | Fixed (M-08). |
 
 ## Checked and clean

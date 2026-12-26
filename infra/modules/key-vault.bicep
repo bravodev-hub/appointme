@@ -29,6 +29,22 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   }
 }
 
+// Encrypts the Data Protection keys. When it's lost, everyone has to sign in again.
+resource dataProtectionKey 'Microsoft.KeyVault/vaults/keys@2023-07-01' = {
+  parent: keyVault
+  name: 'data-protection'
+  properties: {
+    kty: 'RSA'
+    keySize: 2048
+    keyOps: [
+      'wrapKey'
+      'unwrapKey'
+    ]
+  }
+}
+
 output id string = keyVault.id
 output name string = keyVault.name
 output uri string = keyVault.properties.vaultUri
+output dataProtectionKeyName string = dataProtectionKey.name
+output dataProtectionKeyUri string = dataProtectionKey.properties.keyUri

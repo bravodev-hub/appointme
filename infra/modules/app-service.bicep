@@ -28,8 +28,11 @@ param tags object = {}
 @description('Name of the Key Vault secret holding the SQL connection string.')
 param sqlConnectionStringSecretName string = 'AppointMeSql'
 
-@description('Name of the Key Vault secret holding the Storage connection string for Data Protection.')
-param dataProtectionConnectionStringSecretName string = 'DataProtectionStorage'
+@description('Address of the blob that holds the Data Protection keys.')
+param dataProtectionBlobUri string
+
+@description('Address of the Key Vault key that encrypts the Data Protection keys, without a version, so that the key can be rotated.')
+param dataProtectionKeyUri string
 
 @description('Name of the Key Vault secret holding the Entra External ID client secret (reused for EntraIdentity Graph client).')
 param entraExternalIdClientSecretSecretName string = 'EntraExternalIdClientSecret'
@@ -53,9 +56,9 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
       http20Enabled: true
       acrUseManagedIdentityCreds: true
       healthCheckPath: '/health'
-      // App settings are intentionally minimal: only secrets, App Service plumbing, and the
-      // environment selector. All non-secret configuration lives in appsettings.<Env>.json
-      // (committed alongside the code), keyed by ASPNETCORE_ENVIRONMENT.
+      // App settings are intentionally minimal: only secrets, addresses of the resources created
+      // here, App Service plumbing, and the environment selector. All other configuration lives in
+      // appsettings.<Env>.json (committed alongside the code), keyed by ASPNETCORE_ENVIRONMENT.
       appSettings: [
         {
           name: 'WEBSITES_PORT'
@@ -86,8 +89,12 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
           value: '@Microsoft.KeyVault(SecretUri=${keyVaultUri}secrets/${sqlConnectionStringSecretName}/)'
         }
         {
-          name: 'ConnectionStrings__DataProtectionStorage'
-          value: '@Microsoft.KeyVault(SecretUri=${keyVaultUri}secrets/${dataProtectionConnectionStringSecretName}/)'
+          name: 'DataProtection__BlobUri'
+          value: dataProtectionBlobUri
+        }
+        {
+          name: 'DataProtection__KeyUri'
+          value: dataProtectionKeyUri
         }
         {
           name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
@@ -95,6 +102,24 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
         }
       ]
     }
+  }
+}
+
+// No password sign-in to Kudu (scm) or FTP. Deployments go through Azure Resource Manager, and the Azure CLI signs in to
+// Kudu with Microsoft Entra.
+resource kuduPasswordSignIn 'Microsoft.Web/sites/basicPublishingCredentialsPolicies@2023-12-01' = {
+  parent: webApp
+  name: 'scm'
+  properties: {
+    allow: false
+  }
+}
+
+resource ftpPasswordSignIn 'Microsoft.Web/sites/basicPublishingCredentialsPolicies@2023-12-01' = {
+  parent: webApp
+  name: 'ftp'
+  properties: {
+    allow: false
   }
 }
 

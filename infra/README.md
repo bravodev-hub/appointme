@@ -17,14 +17,14 @@ Service plan is free; SQL is the smallest paid tier):
 | ------------------------------- | ----------------------------------------------------------- |
 | `modules/log-analytics.bicep`   | Log Analytics workspace (PerGB2018, 30-day retention, 0.5 GB/day ingestion cap) |
 | `modules/app-insights.bicep`    | Workspace-linked Application Insights                       |
-| `modules/key-vault.bicep`       | Key Vault (RBAC mode, standard tier, soft-delete on)        |
+| `modules/key-vault.bicep`       | Key Vault (RBAC mode, standard tier, soft-delete on) + the key that encrypts the app's cookie keys |
 | `modules/sql.bicep`             | Azure SQL Server without password sign-in + database (`Basic`) + audit log to Log Analytics |
 | `modules/sql-firewall.bicep`    | SQL firewall rules for the app's outbound addresses, and nothing else |
 | `modules/container-registry.bicep` | Azure Container Registry (Basic)                          |
-| `modules/storage.bicep`         | Storage Account + private blob container `data-protection-keys` |
+| `modules/storage.bicep`         | Storage Account without account-key access + private blob container `data-protection-keys` for the app's cookie keys |
 | `modules/app-service-plan.bicep` | Linux App Service Plan (F1, free)                          |
-| `modules/app-service.bicep`     | Web App for Containers + system-assigned managed identity + Key Vault references for secrets |
-| `modules/role-assignments.bicep` | `AcrPull` + `Key Vault Secrets User` on the App Service identity |
+| `modules/app-service.bicep`     | Web App for Containers + system-assigned managed identity + Key Vault references for secrets; no password sign-in to Kudu or FTP |
+| `modules/role-assignments.bicep` | What the App Service identity may do: pull images, read secrets, and read and encrypt the cookie keys |
 | `modules/custom-domain.bicep` + `custom-domain-ssl-binding.bicep` | *(optional, B1+ plans only)* hostname binding + free App Service Managed Certificate — see [Custom domain](#optional-custom-domain) |
 
 Deliberately **not** in the Bicep:
@@ -93,7 +93,10 @@ before your first CI build; step 6 replaces it.
 3. **Authentication → Implicit grant and hybrid flows** — leave both off (authorization code flow is used).
 4. **Certificates & secrets → New client secret** — create one and copy the value immediately (you'll store it in Key Vault in step 3).
 5. **Expose an API → Add a scope** — define a scope like `access_as_user`. Note the App ID URI (e.g. `api://<client-id>`) — this is your `ApiAudience`.
-6. **User flows → New user flow** — create a Sign-up and sign-in flow and wire it to the app registration.
+6. **API permissions → Add a permission → Microsoft Graph → Application permissions** — add these two, then **Grant admin consent**. Without them the app can't invite anyone, and nobody can sign up:
+   - `User.Invite.All` sends the invitation.
+   - `User.Read.All` finds out whether a refused address already has an account.
+7. **User flows → New user flow** — create a Sign-up and sign-in flow and wire it to the app registration.
 
 Put the non-secret identifiers into `src/AppointMe.Api/appsettings.Devtest.json`:
 
@@ -139,14 +142,12 @@ The App Service reads secrets via Key Vault references. Populate these once:
 | Secret name                    | Value                                                                                                     |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `AppointMeSql`                 | SQL connection string: `Server=tcp:<server>.database.windows.net,1433;Initial Catalog=appointme;Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;` |
-| `DataProtectionStorage`        | `az storage account show-connection-string --resource-group rg-appointme-devtest --name <storage-name> --query connectionString -o tsv` |
 | `EntraExternalIdClientSecret`  | Client secret value from step 2.4                                                                         |
 
 ```bash
 KV=$(az deployment group show -g rg-appointme-devtest -n main --query 'properties.outputs.keyVaultName.value' -o tsv)
 
 az keyvault secret set --vault-name "$KV" --name AppointMeSql --value "..."
-az keyvault secret set --vault-name "$KV" --name DataProtectionStorage --value "..."
 az keyvault secret set --vault-name "$KV" --name EntraExternalIdClientSecret --value "..."
 
 # Restart so the Web App picks up the Key Vault references
@@ -293,6 +294,22 @@ Bicep can't switch them by itself. Keep to this order, because turning off passw
      --name AllowAllAzureServices
    ```
 
+## Moving an existing environment off the storage account key
+
+Environments with a `DataProtectionStorage` secret still use the key of the whole storage account to open the app's
+cookie keys, and those aren't encrypted.
+
+1. Deploy a version of the app that reads the `DataProtection` settings. Until the next step it keeps its cookie keys in
+   the container, so every restart signs everyone out.
+2. Apply the Bicep (step 1 of this guide), with `INITIAL_CONTAINER_IMAGE` set to the image that is running now. If you
+   are also moving off the SQL password, its step 6 is the same deployment. The app may need a few minutes until its new
+   rights work. It starts with new cookie keys, so everyone has to sign in again once.
+3. Delete the secret that nothing uses any more:
+
+   ```bash
+   az keyvault secret delete --vault-name "$KV" --name DataProtectionStorage
+   ```
+
 ## SQL firewall and audit log
 
 **Firewall.** Only the app's outbound addresses can reach the server. Other App Service customers can share them, so this
@@ -380,5 +397,4 @@ When promoting beyond a demo environment:
 - [ ] Multi-region: Front Door + paired-region App Service + SQL geo-replication
 - [ ] Set `publicNetworkAccess: 'Disabled'` on the SQL server once it has a private endpoint
 - [ ] Replace the Hangfire dashboard email allow-list with a role/permission integration once roles are projected into JWT claims
-- [ ] Set Key Vault `enablePurgeProtection: true`
-- [ ] Storage account `allowSharedKeyAccess: false` — switch Data Protection to managed identity blob access
+- [ ] Set Key Vault `enablePurgeProtection: true`. It can't be turned off again, and a deleted vault then blocks its name until the retention period is over

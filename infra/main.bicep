@@ -125,6 +125,8 @@ module appService 'modules/app-service.bicep' = {
     acrLoginServer: registry.outputs.loginServer
     containerImage: initialContainerImage
     keyVaultUri: keyVault.outputs.uri
+    dataProtectionBlobUri: storage.outputs.dataProtectionBlobUri
+    dataProtectionKeyUri: keyVault.outputs.dataProtectionKeyUri
     appInsightsConnectionString: appInsights.outputs.connectionString
     aspNetCoreEnvironment: environmentName == 'devtest' ? 'Devtest' : environmentName
     tags: defaultTags
@@ -146,6 +148,9 @@ module roleAssignments 'modules/role-assignments.bicep' = {
     principalId: appService.outputs.principalId
     containerRegistryName: registry.outputs.name
     keyVaultName: keyVault.outputs.name
+    dataProtectionKeyName: keyVault.outputs.dataProtectionKeyName
+    storageAccountName: storage.outputs.accountName
+    dataProtectionContainerName: storage.outputs.dataProtectionContainerName
   }
 }
 

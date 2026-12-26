@@ -23,6 +23,8 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   properties: {
     accessTier: 'Hot'
     allowBlobPublicAccess: false
+    // Only Microsoft Entra identities with a role can read or write, not whoever has the account key.
+    allowSharedKeyAccess: false
     minimumTlsVersion: 'TLS1_2'
     supportsHttpsTrafficOnly: true
     publicNetworkAccess: 'Enabled'
@@ -43,9 +45,7 @@ resource dataProtectionContainer 'Microsoft.Storage/storageAccounts/blobServices
   }
 }
 
-// The storage connection string is NOT exposed as an output — pull it via
-// `az storage account show-connection-string ...` when seeding Key Vault.
-
 output accountName string = storage.name
 output accountId string = storage.id
 output dataProtectionContainerName string = dataProtectionContainer.name
+output dataProtectionBlobUri string = '${storage.properties.primaryEndpoints.blob}${dataProtectionContainer.name}/key-ring.xml'

@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "3420680860790985003"
+      "templateHash": "694153042033361726"
     }
   },
   "parameters": {
@@ -305,7 +305,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "2430871642222521197"
+              "templateHash": "16978506053434245850"
             }
           },
           "parameters": {
@@ -356,6 +356,22 @@
                 "enablePurgeProtection": null,
                 "publicNetworkAccess": "Enabled"
               }
+            },
+            {
+              "type": "Microsoft.KeyVault/vaults/keys",
+              "apiVersion": "2023-07-01",
+              "name": "[format('{0}/{1}', parameters('name'), 'data-protection')]",
+              "properties": {
+                "kty": "RSA",
+                "keySize": 2048,
+                "keyOps": [
+                  "wrapKey",
+                  "unwrapKey"
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.KeyVault/vaults', parameters('name'))]"
+              ]
             }
           ],
           "outputs": {
@@ -370,6 +386,14 @@
             "uri": {
               "type": "string",
               "value": "[reference(resourceId('Microsoft.KeyVault/vaults', parameters('name')), '2023-07-01').vaultUri]"
+            },
+            "dataProtectionKeyName": {
+              "type": "string",
+              "value": "data-protection"
+            },
+            "dataProtectionKeyUri": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.KeyVault/vaults/keys', parameters('name'), 'data-protection'), '2023-07-01').keyUri]"
             }
           }
         }
@@ -712,7 +736,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "3893279881459535162"
+              "templateHash": "13367057124873065528"
             }
           },
           "parameters": {
@@ -759,6 +783,7 @@
               "properties": {
                 "accessTier": "Hot",
                 "allowBlobPublicAccess": false,
+                "allowSharedKeyAccess": false,
                 "minimumTlsVersion": "TLS1_2",
                 "supportsHttpsTrafficOnly": true,
                 "publicNetworkAccess": "Enabled"
@@ -797,6 +822,10 @@
             "dataProtectionContainerName": {
               "type": "string",
               "value": "[parameters('dataProtectionContainerName')]"
+            },
+            "dataProtectionBlobUri": {
+              "type": "string",
+              "value": "[format('{0}{1}/key-ring.xml', reference(resourceId('Microsoft.Storage/storageAccounts', parameters('name')), '2023-05-01').primaryEndpoints.blob, parameters('dataProtectionContainerName'))]"
             }
           }
         }
@@ -918,6 +947,12 @@
           "keyVaultUri": {
             "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault'), '2025-04-01').outputs.uri.value]"
           },
+          "dataProtectionBlobUri": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'storage'), '2025-04-01').outputs.dataProtectionBlobUri.value]"
+          },
+          "dataProtectionKeyUri": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault'), '2025-04-01').outputs.dataProtectionKeyUri.value]"
+          },
           "appInsightsConnectionString": {
             "value": "[reference(resourceId('Microsoft.Resources/deployments', 'app-insights'), '2025-04-01').outputs.connectionString.value]"
           },
@@ -933,7 +968,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "7011013244475945130"
+              "templateHash": "397478383634470976"
             }
           },
           "parameters": {
@@ -1000,11 +1035,16 @@
                 "description": "Name of the Key Vault secret holding the SQL connection string."
               }
             },
-            "dataProtectionConnectionStringSecretName": {
+            "dataProtectionBlobUri": {
               "type": "string",
-              "defaultValue": "DataProtectionStorage",
               "metadata": {
-                "description": "Name of the Key Vault secret holding the Storage connection string for Data Protection."
+                "description": "Address of the blob that holds the Data Protection keys."
+              }
+            },
+            "dataProtectionKeyUri": {
+              "type": "string",
+              "metadata": {
+                "description": "Address of the Key Vault key that encrypts the Data Protection keys, without a version, so that the key can be rotated."
               }
             },
             "entraExternalIdClientSecretSecretName": {
@@ -1067,8 +1107,12 @@
                       "value": "[format('@Microsoft.KeyVault(SecretUri={0}secrets/{1}/)', parameters('keyVaultUri'), parameters('sqlConnectionStringSecretName'))]"
                     },
                     {
-                      "name": "ConnectionStrings__DataProtectionStorage",
-                      "value": "[format('@Microsoft.KeyVault(SecretUri={0}secrets/{1}/)', parameters('keyVaultUri'), parameters('dataProtectionConnectionStringSecretName'))]"
+                      "name": "DataProtection__BlobUri",
+                      "value": "[parameters('dataProtectionBlobUri')]"
+                    },
+                    {
+                      "name": "DataProtection__KeyUri",
+                      "value": "[parameters('dataProtectionKeyUri')]"
                     },
                     {
                       "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
@@ -1077,6 +1121,28 @@
                   ]
                 }
               }
+            },
+            {
+              "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies",
+              "apiVersion": "2023-12-01",
+              "name": "[format('{0}/{1}', parameters('name'), 'scm')]",
+              "properties": {
+                "allow": false
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('name'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies",
+              "apiVersion": "2023-12-01",
+              "name": "[format('{0}/{1}', parameters('name'), 'ftp')]",
+              "properties": {
+                "allow": false
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('name'))]"
+              ]
             }
           ],
           "outputs": {
@@ -1110,7 +1176,8 @@
         "[resourceId('Microsoft.Resources/deployments', 'app-insights')]",
         "[resourceId('Microsoft.Resources/deployments', 'app-service-plan')]",
         "[resourceId('Microsoft.Resources/deployments', 'key-vault')]",
-        "[resourceId('Microsoft.Resources/deployments', 'container-registry')]"
+        "[resourceId('Microsoft.Resources/deployments', 'container-registry')]",
+        "[resourceId('Microsoft.Resources/deployments', 'storage')]"
       ]
     },
     {
@@ -1194,6 +1261,15 @@
           },
           "keyVaultName": {
             "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault'), '2025-04-01').outputs.name.value]"
+          },
+          "dataProtectionKeyName": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault'), '2025-04-01').outputs.dataProtectionKeyName.value]"
+          },
+          "storageAccountName": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'storage'), '2025-04-01').outputs.accountName.value]"
+          },
+          "dataProtectionContainerName": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'storage'), '2025-04-01').outputs.dataProtectionContainerName.value]"
           }
         },
         "template": {
@@ -1203,7 +1279,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "14382890268223561020"
+              "templateHash": "15304860208367713391"
             }
           },
           "parameters": {
@@ -1224,11 +1300,31 @@
               "metadata": {
                 "description": "Key Vault name to scope Key Vault Secrets User onto."
               }
+            },
+            "dataProtectionKeyName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Key Vault key to scope Key Vault Crypto Service Encryption User onto."
+              }
+            },
+            "storageAccountName": {
+              "type": "string",
+              "metadata": {
+                "description": "Storage account that holds the Data Protection keys."
+              }
+            },
+            "dataProtectionContainerName": {
+              "type": "string",
+              "metadata": {
+                "description": "Blob container to scope Storage Blob Data Contributor onto."
+              }
             }
           },
           "variables": {
             "acrPullRoleId": "7f951dda-4ed3-4680-a7ca-43fe172d538d",
-            "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6"
+            "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6",
+            "keyVaultCryptoServiceEncryptionUserRoleId": "e147488a-f6f5-4113-8e2d-b22465e65bf6",
+            "storageBlobDataContributorRoleId": "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
           },
           "resources": [
             {
@@ -1252,6 +1348,28 @@
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
                 "principalType": "ServicePrincipal"
               }
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.KeyVault/vaults/keys', parameters('keyVaultName'), parameters('dataProtectionKeyName'))]",
+              "name": "[guid(resourceId('Microsoft.KeyVault/vaults/keys', parameters('keyVaultName'), parameters('dataProtectionKeyName')), parameters('principalId'), variables('keyVaultCryptoServiceEncryptionUserRoleId'))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultCryptoServiceEncryptionUserRoleId'))]",
+                "principalType": "ServicePrincipal"
+              }
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', split(format('{0}/default/{1}', parameters('storageAccountName'), parameters('dataProtectionContainerName')), '/')[0], split(format('{0}/default/{1}', parameters('storageAccountName'), parameters('dataProtectionContainerName')), '/')[1], split(format('{0}/default/{1}', parameters('storageAccountName'), parameters('dataProtectionContainerName')), '/')[2])]",
+              "name": "[guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', split(format('{0}/default/{1}', parameters('storageAccountName'), parameters('dataProtectionContainerName')), '/')[0], split(format('{0}/default/{1}', parameters('storageAccountName'), parameters('dataProtectionContainerName')), '/')[1], split(format('{0}/default/{1}', parameters('storageAccountName'), parameters('dataProtectionContainerName')), '/')[2]), parameters('principalId'), variables('storageBlobDataContributorRoleId'))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('storageBlobDataContributorRoleId'))]",
+                "principalType": "ServicePrincipal"
+              }
             }
           ]
         }
@@ -1259,7 +1377,8 @@
       "dependsOn": [
         "[resourceId('Microsoft.Resources/deployments', 'app-service')]",
         "[resourceId('Microsoft.Resources/deployments', 'key-vault')]",
-        "[resourceId('Microsoft.Resources/deployments', 'container-registry')]"
+        "[resourceId('Microsoft.Resources/deployments', 'container-registry')]",
+        "[resourceId('Microsoft.Resources/deployments', 'storage')]"
       ]
     },
     {
