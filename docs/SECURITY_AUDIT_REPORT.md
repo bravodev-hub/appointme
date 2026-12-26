@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-05, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -263,6 +263,14 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **A cached entry lives for 5 minutes instead of an hour**, because delivery to the other nodes isn't guaranteed.
 - Accepted: a node can use the old permissions for up to 5 minutes if it misses the broadcast, or if the change lands while it is reading them from the database.
 - Verified with two copies of the app on one database. Before the fix, the second copy still allowed a forbidden request after 25 seconds; now it refuses within about a second. **Not tested with Azure Service Bus.**
+
+### L-05 — fixed
+- **The content security policy is enforced** (`SecurityHeadersMiddleware.cs`). It also no longer allows fonts from `data:` addresses or a `<base>` tag, which nothing uses.
+- **Zod doesn't try `eval` any more** (`configure-zod.ts`). It was the only thing of ours that the policy would have blocked.
+- **`Cross-Origin-Opener-Policy: same-origin` is sent too.**
+- Not done, on purpose: `Permissions-Policy`, because the app embeds nothing from other sites; and collecting violation reports, because that needs another public endpoint. Inline styles stay allowed for the charts.
+- Verified in Chrome with the built frontend: every main page, Hangfire, sign-in and sign-out work without a violation. A planted script could run, load code from another site and send data there with `fetch` before; now all of that is blocked. A policy doesn't stop everything: a script that did run could still send the browser to another address.
+- **Not checked on Devtest.** If Cloudflare adds its analytics script to the page, the policy blocks that script.
 
 ### L-06 — fixed
 - **Switching company forgets the previous company's answers** (`current-company-context.tsx`). Only the signed-in user stays cached. Every page also starts afresh, so page numbers, ticked rows and open dialogs don't carry over.

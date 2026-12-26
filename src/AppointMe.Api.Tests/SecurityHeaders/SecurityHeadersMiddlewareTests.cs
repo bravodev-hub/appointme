@@ -43,7 +43,7 @@ public class SecurityHeadersMiddlewareTests
     }
 
     [Fact]
-    public async Task should_set_report_only_content_security_policy_when_response_starts()
+    public async Task should_enforce_content_security_policy_when_response_starts()
     {
         var (context, responseFeature) = CreateContext();
         var middleware = new SecurityHeadersMiddleware(_ => Task.CompletedTask);
@@ -51,12 +51,22 @@ public class SecurityHeadersMiddlewareTests
         await middleware.InvokeAsync(context);
         await responseFeature.FireOnStartingAsync();
 
-        var policy = context.Response.Headers["Content-Security-Policy-Report-Only"].ToString();
+        var policy = context.Response.Headers["Content-Security-Policy"].ToString();
         Assert.Contains("default-src 'self'", policy);
         Assert.Contains("frame-ancestors 'none'", policy);
         Assert.Contains("object-src 'none'", policy);
-        Assert.True(context.Response.Headers["Content-Security-Policy"].Count == 0,
-            "enforcing CSP header must not be emitted while the policy is report-only");
+    }
+
+    [Fact]
+    public async Task should_isolate_window_from_other_sites_when_response_starts()
+    {
+        var (context, responseFeature) = CreateContext();
+        var middleware = new SecurityHeadersMiddleware(_ => Task.CompletedTask);
+
+        await middleware.InvokeAsync(context);
+        await responseFeature.FireOnStartingAsync();
+
+        Assert.Equal("same-origin", context.Response.Headers["Cross-Origin-Opener-Policy"].ToString());
     }
 
     [Fact]
