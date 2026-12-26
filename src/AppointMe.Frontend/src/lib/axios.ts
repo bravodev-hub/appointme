@@ -6,7 +6,6 @@ export const axiosInstance = axios.create({
     withCredentials: true,
     xsrfCookieName: 'XSRF-TOKEN',
     xsrfHeaderName: 'X-XSRF-TOKEN',
-    withXSRFToken: true,
 });
 
 axiosInstance.interceptors.response.use(
