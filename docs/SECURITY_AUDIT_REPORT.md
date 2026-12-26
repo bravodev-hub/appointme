@@ -29,13 +29,13 @@
 | M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4); **fixed** in Bicep, Devtest rollout pending |
 | M-07 | Medium | Every generated project ships the same Keycloak realm secrets, including a service account with `manage-users` | Confirmed (conditional); **fixed** |
 | M-08 | Medium | Company membership is checked only when a handler opts in; a company-only endpoint handler would have none | Latent; **fixed** |
-| M-09 | Medium | Release job packs the nupkg and then runs dependency code before publishing it | Plausible |
+| M-09 | Medium | Release job packs the nupkg and then runs dependency code before publishing it | Plausible; **fixed** |
 | L-01…L-18 | Low | Hardening; see below | |
 
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06 and M-07 on 2026-12-26. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07 and M-09 on 2026-12-26. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -233,6 +233,15 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - An endpoint or a handler that uses `IgnoreQueryFilters` or its own SQL still has to check the company itself.
   - On Azure Service Bus, whoever can write to the queues can name any company and act as the system.
 - **At the next deploy:** messages already in the queue that name no company are refused once and end up in the dead letters.
+
+### M-09 — fixed
+- **Packing has its own job.** `pack` in `.github/workflows/template.yml` makes the nupkg and its SHA-256. It restores no packages and uses no cache, so only the .NET SDK and GitHub's own actions run there.
+- **`verify` tests that file.** `templates/smoke-test.sh` takes a finished package through `NUPKG`, and still packs its own in a local run.
+- **`publish` checks the hash** that `pack` reported before it asks for the nuget.org key. The hash travels as a job output, which `verify` can't change.
+- The smoke test installs npm packages with `--ignore-scripts`.
+- Verified by running the workflow's own scripts: an untouched package passes; a changed one, a missing hash, a wrong tag and a second package are refused.
+- **Not yet run on GitHub:** `pack` and `verify` run with the next push or PR, `publish` only with the next release tag.
+- Not done: the actions are still pinned by tag, not by SHA (L-11).
 
 ---
 

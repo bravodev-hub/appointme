@@ -1,16 +1,17 @@
 # Template package CI/CD.
 #
-#   verify   — pack the template, generate a project from the packed nupkg, then
-#              build, test and lint the GENERATED output. Runs on every PR and
-#              push to main. This is what stops the template rotting as the app
-#              changes underneath it.
+#   pack     — pack the template. A job of its own, because it makes the file that
+#              gets published: it restores no packages and uses no cache, so no
+#              code from a dependency can touch that file.
+#   verify   — generate a project from that nupkg, then build, test and lint the
+#              GENERATED output. Runs on every PR and push to main. This is what
+#              stops the template rotting as the app changes underneath it.
 #   publish  — on a v* tag pushed via `git push` (NOT workflow_dispatch, which
 #              also accepts a tag as its ref -- gated below by event_name, not
-#              just by ref): assert the tag matches the version of the artifact
-#              `verify` already built and tested in this same run, then push
-#              that same artifact to nuget.org. publish does not re-run
-#              verify's checks itself; it reuses verify's artifact rather than
-#              repacking, so what gets pushed is exactly what was tested.
+#              just by ref): assert that the nupkg still has the hash `pack`
+#              gave it and that the tag matches its version, then push it to
+#              nuget.org. It waits for verify and doesn't repack, so what gets
+#              pushed is exactly what was tested.
 #
 # nuget.org auth is Trusted Publishing (OIDC), not a stored API key: the publish
 # job presents GitHub's signed OIDC token, nuget.org checks it against a policy,
@@ -59,9 +60,40 @@ env:
   PKG_ID: BravoDev.AppointMe.Templates
 
 jobs:
-  verify:
-    name: Pack and verify generated output
+  pack:
+    name: Pack
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Pack
+        id: pack
+        env:
+          ContinuousIntegrationBuild: "true"
+        run: |
+          set -euo pipefail
+          dotnet pack templates/AppointMe.Templates.csproj -c Release -o artifacts
+          SHA256="$(sha256sum artifacts/*.nupkg | cut -d' ' -f1)"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: template-package
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+  verify:
+    name: Verify generated output
+    runs-on: ubuntu-latest
+    needs: pack
     steps:
       - uses: actions/checkout@v7
 
@@ -84,28 +116,21 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
-      - name: Pack, generate, build and test the generated solution
-        run: ./templates/smoke-test.sh
-        env:
-          ContinuousIntegrationBuild: "true"
-          # smoke-test.sh packs into its own mktemp directory (not
-          # artifacts/ -- see the script) and normally deletes it on exit.
-          # KEEP tells its cleanup trap to leave that directory in place so
-          # the nupkg is still there for the Upload step below, which reads
-          # its path from $NUPKG_PATH (set into GITHUB_ENV by the script).
-          KEEP: "1"
-
-      - name: Upload package
-        uses: actions/upload-artifact@v7
+      - name: Download package
+        uses: actions/download-artifact@v8
         with:
           name: template-package
-          path: ${{ env.NUPKG_PATH }}
-          if-no-files-found: error
+          path: artifacts
+
+      - name: Generate, build and test a project from the package
+        run: NUPKG="$(ls artifacts/*.nupkg)" ./templates/smoke-test.sh
+        env:
+          ContinuousIntegrationBuild: "true"
 
   publish:
     name: Publish to nuget.org
     runs-on: ubuntu-latest
-    needs: verify
+    needs: [pack, verify]
     # event_name check matters, not just the ref: workflow_dispatch accepts a
     # tag as its ref too (Actions UI ref picker and the dispatches API both
     # take "a branch or tag name"), so `startsWith(github.ref, ...)` alone
@@ -130,7 +155,9 @@ jobs:
           name: template-package
           path: artifacts
 
-      - name: Assert the tag matches the packaged version
+      - name: Assert the package is unchanged and the tag matches its version
+        env:
+          SHA256: ${{ needs.pack.outputs.sha256 }}
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME#v}"
@@ -144,6 +171,10 @@ jobs:
             exit 1
           fi
           NUPKG="${MATCHES[0]}"
+          if ! sha256sum --check <<< "$SHA256  $NUPKG"; then
+            echo "::error::This is not the package that the pack job made."
+            exit 1
+          fi
           PKG_VERSION="$(basename "$NUPKG" .nupkg)"
           PKG_VERSION="${PKG_VERSION#"$PKG_ID".}"
           echo "tag=$TAG packaged=$PKG_VERSION"

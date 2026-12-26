@@ -57,35 +57,24 @@ if ! command -v unzip >/dev/null 2>&1; then
 fi
 
 # --- pack -------------------------------------------------------------------
-# Packs into this script's own temp directory ($OUT_DIR, already unique per run
-# via mktemp), NOT into $REPO_ROOT/artifacts: this used to `rm -rf
-# "$REPO_ROOT/artifacts"` unconditionally before packing, which is a
-# destructive repo-root write in a script CLAUDE.md tells humans to run
-# locally -- and "artifacts/" is also the .NET SDK's default ArtifactsPath, one
-# `<UseArtifactsOutput>` away from deleting someone's real build output. Packing
-# into $OUT_DIR sidesteps the problem instead of guarding it.
-echo "== packing =="
-dotnet pack "$REPO_ROOT/templates/AppointMe.Templates.csproj" \
-  -c Release -o "$PACK_DIR"
+# CI passes in the package (NUPKG) from a job of its own: it is the one that gets published, and everything below
+# runs code from its dependencies. A local run packs its own, into $OUT_DIR rather than the repo's artifacts/.
+if [[ -n "${NUPKG:-}" ]]; then
+  if [[ ! -f "$NUPKG" ]]; then fail "no package at $NUPKG"; exit 1; fi
+  NUPKG="$(cd "$(dirname "$NUPKG")" && pwd -P)/$(basename "$NUPKG")"
+  pass "testing $(basename "$NUPKG")"
+else
+  echo "== packing =="
+  dotnet pack "$REPO_ROOT/templates/AppointMe.Templates.csproj" \
+    -c Release -o "$PACK_DIR"
 
-# `|| true` matters under `set -eo pipefail`: without it, a failing `ls` (no match)
-# makes this whole assignment's exit status non-zero, and `set -e` aborts the script
-# right here - before the `[[ -z "$NUPKG" ]]` guard below ever runs, so the intended
-# "FAIL: no nupkg produced" line would never print.
-NUPKG="$(ls "$PACK_DIR"/$PKG_ID.*.nupkg 2>/dev/null | head -1 || true)"
-if [[ -z "$NUPKG" ]]; then fail "no nupkg produced"; exit 1; fi
-pass "packed $(basename "$NUPKG")"
-
-# CI uploads this nupkg as a build artifact in a step that runs AFTER this
-# script's process (and its `cleanup` EXIT trap) has already exited -- so the
-# nupkg has to still be on disk when that step runs, and the workflow has to be
-# told where. `GITHUB_ENV` is how a step passes a value to a later step; set
-# only when running under Actions (`$GITHUB_ENV` is unset for a local run, and
-# writing to an empty path would fail). The workflow separately sets `KEEP=1`
-# on this step so `cleanup` leaves $OUT_DIR (and this nupkg) in place for that
-# later step to read; a local run has no such step and cleans up as before.
-if [[ -n "${GITHUB_ENV:-}" ]]; then
-  echo "NUPKG_PATH=$NUPKG" >> "$GITHUB_ENV"
+  # `|| true` matters under `set -eo pipefail`: without it, a failing `ls` (no match)
+  # makes this whole assignment's exit status non-zero, and `set -e` aborts the script
+  # right here - before the `[[ -z "$NUPKG" ]]` guard below ever runs, so the intended
+  # "FAIL: no nupkg produced" line would never print.
+  NUPKG="$(ls "$PACK_DIR"/$PKG_ID.*.nupkg 2>/dev/null | head -1 || true)"
+  if [[ -z "$NUPKG" ]]; then fail "no nupkg produced"; exit 1; fi
+  pass "packed $(basename "$NUPKG")"
 fi
 
 # --- assertions: nupkg contents ---------------------------------------------
@@ -550,7 +539,7 @@ if [[ ! -d "$GEN_DIR/src" ]]; then
 else
   (
     cd "$GEN_DIR/src/$NAME.Frontend"
-    npm ci && npm run check && npm run build
+    npm ci --ignore-scripts && npm run check && npm run build
   ) && pass "generated frontend passes vp check and builds" || fail "generated frontend failed"
 fi
 
