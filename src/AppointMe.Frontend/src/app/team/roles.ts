@@ -1,4 +1,4 @@
-import { Role } from '@/api/client.schemas.ts';
+import { Role, TeamMemberDto, TeamMemberType } from '@/api/client.schemas.ts';
 import * as z from 'zod';
 
 export const EMPLOYEE_ROLES = [
@@ -9,3 +9,13 @@ export const EMPLOYEE_ROLES = [
 ] as const;
 
 export const roleSchema = z.enum(Object.values(Role) as [Role, ...Role[]]);
+
+export const rolesBlockedReason = (member: TeamMemberDto, canManageOwners: boolean): string | null => {
+    if (member.type === TeamMemberType.Invitation) {
+        return "You can't manage roles for invitations. Cancel this invitation and send a new one with the desired roles.";
+    }
+    if (member.isCurrentUser && !canManageOwners) {
+        return "You can't change your own roles";
+    }
+    return null;
+};

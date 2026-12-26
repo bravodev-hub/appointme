@@ -1,5 +1,6 @@
 import { EditEmployeeRolesDialog } from './edit-employee-roles-dialog';
 import { removalBlockedReason } from './removal';
+import { rolesBlockedReason } from './roles';
 import { TeamMemberDto, TeamMemberType } from '@/api/client.schemas.ts';
 import { useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
@@ -37,6 +38,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const isInvitation = row.original.type === TeamMemberType.Invitation;
     const canRemove = isInvitation ? canCancelInvitation : canRemoveEmployee;
     const hasAnyAction = canUpdateRoles || (isInvitation && canResend) || canRemove;
+    const rolesBlocked = rolesBlockedReason(row.original, canManageOwners);
     const removalBlocked = removalBlockedReason(row.original, canManageOwners);
 
     if (!hasAnyAction) return null;
@@ -107,7 +109,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
                     <Tooltip>
                         <TooltipTrigger render={<span className='inline-block w-full' />}>
                             <DropdownMenuItem
-                                disabled={isInvitation}
+                                disabled={rolesBlocked !== null}
                                 onClick={async () => {
                                     await modalDialog.open(props => (
                                         <EditEmployeeRolesDialog {...props} employee={row.original} />
@@ -117,10 +119,9 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
                                 Manage roles
                             </DropdownMenuItem>
                         </TooltipTrigger>
-                        {isInvitation && (
+                        {rolesBlocked && (
                             <TooltipContent side='left' className='max-w-56'>
-                                You can't manage roles for invitations. Cancel this invitation and send a new one with
-                                the desired roles.
+                                {rolesBlocked}
                             </TooltipContent>
                         )}
                     </Tooltip>

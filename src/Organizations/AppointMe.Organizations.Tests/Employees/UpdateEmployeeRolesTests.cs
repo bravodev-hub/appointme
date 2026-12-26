@@ -9,6 +9,8 @@ namespace AppointMe.Organizations.Tests.Employees;
 
 public class UpdateEmployeeRolesTests
 {
+    private static readonly UserId Colleague = new(Guid.NewGuid());
+
     private static Employee EmployeeWithRoles(params Role[] roles) => new()
     {
         Id = new EmployeeId(Guid.NewGuid()),
@@ -27,7 +29,7 @@ public class UpdateEmployeeRolesTests
         var employee = EmployeeWithRoles(Role.Owner, Role.Manager);
 
         var act = () => employee.UpdateRoles(new HashSet<Role> { Role.Manager }, new HashSet<Role> { Role.Owner },
-            canManageSystemRoles: true);
+            canManageSystemRoles: true, changedBy: Colleague);
 
         Assert.Throws<ValidationException>(act);
     }
@@ -38,7 +40,7 @@ public class UpdateEmployeeRolesTests
         var employee = EmployeeWithRoles(Role.Owner, Role.Staff);
 
         employee.UpdateRoles(new HashSet<Role> { Role.Owner, Role.Manager }, new HashSet<Role> { Role.Owner },
-            canManageSystemRoles: false);
+            canManageSystemRoles: false, changedBy: Colleague);
 
         Assert.Equivalent(new[] { Role.Owner, Role.Manager }, employee.Roles, strict: true);
         Assert.Contains(employee.Events, @event => @event is EmployeeRolesUpdated);
@@ -49,7 +51,7 @@ public class UpdateEmployeeRolesTests
     {
         var employee = EmployeeWithRoles(Role.Owner, Role.Staff);
 
-        employee.UpdateRoles(new HashSet<Role> { Role.Staff }, new HashSet<Role>(), canManageSystemRoles: true);
+        employee.UpdateRoles(new HashSet<Role> { Role.Staff }, new HashSet<Role>(), canManageSystemRoles: true, changedBy: Colleague);
 
         Assert.Equivalent(new[] { Role.Staff }, employee.Roles, strict: true);
     }
@@ -60,7 +62,7 @@ public class UpdateEmployeeRolesTests
         var employee = EmployeeWithRoles(Role.Staff);
 
         var act = () => employee.UpdateRoles(new HashSet<Role>(), new HashSet<Role> { Role.Owner },
-            canManageSystemRoles: false);
+            canManageSystemRoles: false, changedBy: Colleague);
 
         Assert.Throws<ValidationException>(act);
     }
@@ -71,7 +73,7 @@ public class UpdateEmployeeRolesTests
         var employee = EmployeeWithRoles(Role.Manager);
 
         var act = () => employee.UpdateRoles(new HashSet<Role> { Role.Owner, Role.Manager }, new HashSet<Role>(),
-            canManageSystemRoles: false);
+            canManageSystemRoles: false, changedBy: Colleague);
 
         Assert.Throws<ValidationException>(act);
     }
@@ -82,7 +84,7 @@ public class UpdateEmployeeRolesTests
         var employee = EmployeeWithRoles(Role.Manager);
 
         employee.UpdateRoles(new HashSet<Role> { Role.Owner, Role.Manager }, new HashSet<Role>(),
-            canManageSystemRoles: true);
+            canManageSystemRoles: true, changedBy: Colleague);
 
         Assert.Equivalent(new[] { Role.Owner, Role.Manager }, employee.Roles, strict: true);
         Assert.Contains(employee.Events, @event => @event is EmployeeRolesUpdated);
@@ -94,7 +96,7 @@ public class UpdateEmployeeRolesTests
         var employee = EmployeeWithRoles(Role.Owner, Role.Staff);
 
         var act = () => employee.UpdateRoles(new HashSet<Role> { Role.Staff }, new HashSet<Role>(),
-            canManageSystemRoles: false);
+            canManageSystemRoles: false, changedBy: Colleague);
 
         Assert.Throws<ValidationException>(act);
     }
@@ -106,7 +108,7 @@ public class UpdateEmployeeRolesTests
 
         try
         {
-            employee.UpdateRoles(new HashSet<Role> { Role.Owner }, new HashSet<Role>(), canManageSystemRoles: false);
+            employee.UpdateRoles(new HashSet<Role> { Role.Owner }, new HashSet<Role>(), canManageSystemRoles: false, changedBy: Colleague);
         }
         catch (ValidationException)
         {
@@ -114,5 +116,28 @@ public class UpdateEmployeeRolesTests
 
         Assert.Equivalent(new[] { Role.Manager }, employee.Roles, strict: true);
         Assert.DoesNotContain(employee.Events, @event => @event is EmployeeRolesUpdated);
+    }
+
+    [Fact]
+    public void should_refuse_changing_your_own_roles()
+    {
+        var employee = EmployeeWithRoles(Role.Receptionist);
+
+        var act = () => employee.UpdateRoles(new HashSet<Role> { Role.Manager }, new HashSet<Role>(),
+            canManageSystemRoles: false, changedBy: employee.UserId);
+
+        Assert.Throws<ValidationException>(act);
+        Assert.Equivalent(new[] { Role.Receptionist }, employee.Roles, strict: true);
+    }
+
+    [Fact]
+    public void should_allow_an_owner_to_change_their_own_roles()
+    {
+        var owner = EmployeeWithRoles(Role.Owner, Role.Staff);
+
+        owner.UpdateRoles(new HashSet<Role> { Role.Owner }, new HashSet<Role> { Role.Owner },
+            canManageSystemRoles: true, changedBy: owner.UserId);
+
+        Assert.Equivalent(new[] { Role.Owner }, owner.Roles, strict: true);
     }
 }

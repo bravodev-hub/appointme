@@ -1,4 +1,5 @@
 using AppointMe.Organizations.Contracts.Employees.Events;
+using AppointMe.Shared.Users;
 
 namespace AppointMe.Organizations.Employees.UpdateEmployeeRoles;
 
@@ -6,8 +7,14 @@ public static class UpdateEmployeeRoles
 {
     extension(Employee employee)
     {
-        public void UpdateRoles(IReadOnlySet<Role> roles, IReadOnlySet<Role> lockedRoles, bool canManageSystemRoles)
+        public void UpdateRoles(IReadOnlySet<Role> roles, IReadOnlySet<Role> lockedRoles, bool canManageSystemRoles,
+            UserId? changedBy)
         {
+            if (changedBy == employee.UserId && !canManageSystemRoles)
+            {
+                throw new ValidationException("You cannot change your own roles.");
+            }
+
             if (roles.Count == 0)
             {
                 throw new ValidationException("At least one role is required.");
