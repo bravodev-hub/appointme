@@ -1,6 +1,7 @@
 using AppointMe.Api.MultiTenancy;
 using AppointMe.Shared.Companies;
 using AppointMe.Shared.Companies.Detection;
+using AppointMe.Shared.Domain.Errors;
 using AppointMe.Shared.Endpoints;
 using Microsoft.AspNetCore.Http;
 using Wolverine;
@@ -38,25 +39,16 @@ public class CompanyResolutionMiddlewareTests
     }
 
     [Fact]
-    public async Task should_leave_the_current_company_unresolved_outside_a_handler()
+    public async Task should_not_give_the_company_to_code_outside_a_handler()
     {
-        var currentCompany = new CurrentCompany();
-        CompanyResolution? duringRequest = null;
+        await HandleRequest(requested: Company, endpointMetadata: []);
 
-        await HandleRequest(requested: Company, endpointMetadata: [], onRequest: () => duringRequest = currentCompany.Resolution);
-
-        Assert.IsType<UnresolvedCompany>(duringRequest?.Value);
+        Assert.Throws<AccessDeniedException>(() => _bus.RequireCompanyId());
     }
 
-    private async Task HandleRequest(CompanyId? requested, object[] endpointMetadata, Action? onRequest = null)
+    private async Task HandleRequest(CompanyId? requested, object[] endpointMetadata)
     {
-        var middleware = new CompanyResolutionMiddleware(
-            _ =>
-            {
-                onRequest?.Invoke();
-                return Task.CompletedTask;
-            },
-            [new FixedCompanyDetection(requested)]);
+        var middleware = new CompanyResolutionMiddleware(_ => Task.CompletedTask, [new FixedCompanyDetection(requested)]);
 
         var httpContext = new DefaultHttpContext();
         httpContext.SetEndpoint(new Endpoint(_ => Task.CompletedTask,

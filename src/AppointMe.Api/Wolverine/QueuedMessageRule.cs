@@ -1,7 +1,7 @@
 using Wolverine;
 using Wolverine.Runtime.Agents;
 
-namespace AppointMe.Api.Wolverine.HandlerContext;
+namespace AppointMe.Api.Wolverine;
 
 /// <summary>
 /// The queue keeps the company of a message, but not its user. So only a message sent as the system can go there, and a

@@ -1,9 +1,10 @@
+using AppointMe.Api.Authentication;
 using Microsoft.AspNetCore.Authorization;
 
 namespace AppointMe.Api.Authorization;
 
 public sealed class SuperAdminAuthorizationHandler(
-    IIdentityResolver identityResolver,
+    HttpIdentityResolver httpIdentityResolver,
     SuperAdminRegistry registry
 ) : AuthorizationHandler<SuperAdminRequirement>
 {
@@ -11,7 +12,7 @@ public sealed class SuperAdminAuthorizationHandler(
         AuthorizationHandlerContext context,
         SuperAdminRequirement requirement)
     {
-        var identity = await identityResolver.Resolve(CancellationToken.None);
+        var identity = await httpIdentityResolver.Resolve(CancellationToken.None);
 
         if (identity is UserIdentity user && registry.IsSuperAdmin(user.Email.Value))
         {

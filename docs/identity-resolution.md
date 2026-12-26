@@ -7,7 +7,7 @@ So it helps to split the concept into two abstractions.
 **Identity — who are you?**
 
 ```csharp
-public union Identity(AnonymousIdentity, SystemIdentity, UserIdentity);
+public union Identity(AnonymousIdentity, UserIdentity, SystemIdentity);
 ```
 
 A C# 15 union is a closed set of case types: any of the three records converts implicitly to `Identity`, and the compiler knows the full set, so a `switch` over an identity needs no default arm.
@@ -33,7 +33,7 @@ public sealed record AnonymousIdentity;
 **Principal — what are you allowed to do?**
 
 ```csharp
-public union Principal(AnonymousPrincipal, SystemPrincipal, MemberPrincipal, UserPrincipal)
+public union Principal(AnonymousPrincipal, UserPrincipal, MemberPrincipal, SystemPrincipal)
 {
     public bool HasRole(Role role) => this switch
     {
@@ -150,22 +150,23 @@ In part 1 we established the shape of the problem: handlers want `Identity` and 
 
 ## The resolvers
 
-At the center are two resolvers. The first, `IIdentityResolver`, finds out who made the HTTP request; we'll look inside it in a moment. The second turns an identity into a principal, and this is where the execution contexts converge into a single decision:
+At the center are two resolvers. The first, `HttpIdentityResolver`, finds out who made the HTTP request; we'll look inside it in a moment. The second turns an identity into a principal, and this is where the execution contexts converge into a single decision:
 
 ```csharp
-public sealed class CurrentPrincipalResolver(
-    ICurrentCompany currentCompany,
+public sealed class PrincipalResolver(
     MemberPrincipalFactory memberPrincipalFactory
-) : ICurrentPrincipalResolver
+) : IPrincipalResolver
 {
-    public async ValueTask<Principal> Resolve(Identity identity, CancellationToken cancellationToken)
+    public async ValueTask<Principal> Resolve(CompanyResolution company, Identity identity,
+        CancellationToken cancellationToken)
     {
         return identity switch
         {
             AnonymousIdentity => new AnonymousPrincipal(),
             SystemIdentity => new SystemPrincipal(),
-            UserIdentity when currentCompany.Resolution is WithoutCompany => new UserPrincipal(),
-            UserIdentity user => await memberPrincipalFactory.Create(user, cancellationToken),
+            UserIdentity user when company is ResolvedCompany resolved =>
+                await memberPrincipalFactory.Create(user, resolved.CompanyId, cancellationToken),
+            UserIdentity => new UserPrincipal(),
         };
     }
 }
@@ -189,7 +190,7 @@ On the HTTP path, identity is built from the incoming `ClaimsPrincipal`:
 public sealed class HttpIdentityResolver(
     IHttpContextAccessor httpContextAccessor,
     IUserIdentityRegistry userIdentityRegistry
-) : IIdentityResolver
+)
 {
     public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
     {
@@ -218,16 +219,13 @@ Two things worth noting. `ToAuthenticatedUser()` reads the provider's normalized
 ```csharp
 public class MemberPrincipalFactory(
     OrganizationsDbContext dbContext,
-    ICurrentCompany currentCompany,
     PermissionResolver permissionResolver,
     RolePermissionOverridesCache permissionOverridesCache)
 {
-    public async ValueTask<MemberPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
+    public async ValueTask<MemberPrincipal> Create(UserIdentity user, CompanyId companyId, CancellationToken cancellationToken)
     {
-        var companyId = currentCompany.RequireCompanyId();
-
         var roles = await dbContext.Employees
-            .Where(employee => employee.UserId == user.Id)
+            .Where(employee => employee.UserId == user.Id && employee.CompanyId == companyId)
             .Select(employee => employee.Roles)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -261,13 +259,13 @@ So resolution gets wired into each entry point, *ahead* of the handler. Four con
 
 ```csharp
 public sealed class RegisteredUserAuthorizationHandler(
-    IIdentityResolver identityResolver
+    HttpIdentityResolver httpIdentityResolver
 ) : AuthorizationHandler<RegisteredUserRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
         RegisteredUserRequirement requirement)
     {
-        var identity = await identityResolver.Resolve(CancellationToken.None);
+        var identity = await httpIdentityResolver.Resolve(CancellationToken.None);
 
         if (identity is UserIdentity)
         {
@@ -284,58 +282,58 @@ Note that this handler only resolves *identity*, and only to **gate** the endpoi
 ## Seam 2 — Wolverine, via a handler policy
 
 ```csharp
-public class IdentityContextPolicy : IHandlerPolicy
+public class IdentityPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
         foreach (var chain in chains)
         {
             chain.Middleware.Add(
-                new MethodCall(typeof(IdentityContextBehavior), nameof(IdentityContextBehavior.Load)));
+                new MethodCall(typeof(IdentityBehavior), nameof(IdentityBehavior.LoadAsync)));
         }
     }
 }
 
-public static class IdentityContextBehavior
+public static class IdentityBehavior
 {
-    public static async Task<Identity> Load(Envelope envelope, IIdentityResolver identityResolver,
+    public static async Task<Identity> LoadAsync(Envelope envelope, HttpIdentityResolver httpIdentityResolver,
         CancellationToken cancellationToken)
     {
         return SystemCaller.Sent(envelope)
             ? new SystemIdentity()
-            : await identityResolver.Resolve(cancellationToken);
+            : await httpIdentityResolver.Resolve(cancellationToken);
     }
 }
 ```
 
-At code-generation time, Wolverine puts the `Load` step in front of every handler and threads its return value down the chain, so the handler can take `Identity` as a parameter and it's simply there. The step asks the message first: one that was sent as the system says so in a header, and the next two seams are about who sets it. Any other message runs for whoever made the HTTP request.
+At code-generation time, Wolverine puts the `LoadAsync` step in front of every handler and threads its return value down the chain, so the handler can take `Identity` as a parameter and it's simply there. The step asks the message first: one that was sent as the system says so in a header, and the next two seams are about who sets it. Any other message runs for whoever made the HTTP request.
 
 Identity is only half of what `DeleteEmployeeCommandHandler` asked for back in part 1 — it also takes `Principal`. That's wired by a second policy:
 
 ```csharp
-public class PrincipalContextPolicy : IHandlerPolicy
+public class PrincipalPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
         foreach (var chain in chains)
         {
-            chain.Middleware.Add(new MethodCall(typeof(PrincipalContextBehavior),
-                nameof(PrincipalContextBehavior.LoadAsync)));
+            chain.Middleware.Add(new MethodCall(typeof(PrincipalBehavior),
+                nameof(PrincipalBehavior.LoadAsync)));
         }
     }
 }
 
-public static class PrincipalContextBehavior
+public static class PrincipalBehavior
 {
-    public static async Task<Principal> LoadAsync(Identity identity, ICurrentCompany currentCompany,
-        ICurrentPrincipalResolver principalResolver, CancellationToken cancellationToken)
+    public static async Task<Principal> LoadAsync(CompanyResolution company, Identity identity,
+        IPrincipalResolver principalResolver, CancellationToken cancellationToken)
     {
-        var principal = await principalResolver.Resolve(identity, cancellationToken);
+        var principal = await principalResolver.Resolve(company, identity, cancellationToken);
 
-        switch (currentCompany.Resolution)
+        switch (company)
         {
-            case ResolvedCompany company:
-                principal.RequireAccessTo(company.CompanyId);
+            case ResolvedCompany resolved:
+                principal.RequireAccessTo(resolved.CompanyId);
                 break;
             case WithoutCompany:
                 break;
@@ -348,9 +346,9 @@ public static class PrincipalContextBehavior
 }
 ```
 
-It takes the `Identity` that the first step returned. And every handler gets this middleware, whether or not it takes a `Principal`, because it also checks that the caller may act for the company. If only the handlers that take a `Principal` were checked, one that takes just a `CompanyId` would trust whatever company the request names.
+It takes what the steps before it returned: the `Identity`, and the company that the message is for, which `CompanyPolicy` reads from the message in the same way. And every handler gets this middleware, whether or not it takes a `Principal`, because it also checks that the caller may act for the company. If only the handlers that take a `Principal` were checked, one that takes just a `CompanyId` would trust whatever company the request names.
 
-The behavior delegates to the `CurrentPrincipalResolver` we built at the start of this part — which is what finally gives that resolver its entry point.
+The behavior delegates to the `PrincipalResolver` we built at the start of this part — which is what finally gives that resolver its entry point.
 
 This is the "magic" part of Wolverine in both good and bad senses.
 
@@ -372,7 +370,7 @@ public sealed class AttendeeReconciliationJob(BookingDbContext dbContext, IMessa
 }
 ```
 
-`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. `IdentityContextBehavior` turns the header into a `SystemIdentity`, and that becomes a `SystemPrincipal`, without asking `HttpIdentityResolver` and without a database query.
+`InvokeAsSystem` puts two things on the message's envelope: the company, as its tenant id, and a `caller: system` header. A job whose command covers all companies at once calls `InvokeAsSystemWithoutCompany`. `IdentityBehavior` turns the header into a `SystemIdentity`, and that becomes a `SystemPrincipal`, without asking `HttpIdentityResolver` and without a database query.
 
 A Hangfire filter could make every job the system in one place. But then the rights would come from the scheduler, out of sight of the job's own code. Here you can read them in the line that uses them.
 

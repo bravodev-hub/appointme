@@ -5,16 +5,13 @@ namespace AppointMe.Organizations.Infrastructure;
 
 public class MemberPrincipalFactory(
     OrganizationsDbContext dbContext,
-    ICurrentCompany currentCompany,
     PermissionResolver permissionResolver,
     RolePermissionOverridesCache permissionOverridesCache)
 {
-    public async ValueTask<MemberPrincipal> Create(UserIdentity user, CancellationToken cancellationToken)
+    public async ValueTask<MemberPrincipal> Create(UserIdentity user, CompanyId companyId, CancellationToken cancellationToken)
     {
-        var companyId = currentCompany.RequireCompanyId();
-
         var roles = await dbContext.Employees
-            .Where(employee => employee.UserId == user.Id)
+            .Where(employee => employee.UserId == user.Id && employee.CompanyId == companyId)
             .Select(employee => employee.Roles)
             .SingleOrDefaultAsync(cancellationToken);
 

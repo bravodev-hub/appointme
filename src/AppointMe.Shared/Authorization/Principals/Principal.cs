@@ -4,7 +4,7 @@ using AppointMe.Shared.Companies;
 
 namespace AppointMe.Shared.Authorization.Principals;
 
-public union Principal(AnonymousPrincipal, SystemPrincipal, MemberPrincipal, UserPrincipal)
+public union Principal(AnonymousPrincipal, UserPrincipal, MemberPrincipal, SystemPrincipal)
 {
     public bool HasRole(Role role) => this switch
     {

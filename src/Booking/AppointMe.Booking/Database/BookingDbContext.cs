@@ -5,7 +5,7 @@ using AppointMe.Booking.ServiceProviders;
 
 namespace AppointMe.Booking.Database;
 
-public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options, ICurrentCompany currentCompany)
+public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options, IMessageContext messageContext)
     : DbContext(options)
 {
     public const string Schema = "booking";
@@ -22,14 +22,14 @@ public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options,
         modelBuilder.ApplyConfigurationsFromAssembly(Infrastructure.BookingModuleAssembly.Instance);
 
         modelBuilder.Entity<Appointment>()
-            .HasQueryFilter(BookingFilters.CompanyId, appointment => appointment.CompanyId == currentCompany.RequireCompanyId());
+            .HasQueryFilter(BookingFilters.CompanyId, appointment => appointment.CompanyId == messageContext.RequireCompanyId());
 
         modelBuilder.Entity<Attendee>()
             .HasQueryFilter(BookingFilters.SoftDelete, attendee => !attendee.IsDeleted)
-            .HasQueryFilter(BookingFilters.CompanyId, attendee => attendee.CompanyId == currentCompany.RequireCompanyId());
+            .HasQueryFilter(BookingFilters.CompanyId, attendee => attendee.CompanyId == messageContext.RequireCompanyId());
 
         modelBuilder.Entity<ServiceProvider>()
             .HasQueryFilter(BookingFilters.SoftDelete, provider => !provider.IsDeleted)
-            .HasQueryFilter(BookingFilters.CompanyId, provider => provider.CompanyId == currentCompany.RequireCompanyId());
+            .HasQueryFilter(BookingFilters.CompanyId, provider => provider.CompanyId == messageContext.RequireCompanyId());
     }
 }

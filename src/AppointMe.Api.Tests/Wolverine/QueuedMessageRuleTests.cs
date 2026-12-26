@@ -1,4 +1,4 @@
-using AppointMe.Api.Wolverine.HandlerContext;
+using AppointMe.Api.Wolverine;
 using AppointMe.Shared.Authorization.Principals;
 using Wolverine;
 using Wolverine.Persistence.Durability;

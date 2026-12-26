@@ -4,16 +4,16 @@ using JasperFx.CodeGeneration.Frames;
 using Wolverine.Configuration;
 using Wolverine.Runtime.Handlers;
 
-namespace AppointMe.Api.Wolverine.HandlerContext;
+namespace AppointMe.Api.Wolverine.Middleware;
 
-public class TenantContextPolicy : IHandlerPolicy
+public class IdentityPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
         foreach (var chain in chains)
         {
-            chain.Middleware.Insert(0, new MethodCall(typeof(TenantContextBehavior),
-                nameof(TenantContextBehavior.Apply)));
+            chain.Middleware.Add(
+                new MethodCall(typeof(IdentityBehavior), nameof(IdentityBehavior.LoadAsync)));
         }
     }
 }

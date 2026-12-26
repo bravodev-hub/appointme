@@ -10,7 +10,7 @@ using MessageBusExtensions = AppointMe.Shared.Companies.MessageBusExtensions;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
-public class HandlerContextTests
+public class MessagingTests
 {
     private static readonly (Type DeclaringType, string Method)[] WaysToActAsTheSystem =
     [

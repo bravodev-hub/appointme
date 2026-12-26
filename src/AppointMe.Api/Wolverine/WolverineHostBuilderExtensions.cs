@@ -1,5 +1,5 @@
 using AppointMe.Api.Demo;
-using AppointMe.Api.Wolverine.HandlerContext;
+using AppointMe.Api.Wolverine.Middleware;
 using AppointMe.Booking.Contracts.Attendees.Events;
 using AppointMe.Shared.Domain;
 using AppointMe.Shared.Domain.Errors;
@@ -55,10 +55,9 @@ public static class HostBuilderExtensions
                 // metric queries it every minute from the start and fails on a table an older Wolverine created.
                 options.AddSagaType<DemoSeedingSaga>();
 
-                options.Policies.Add<TenantContextPolicy>();
-                options.Policies.Add<IdentityContextPolicy>();
-                options.Policies.Add<PrincipalContextPolicy>();
-                options.Policies.Add<CompanyContextPolicy>();
+                options.Policies.Add<CompanyPolicy>();
+                options.Policies.Add<IdentityPolicy>();
+                options.Policies.Add<PrincipalPolicy>();
                 options.MetadataRules.Add(new QueuedMessageRule());
 
                 options.UseEntityFrameworkCoreTransactions();

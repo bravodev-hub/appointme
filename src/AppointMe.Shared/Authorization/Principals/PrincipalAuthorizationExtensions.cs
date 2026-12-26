@@ -5,25 +5,28 @@ namespace AppointMe.Shared.Authorization.Principals;
 
 public static class PrincipalAuthorizationExtensions
 {
-    public static void Require(this Principal principal, params Permission[] permissions)
+    extension(Principal principal)
     {
-        if (permissions.Length == 0)
+        public void Require(params Permission[] permissions)
         {
-            throw new ArgumentException("At least one permission must be specified.", nameof(permissions));
+            if (permissions.Length == 0)
+            {
+                throw new ArgumentException("At least one permission must be specified.", nameof(permissions));
+            }
+
+            if (!permissions.All(principal.HasPermission))
+            {
+                throw new AccessDeniedException(
+                    $"The following permissions are required: {string.Join(", ", permissions.Select(permission => permission.Code))}.");
+            }
         }
 
-        if (!permissions.All(principal.HasPermission))
+        public void RequireAccessTo(CompanyId companyId)
         {
-            throw new AccessDeniedException(
-                $"The following permissions are required: {string.Join(", ", permissions.Select(permission => permission.Code))}.");
-        }
-    }
-
-    public static void RequireAccessTo(this Principal principal, CompanyId companyId)
-    {
-        if (!principal.HasAccessTo(companyId))
-        {
-            throw new AccessDeniedException("The caller does not have access to this company.");
+            if (!principal.HasAccessTo(companyId))
+            {
+                throw new AccessDeniedException("The caller does not have access to this company.");
+            }
         }
     }
 }

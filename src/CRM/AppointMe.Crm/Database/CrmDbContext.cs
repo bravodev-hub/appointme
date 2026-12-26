@@ -3,7 +3,7 @@ using AppointMe.Crm.Customers.Database;
 
 namespace AppointMe.Crm.Database;
 
-public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, ICurrentCompany currentCompany)
+public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, IMessageContext messageContext)
     : DbContext(options)
 {
     public const string DefaultSchema = "crm";
@@ -18,6 +18,6 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, ICurren
 
         modelBuilder.Entity<Customer>()
             .HasQueryFilter(CustomerFilters.SoftDelete, customer => !customer.IsDeleted)
-            .HasQueryFilter(CustomerFilters.CompanyId, customer => customer.CompanyId == currentCompany.RequireCompanyId());
+            .HasQueryFilter(CustomerFilters.CompanyId, customer => customer.CompanyId == messageContext.RequireCompanyId());
     }
 }

@@ -179,17 +179,18 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - L-16 (`AllowedHosts: "*"`) is unchanged; the forwarded host now has its own allow-list.
 
 ### M-08 — fixed
-- **Every handler checks membership.** `PrincipalContextPolicy` loads the principal for every handler, whatever the handler takes. When there is a company, a caller who is neither a member of it nor the system gets 403.
+- **Every handler checks membership.** `PrincipalPolicy` loads the principal for every handler, whatever the handler takes. When there is a company, a caller who is neither a member of it nor the system gets 403.
 - **A request says which company it is for.** The `X-Company-Id` header names it, and an endpoint that needs none declares `.WithoutCompany()`. If neither says so, the command or query is refused with 403 before its handler runs.
 - **The company travels on the message.** `CompanyResolutionMiddleware` puts it on the messages of the request, and what a handler sends inherits it, events included. "Needs no company" has its own value, so a forgotten company can't pass for it.
-- **There is no current company outside a handler.** An endpoint that queries a `DbContext` itself, without the bus, gets 403 instead of the header's company.
+- **There is no company outside a handler.** The query filters of a `DbContext` take it from the message that the handler runs for. An endpoint that queries a `DbContext` itself, without the bus, gets 403 instead of the header's company.
 - **Work without a user says so.** Jobs and the demo-seeding saga send their messages with `InvokeAsSystem` or `AsSystem`, and events that aggregates raise are sent as the system. Architecture tests allow that only in code without a user, and keep endpoints from sending events.
 - **Only the system uses the queue.** The queue keeps a message's company but not its user, so a user's command that would go there is refused where it is sent (`QueuedMessageRule`).
 - Tests:
-  - `PrincipalContextBehaviorTests` (4), `PrincipalAuthorizationExtensionsTests` (5 of 9) and `CurrentPrincipalResolverTests` (1): who may act for a company.
-  - `CompanyResolutionMiddlewareTests` (4), `TenantContextBehaviorTests` (4), `HeaderCompanyDetectionTests` (2), `CurrentCompanyTests` (2) and `CurrentCompanyExtensionsTests` (3): which company, and the refusal when nobody said.
-  - `IdentityContextBehaviorTests` (2), `MessageBusExtensionsTests` (2), `CascadingMessageExtensionsTests` (5) and `QueuedMessageRuleTests` (4): running as the system, and what can go on the queue.
-  - `HandlerContextTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy and envelope rule is registered.
+  - `PrincipalBehaviorTests` (4), `PrincipalAuthorizationExtensionsTests` (5 of 9) and `PrincipalResolverTests` (2): who may act for a company.
+  - `CompanyResolutionMiddlewareTests` (4), `MessageCompanyExtensionsTests` (5), `CompanyResolutionExtensionsTests` (3) and `HeaderCompanyDetectionTests` (2): which company, and the refusal when nobody said.
+  - `CrmDbContextTests` (1): the company filter follows the message.
+  - `IdentityBehaviorTests` (2), `MessageBusExtensionsTests` (2), `CascadingMessageExtensionsTests` (5) and `QueuedMessageRuleTests` (4): running as the system, and what can go on the queue.
+  - `MessagingTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy and envelope rule is registered.
 - Verified with throwaway tests, through the real app and SQL Server:
   - A signed-in user asked for another company's customer count through an endpoint whose handler takes only `CompanyId`, and through one that queries the `DbContext` itself. Both returned the count before the fix, and 403 after it.
   - The app's own requests, the five recurring jobs and demo seeding (150 customers, 450 appointments) gave the same results as before.

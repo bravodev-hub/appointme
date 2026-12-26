@@ -7,7 +7,7 @@ using Identity = AppointMe.Shared.Authentication.Identity;
 public sealed class HttpIdentityResolver(
     IHttpContextAccessor httpContextAccessor,
     IUserIdentityRegistry userIdentityRegistry
-) : IIdentityResolver
+)
 {
     public async ValueTask<Identity> Resolve(CancellationToken cancellationToken)
     {
