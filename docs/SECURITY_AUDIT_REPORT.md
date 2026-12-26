@@ -189,6 +189,7 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - `PrincipalBehaviorTests` (4), `PrincipalAuthorizationExtensionsTests` (5 of 9) and `PrincipalResolverTests` (2): who may act for a company.
   - `CompanyResolutionMiddlewareTests` (4), `MessageCompanyExtensionsTests` (5), `CompanyResolutionExtensionsTests` (3) and `HeaderCompanyDetectionTests` (2): which company, and the refusal when nobody said.
   - `CrmDbContextTests` (1), `BookingDbContextTests` (3) and `OrganizationsDbContextTests` (4): the company filter follows the message.
+  - `QueryFilterTests` (2, architecture): every entity with a company has that filter.
   - `IdentityBehaviorTests` (2), `MessageBusExtensionsTests` (2), `CascadingMessageExtensionsTests` (5) and `QueuedMessageRuleTests` (4): running as the system, and what can go on the queue.
   - `MessagingTests` (4, architecture): who may send as the system, no events from endpoints, and every handler policy and envelope rule is registered.
 - Verified with throwaway tests, through the real app and SQL Server:

@@ -64,7 +64,7 @@ dotnet test src/AppointMe.Architecture.Tests   # Architecture rules only
 
 `src/AppointMe.Architecture.Tests` turns the conventions in this file into failing tests: module
 boundaries, endpoint and handler shape, where Dapper may be used and that its repositories take the
-company, value-object construction, event naming,
+company, the company filter of entities, value-object construction, event naming,
 permission declarations and the rate-limit choice of anonymous endpoints. A failure lists every offending type and says what the rule wants.
 Fix the code; do not add an exception to the test. Modules are found by convention (an assembly
 with a matching `.Contracts` assembly), so a new module is covered without editing a rule.
@@ -221,7 +221,7 @@ Customers/
 Slice rules:
 - Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`.
 - Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
-- A public method of a Dapper repository ends with `CompanyId companyId, CancellationToken cancellationToken`. EF Core reads are scoped by the `DbContext` query filter; hand-written SQL has no such net, so the signature is the guard. The test checks the signature only: the `WHERE [CompanyId] = @CompanyId` is still yours to write.
+- A public method of a Dapper repository ends with `CompanyId companyId, CancellationToken cancellationToken`. EF Core reads are scoped by the `DbContext` query filter, which every entity with a `CompanyId` must have; hand-written SQL has no such net, so the signature is the guard. The test checks the signature only: the `WHERE [CompanyId] = @CompanyId` is still yours to write.
 - Events (domain and integration) are sealed records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`). An aggregate raises them with `Raise`. A handler does not return an event: only a raised event is sent as the system.
 - A command that another project sends (the API's `DemoSeedingSaga`, another module) lives in the module's `Contracts` project under `<Feature>/Commands/`, next to `Events/`; its handler stays in the slice. Commands used only inside the module stay in their slice.
 - `AppointMe.Api` uses a module only through its `Configuration` namespace (the `Add…Module()` registration) and its `Contracts`. A module registers its own services; the API never names a module's internal type.
