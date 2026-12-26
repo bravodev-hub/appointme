@@ -28,7 +28,7 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
             .ExcludeFromDescription();
     }
 
-    private static async Task<IResult> DemoLogin(
+    internal static async Task<IResult> DemoLogin(
         HttpContext context,
         IOptions<DemoOptions> demoOptions,
         IOptions<FrontendOptions> frontendOptions,
@@ -39,6 +39,12 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
         if (!demoOptions.Value.Enabled || demoOptions.Value.User is not { } demoUser)
         {
             return TypedResults.NotFound();
+        }
+
+        // A link on another site can lead here, so it must not replace the session of somebody who is signed in.
+        if (context.User.Identity is { IsAuthenticated: true })
+        {
+            return TypedResults.Redirect(frontendOptions.Value.BaseUrl.ToString());
         }
 
         var idToken = await authenticator.AuthenticateAsync(demoUser.Email, demoUser.Password, cancellationToken);

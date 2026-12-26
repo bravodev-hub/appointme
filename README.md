@@ -189,7 +189,7 @@ That's it — you're up and running.
 
 ### Or skip sign-up: instant demo login
 
-Just want to look around? Open **https://localhost:5173/api/v1/login/demo** to log straight in as a pre-provisioned demo user (`demo@appointme.dev`) — no sign-up form, password, or email verification. It's a real OIDC login (the same one-click flow behind the [public live demo](#live-demo)), running against your local stack, that redirects you into the app; from there, complete onboarding to create your company.
+Just want to look around? Open **https://localhost:5173/api/v1/login/demo** to log straight in as a pre-provisioned demo user (`demo@appointme.dev`) — no sign-up form, password, or email verification. It's a real OIDC login (the same one-click flow behind the [public live demo](#live-demo)), running against your local stack, that redirects you into the app; from there, complete onboarding to create your company. If you're already signed in, sign out first: the link keeps your current session.
 
 Enabled out of the box in local development (`Demo:Enabled` in `appsettings.Development.json`) and inert in production — the endpoint returns 404 when disabled.
 

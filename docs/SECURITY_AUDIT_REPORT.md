@@ -22,7 +22,7 @@
 | H-01 | **High** | Anonymous signup links a victim's email to the attacker's Keycloak account, so the attacker can accept the victim's invitations into other companies | Confirmed and reproduced; **fixed** |
 | H-02 | **High** | A Manager can remove every Owner, including the primary owner, and so take over the company | Confirmed; **fixed** |
 | M-01 | Medium | UI logout gets a 400 from the antiforgery middleware, so sessions can't be ended (regression) | Confirmed and reproduced; **fixed** |
-| M-02 | Medium | Devtest: one anonymous click on demo login makes the visitor super-admin, with full Hangfire control | Confirmed (Devtest only); **partly fixed** |
+| M-02 | Medium | Devtest: one anonymous click on demo login makes the visitor super-admin, with full Hangfire control | Confirmed (Devtest only); **fixed** |
 | M-03 | Medium | No rate limiting: signup email bombing and account enumeration, invitation-resend loop, onboarding × demo seeding | Confirmed; **fixed** |
 | M-04 | Medium | Statistics endpoints accept any date range, enough to exhaust memory or CPU; `/appointments` is unpaged | Confirmed; **fixed** |
 | M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider); **fixed** in code, Devtest rollout pending |
@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-05, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
+H-01, H-02, M-01 and most of M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-04, L-05, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. The rest of M-02 was closed that day as well. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -95,19 +95,25 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - The Keycloak end-session URL carried `id_token_hint` and returned 302 to `/signout-callback-oidc`, then back to the app, which asked for sign-in again.
 - Remaining: no committed test exercises logout with the real `IAntiforgery`; the reproduction test was a throwaway.
 
-### M-02 — partly fixed
+### M-02 — fixed
 - Outside Development, the Hangfire dashboard is read-only for the public demo account (`Hangfire/HangfireDashboardAccess.cs`, wired through `IsReadOnlyFunc`).
   - Other super-admins keep full control.
   - When a demo account is public, a principal with no email claim also gets read-only.
-- Tests: `HangfireDashboardAccessTests`, 5 unit tests.
-- Not verified at runtime. The rule doesn't apply in Development, so the local stack can't show it. After the next Devtest deploy:
-  1. sign in through demo login;
-  2. open `/admin/jobs`;
-  3. check that it offers no trigger, delete or requeue actions.
-- Remaining:
-  - The demo user is still a super-admin, so it can still read the dashboard, including job arguments and failure details.
-  - Demo login is still an anonymous GET (2026-07 M1).
-  - The Devtest demo password is still committed.
+- The demo login no longer replaces a session. `GET /login/demo` sends somebody who is already signed in to the app with their own account. Before, a link on another site could move them into the public demo account, where anything they entered was visible to everyone.
+- Tests: `HangfireDashboardAccessTests`, 5 unit tests, and `DemoLoginEndpointTests`, 2 unit tests.
+- Verified in a browser, on a local copy running outside Development with Keycloak:
+
+  | Step | Before | Now |
+  |---|---|---|
+  | A signed-in user clicks a demo login link on another site | moved into the demo account | keeps their own account |
+  | A signed-out visitor clicks it | demo account | demo account |
+  | The demo user signs out | back to the sign-in page | back to the sign-in page |
+  | The demo user opens `/admin/jobs` | no trigger or delete buttons; a trigger request gets 401 | the same |
+
+- Accepted, because the demo is there for people to try:
+  - The demo user stays a super-admin on Devtest, so visitors can read the dashboard. Super-admin opens nothing else; anything added behind it later is public on Devtest too.
+  - The Devtest demo password stays in the repository, so people can sign in with it themselves.
+  - The demo login stays a GET, so one link starts the demo. A link can still sign a signed-out visitor in to the demo account.
 
 ### M-04 — fixed
 - A statistics period may cover at most about 400 buckets, so its longest length depends on the bucket size: 400 days for daily buckets (a little over a year), 2,800 days for weekly ones and 12,400 days for monthly ones. The dashboard's longest preset is a year of months.
@@ -644,8 +650,8 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | H1 (Manager grants Owner) | Fixed, no regression. **H-02 is a new path to the same takeover.** |
 | H2 (Hangfire dashboard unauthenticated) | Fixed in code. **Re-exposed on Devtest by configuration (M-02)**; now read-only for the demo account. |
 | L3 (logout CSRF) | Fixed on the server. UI logout failed with 400 (M-01); fixed 2026-12-19. |
-| L4 (no antiforgery) | Mostly fixed: no bypass found via Bearer header, content type, verb or route. Remaining: M-01 and login CSRF on demo login. |
-| M1 (anonymous GET demo login, committed password) | Open. Worse: the demo user is now super-admin (M-02). |
+| L4 (no antiforgery) | Mostly fixed: no bypass found via Bearer header, content type, verb or route. M-01 is fixed. A demo login link can still sign in a signed-out visitor; accepted (M-02). |
+| M1 (anonymous GET demo login, committed password) | Accepted for the public demo. The login no longer replaces an existing session (M-02). |
 | M2 (7-day sliding cookie) | Accepted risk, unchanged. |
 | M3 (forwarded headers) | Fixed in code (M-05). |
 | M4 (SQL network exposure) | Fixed in Bicep (M-06). |
