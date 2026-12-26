@@ -2,10 +2,10 @@ using './main.bicep'
 
 param environmentName = 'devtest'
 
-// Populated at deploy-time via az CLI --parameters sqlAdminPassword=... or via Key Vault reference.
-// Don't commit a real password here.
-param sqlAdminLogin = 'appointme_admin'
-param sqlAdminPassword = readEnvironmentVariable('SQL_ADMIN_PASSWORD', '')
+// The Microsoft Entra user or group that administers the SQL server (see infra/README.md, step 1).
+param sqlAdminName = readEnvironmentVariable('SQL_ADMIN_NAME')
+param sqlAdminObjectId = readEnvironmentVariable('SQL_ADMIN_OBJECT_ID')
+param sqlAdminType = readEnvironmentVariable('SQL_ADMIN_TYPE', 'User')
 
 // Entra External ID values, Wolverine transport, and demo flag now live in
 // src/AppointMe.Api/appsettings.<Env>.json — Bicep no longer pushes them as App Service

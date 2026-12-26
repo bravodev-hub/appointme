@@ -8,12 +8,15 @@ param environmentName string
 @description('Azure region. Default: uksouth.')
 param location string = resourceGroup().location
 
-@description('SQL admin login.')
-param sqlAdminLogin string
+@description('Name of the Microsoft Entra user or group that administers the SQL server.')
+param sqlAdminName string
 
-@description('SQL admin password.')
-@secure()
-param sqlAdminPassword string
+@description('Object ID of that user or group.')
+param sqlAdminObjectId string
+
+@description('Whether the SQL admin is a user or a group.')
+@allowed(['User', 'Group'])
+param sqlAdminType string = 'User'
 
 @description('Container image reference to deploy initially. CI updates this per-SHA.')
 param initialContainerImage string
@@ -78,8 +81,10 @@ module sql 'modules/sql.bicep' = {
     location: location
     serverName: names.sqlServer
     databaseName: names.sqlDatabase
-    administratorLogin: sqlAdminLogin
-    administratorLoginPassword: sqlAdminPassword
+    adminName: sqlAdminName
+    adminObjectId: sqlAdminObjectId
+    adminType: sqlAdminType
+    logAnalyticsWorkspaceId: logAnalytics.outputs.id
     tags: defaultTags
   }
 }
@@ -123,6 +128,15 @@ module appService 'modules/app-service.bicep' = {
     appInsightsConnectionString: appInsights.outputs.connectionString
     aspNetCoreEnvironment: environmentName == 'devtest' ? 'Devtest' : environmentName
     tags: defaultTags
+  }
+}
+
+// Separate from the sql module, because the app's addresses are known only once the app exists.
+module sqlFirewall 'modules/sql-firewall.bicep' = {
+  name: 'sql-firewall'
+  params: {
+    serverName: sql.outputs.serverName
+    allowedAddresses: appService.outputs.outboundIpAddresses
   }
 }
 

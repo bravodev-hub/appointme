@@ -102,3 +102,8 @@ output id string = webApp.id
 output name string = webApp.name
 output defaultHostname string = webApp.properties.defaultHostName
 output principalId string = webApp.identity.principalId
+
+@description('Every address the app can connect from, on any plan tier except Premium V4, which reports none.')
+output outboundIpAddresses array = empty(webApp.properties.possibleOutboundIpAddresses)
+  ? []
+  : split(webApp.properties.possibleOutboundIpAddresses, ',')

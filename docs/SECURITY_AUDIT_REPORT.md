@@ -26,7 +26,7 @@
 | M-03 | Medium | No rate limiting: signup email bombing and account enumeration, invitation-resend loop, onboarding × demo seeding | Confirmed; **fixed** |
 | M-04 | Medium | Statistics endpoints accept any date range, enough to exhaust memory or CPU; `/appointments` is unpaged | Confirmed; **fixed** |
 | M-05 | Medium | Forwarded headers, now including Host, trusted from any peer; the origin is reachable directly | Confirmed (2026-07 M3, now wider); **fixed** in code, Devtest rollout pending |
-| M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4) |
+| M-06 | Medium | SQL Server: public access plus the `0.0.0.0` rule, the app connects as server admin, no auditing | Confirmed (2026-07 M4); **fixed** in Bicep, Devtest rollout pending |
 | M-07 | Medium | Every generated project ships the same Keycloak realm secrets, including a service account with `manage-users` | Confirmed (conditional) |
 | M-08 | Medium | Company membership is checked only when a handler opts in; a company-only endpoint handler would have none | Latent; **fixed** |
 | M-09 | Medium | Release job packs the nupkg and then runs dependency code before publishing it | Plausible |
@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, and M-08 on 2026-12-25. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06 on 2026-12-26. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -177,6 +177,18 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
   - Decide Devtest's hosting: B1 with the custom domain on App Service, or no custom domain.
   - Then check the client IP Devtest sees, and decide on the signup cap across all clients (M-03): remove it, or make it a setting.
   - L-16 (`AllowedHosts: "*"`) is unchanged; the forwarded host now has its own allow-list.
+
+### M-06 — fixed in Bicep; Devtest rollout pending
+- **No password.** The app signs in with its managed identity (`Microsoft.Data.SqlClient.Extensions.Azure`), and a new server accepts only Microsoft Entra sign-ins. The SQL admin login and its password are gone from the Bicep.
+- **Fewer rights.** The app's database user can read, write and change tables and run procedures in its own database, and nothing else on the server. `infra/README.md` creates it.
+- **Smaller firewall.** `modules/sql-firewall.bicep` allows the app's outbound addresses instead of all of Azure. Other App Service customers can share those addresses; only a private endpoint (B1 and above) closes the server.
+- **Audit log.** Sign-ins and changes to users, rights and tables go to Log Analytics. Queries don't, because they would carry customer data into the logs.
+- Test (1): `DatabaseSignInTests`, the package that provides the sign-in is there.
+- Verified on SQL Server: with those rights the app gives the same results as with `db_owner`, and can't create logins, reach other databases or raise its own rights.
+- **Still to do:** roll it out on Devtest, in the order `infra/README.md` gives ("Moving an existing environment off the SQL password"). Neither the sign-in nor the new Bicep has run on Azure yet.
+- Not done:
+  - No separate identity for migrations. The app migrates at startup, so its user can change tables.
+  - No Microsoft Defender for SQL, which costs extra. The audit log shows who did what, but nothing raises an alert on an SQL injection.
 
 ### M-08 — fixed
 - **Every handler checks membership.** `PrincipalPolicy` loads the principal for every handler, whatever the handler takes. When there is a company, a caller who is neither a member of it nor the system gets 403.
@@ -475,7 +487,7 @@ Not exploitable today. Inventory: 32 endpoints, 49 handler methods.
 | M1 (anonymous GET demo login, committed password) | Open. Worse: the demo user is now super-admin (M-02). |
 | M2 (7-day sliding cookie) | Accepted risk, unchanged. |
 | M3 (forwarded headers) | Fixed in code (M-05). |
-| M4 (SQL network exposure) | Open, plus server-admin connection (M-06). |
+| M4 (SQL network exposure) | Fixed in Bicep (M-06). |
 | M5 (permission cache) | Open (L-04). |
 | L2 (committed secrets) | Open. `appsettings.Devtest.json` is now withheld from the package, but the local realm and client secrets ship to every generated project (M-07). |
 | L9 (`AllowedHosts`) | Open (L-16). |

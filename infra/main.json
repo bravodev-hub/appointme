@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "3972836802996325144"
+      "templateHash": "3420680860790985003"
     }
   },
   "parameters": {
@@ -24,16 +24,27 @@
         "description": "Azure region. Default: uksouth."
       }
     },
-    "sqlAdminLogin": {
+    "sqlAdminName": {
       "type": "string",
       "metadata": {
-        "description": "SQL admin login."
+        "description": "Name of the Microsoft Entra user or group that administers the SQL server."
       }
     },
-    "sqlAdminPassword": {
-      "type": "securestring",
+    "sqlAdminObjectId": {
+      "type": "string",
       "metadata": {
-        "description": "SQL admin password."
+        "description": "Object ID of that user or group."
+      }
+    },
+    "sqlAdminType": {
+      "type": "string",
+      "defaultValue": "User",
+      "allowedValues": [
+        "User",
+        "Group"
+      ],
+      "metadata": {
+        "description": "Whether the SQL admin is a user or a group."
       }
     },
     "initialContainerImage": {
@@ -383,11 +394,17 @@
           "databaseName": {
             "value": "[variables('names').sqlDatabase]"
           },
-          "administratorLogin": {
-            "value": "[parameters('sqlAdminLogin')]"
+          "adminName": {
+            "value": "[parameters('sqlAdminName')]"
           },
-          "administratorLoginPassword": {
-            "value": "[parameters('sqlAdminPassword')]"
+          "adminObjectId": {
+            "value": "[parameters('sqlAdminObjectId')]"
+          },
+          "adminType": {
+            "value": "[parameters('sqlAdminType')]"
+          },
+          "logAnalyticsWorkspaceId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'log-analytics'), '2025-04-01').outputs.id.value]"
           },
           "tags": {
             "value": "[variables('defaultTags')]"
@@ -400,7 +417,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "12619071026776977351"
+              "templateHash": "16809292841014471195"
             }
           },
           "parameters": {
@@ -422,16 +439,32 @@
                 "description": "Database name."
               }
             },
-            "administratorLogin": {
+            "adminName": {
               "type": "string",
               "metadata": {
-                "description": "SQL admin login."
+                "description": "Name of the Microsoft Entra user or group that administers the server."
               }
             },
-            "administratorLoginPassword": {
-              "type": "securestring",
+            "adminObjectId": {
+              "type": "string",
               "metadata": {
-                "description": "SQL admin password."
+                "description": "Object ID of that user or group."
+              }
+            },
+            "adminType": {
+              "type": "string",
+              "allowedValues": [
+                "User",
+                "Group"
+              ],
+              "metadata": {
+                "description": "Whether the admin is a user or a group."
+              }
+            },
+            "logAnalyticsWorkspaceId": {
+              "type": "string",
+              "metadata": {
+                "description": "Log Analytics workspace that receives the audit log."
               }
             },
             "tags": {
@@ -460,8 +493,14 @@
               "location": "[parameters('location')]",
               "tags": "[parameters('tags')]",
               "properties": {
-                "administratorLogin": "[parameters('administratorLogin')]",
-                "administratorLoginPassword": "[parameters('administratorLoginPassword')]",
+                "administrators": {
+                  "administratorType": "ActiveDirectory",
+                  "azureADOnlyAuthentication": true,
+                  "login": "[parameters('adminName')]",
+                  "sid": "[parameters('adminObjectId')]",
+                  "principalType": "[parameters('adminType')]",
+                  "tenantId": "[subscription().tenantId]"
+                },
                 "version": "12.0",
                 "publicNetworkAccess": "Enabled",
                 "minimalTlsVersion": "1.2"
@@ -483,15 +522,52 @@
               ]
             },
             {
-              "type": "Microsoft.Sql/servers/firewallRules",
+              "type": "Microsoft.Sql/servers/auditingSettings",
               "apiVersion": "2023-08-01-preview",
-              "name": "[format('{0}/{1}', parameters('serverName'), 'AllowAllAzureServices')]",
+              "name": "[format('{0}/{1}', parameters('serverName'), 'default')]",
               "properties": {
-                "startIpAddress": "0.0.0.0",
-                "endIpAddress": "0.0.0.0"
+                "state": "Enabled",
+                "isAzureMonitorTargetEnabled": true,
+                "auditActionsAndGroups": [
+                  "SUCCESSFUL_DATABASE_AUTHENTICATION_GROUP",
+                  "FAILED_DATABASE_AUTHENTICATION_GROUP",
+                  "DATABASE_PRINCIPAL_CHANGE_GROUP",
+                  "DATABASE_ROLE_MEMBER_CHANGE_GROUP",
+                  "DATABASE_PERMISSION_CHANGE_GROUP",
+                  "SCHEMA_OBJECT_PERMISSION_CHANGE_GROUP",
+                  "SCHEMA_OBJECT_CHANGE_GROUP"
+                ]
               },
               "dependsOn": [
                 "[resourceId('Microsoft.Sql/servers', parameters('serverName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Sql/servers/databases",
+              "apiVersion": "2023-08-01-preview",
+              "name": "[format('{0}/{1}', parameters('serverName'), 'master')]",
+              "location": "[parameters('location')]",
+              "properties": {},
+              "dependsOn": [
+                "[resourceId('Microsoft.Sql/servers', parameters('serverName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.Sql/servers/databases', parameters('serverName'), 'master')]",
+              "name": "sql-audit",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsWorkspaceId')]",
+                "logs": [
+                  {
+                    "category": "SQLSecurityAuditEvents",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Sql/servers/databases', parameters('serverName'), 'master')]"
               ]
             }
           ],
@@ -510,7 +586,10 @@
             }
           }
         }
-      }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'log-analytics')]"
+      ]
     },
     {
       "type": "Microsoft.Resources/deployments",
@@ -854,7 +933,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.43.8.12551",
-              "templateHash": "9659764085371020570"
+              "templateHash": "7011013244475945130"
             }
           },
           "parameters": {
@@ -1016,6 +1095,13 @@
             "principalId": {
               "type": "string",
               "value": "[reference(resourceId('Microsoft.Web/sites', parameters('name')), '2023-12-01', 'full').identity.principalId]"
+            },
+            "outboundIpAddresses": {
+              "type": "array",
+              "metadata": {
+                "description": "Every address the app can connect from, on any plan tier except Premium V4, which reports none."
+              },
+              "value": "[if(empty(reference(resourceId('Microsoft.Web/sites', parameters('name')), '2023-12-01').possibleOutboundIpAddresses), createArray(), split(reference(resourceId('Microsoft.Web/sites', parameters('name')), '2023-12-01').possibleOutboundIpAddresses, ','))]"
             }
           }
         }
@@ -1025,6 +1111,69 @@
         "[resourceId('Microsoft.Resources/deployments', 'app-service-plan')]",
         "[resourceId('Microsoft.Resources/deployments', 'key-vault')]",
         "[resourceId('Microsoft.Resources/deployments', 'container-registry')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "sql-firewall",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "serverName": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sql'), '2025-04-01').outputs.serverName.value]"
+          },
+          "allowedAddresses": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service'), '2025-04-01').outputs.outboundIpAddresses.value]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.43.8.12551",
+              "templateHash": "1053714951815090124"
+            }
+          },
+          "parameters": {
+            "serverName": {
+              "type": "string",
+              "metadata": {
+                "description": "Logical SQL Server name."
+              }
+            },
+            "allowedAddresses": {
+              "type": "array",
+              "metadata": {
+                "description": "IPv4 addresses that may connect."
+              }
+            }
+          },
+          "resources": [
+            {
+              "copy": {
+                "name": "rules",
+                "count": "[length(parameters('allowedAddresses'))]"
+              },
+              "type": "Microsoft.Sql/servers/firewallRules",
+              "apiVersion": "2023-08-01-preview",
+              "name": "[format('{0}/{1}', parameters('serverName'), format('app-service-{0}', copyIndex()))]",
+              "properties": {
+                "startIpAddress": "[parameters('allowedAddresses')[copyIndex()]]",
+                "endIpAddress": "[parameters('allowedAddresses')[copyIndex()]]"
+              }
+            }
+          ]
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'app-service')]",
+        "[resourceId('Microsoft.Resources/deployments', 'sql')]"
       ]
     },
     {

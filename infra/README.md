@@ -18,7 +18,8 @@ Service plan is free; SQL is the smallest paid tier):
 | `modules/log-analytics.bicep`   | Log Analytics workspace (PerGB2018, 30-day retention, 0.5 GB/day ingestion cap) |
 | `modules/app-insights.bicep`    | Workspace-linked Application Insights                       |
 | `modules/key-vault.bicep`       | Key Vault (RBAC mode, standard tier, soft-delete on)        |
-| `modules/sql.bicep`             | Azure SQL Server + database (`Basic`) + `Allow Azure services` firewall rule |
+| `modules/sql.bicep`             | Azure SQL Server without password sign-in + database (`Basic`) + audit log to Log Analytics |
+| `modules/sql-firewall.bicep`    | SQL firewall rules for the app's outbound addresses, and nothing else |
 | `modules/container-registry.bicep` | Azure Container Registry (Basic)                          |
 | `modules/storage.bicep`         | Storage Account + private blob container `data-protection-keys` |
 | `modules/app-service-plan.bicep` | Linux App Service Plan (F1, free)                          |
@@ -50,8 +51,11 @@ when exhausted). Fine for demos; move to B1+ when that hurts.
 # Resource group — pick your region
 az group create --name rg-appointme-devtest --location westeurope
 
-# SQL admin password via env var (never commit real values)
-export SQL_ADMIN_PASSWORD='<a-strong-password>'
+# Who administers the SQL server. There is no password: the admin signs in with Microsoft Entra.
+export SQL_ADMIN_NAME=$(az ad signed-in-user show --query userPrincipalName -o tsv)
+export SQL_ADMIN_OBJECT_ID=$(az ad signed-in-user show --query id -o tsv)
+# Better for a team: a group. Set its name and object ID instead, and:
+#   export SQL_ADMIN_TYPE=Group
 
 # Optional overrides read by main.bicepparam:
 #   INITIAL_CONTAINER_IMAGE — placeholder image for the very first deploy
@@ -110,25 +114,21 @@ The **client secret is never committed** — it lives only in Key Vault and reac
 The app signs in to SQL with its managed identity, so there is no database password to store or leak. Its user can
 change this one database and nothing else on the server.
 
-1. Make yourself, or better a group, the server's Microsoft Entra admin. Only an Entra admin can create the app's user:
+Sign in to the `appointme` database as the admin from step 1, for example with **Query editor** in the Azure portal. The
+firewall has to let your own address in for this; Query editor offers to add it. Then run:
 
-   ```bash
-   az sql server ad-admin create --resource-group rg-appointme-devtest --server <sql-server-name> \
-     --display-name '<user-or-group-name>' --object-id '<its-object-id>'
-   ```
+```sql
+CREATE USER [<app-service-name>] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_datareader ADD MEMBER [<app-service-name>];
+ALTER ROLE db_datawriter ADD MEMBER [<app-service-name>];
+ALTER ROLE db_ddladmin ADD MEMBER [<app-service-name>]; -- creates and migrates its own tables at startup
+GRANT EXECUTE TO [<app-service-name>];                  -- runs Wolverine's stored procedures
+```
 
-2. Sign in to the `appointme` database as that admin, for example with **Query editor** in the Azure portal, and run:
+Don't skip `GRANT EXECUTE`. The app starts and works without it, and fails only when Wolverine has to run one of its
+procedures.
 
-   ```sql
-   CREATE USER [<app-service-name>] FROM EXTERNAL PROVIDER;
-   ALTER ROLE db_datareader ADD MEMBER [<app-service-name>];
-   ALTER ROLE db_datawriter ADD MEMBER [<app-service-name>];
-   ALTER ROLE db_ddladmin ADD MEMBER [<app-service-name>]; -- creates and migrates its own tables at startup
-   GRANT EXECUTE TO [<app-service-name>];                  -- runs Wolverine's stored procedures
-   ```
-
-   Don't skip `GRANT EXECUTE`. The app starts and works without it, and fails only when Wolverine has to run one of its
-   procedures.
+Afterwards, delete the firewall rule for your own address.
 
 ### The secrets
 
@@ -247,6 +247,60 @@ only builds and tests.
 Verify: the run is green, and `https://<your-app-service>.azurewebsites.net`
 responds (allow a couple of minutes for the first container start).
 
+## Moving an existing environment off the SQL password
+
+Environments created before the SQL password was removed still have it, and let every Azure customer reach the server.
+Bicep can't switch them by itself. Keep to this order, because turning off password sign-in cuts off anything that still uses the password.
+
+1. Deploy a version of the app that has the `Microsoft.Data.SqlClient.Extensions.Azure` package.
+2. Set the admin, with the variables from step 1 of this guide:
+
+   ```bash
+   az sql server ad-admin create --resource-group rg-appointme-devtest --server <sql-server-name> \
+     --display-name "$SQL_ADMIN_NAME" --object-id "$SQL_ADMIN_OBJECT_ID"
+   ```
+
+3. Create [the app's database user](#the-apps-database-user).
+4. Put the new connection string in [the `AppointMeSql` secret](#the-secrets). App Service can keep the old value for up
+   to 24 hours, so make it read the new one, and restart:
+
+   ```bash
+   APP_ID=$(az webapp show --resource-group rg-appointme-devtest --name <app-service-name> --query id -o tsv)
+   az rest --method post --url "$APP_ID/config/configreferences/appsettings/refresh?api-version=2022-03-01"
+   az webapp restart --ids "$APP_ID"
+   ```
+
+   Open `/health`, then check in the `appointme` database that the old login is no longer listed:
+
+   ```sql
+   SELECT login_name, COUNT(*) AS sessions FROM sys.dm_exec_sessions GROUP BY login_name;
+   ```
+
+5. Turn off password sign-in:
+
+   ```bash
+   az sql server ad-only-auth enable --resource-group rg-appointme-devtest --name <sql-server-name>
+   ```
+
+6. Apply the Bicep (step 1 of this guide), with `INITIAL_CONTAINER_IMAGE` set to the image that is running now. It adds the app's
+   addresses to the firewall and turns on the audit log.
+7. Bicep doesn't delete the old firewall rule. Do it yourself, wait five minutes, and check `/health` again:
+
+   ```bash
+   az sql server firewall-rule delete --resource-group rg-appointme-devtest --server <sql-server-name> \
+     --name AllowAllAzureServices
+   ```
+
+## SQL firewall and audit log
+
+**Firewall.** Only the app's outbound addresses can reach the server. Other App Service customers can share them, so this
+narrows access rather than closing it; a private endpoint closes it, and needs a B1+ plan. The addresses can change when
+you move the app to another plan tier: apply the Bicep again. Premium V4 reports no addresses, so it needs the private
+endpoint.
+
+**Audit log.** Sign-ins and changes to users, rights and tables go to Log Analytics, in the `AzureDiagnostics` table with
+the category `SQLSecurityAuditEvents`. Queries are not logged, because they would carry customer data into the logs.
+
 ## Optional: custom domain
 
 **On the default F1 plan** App Service hostname bindings are unavailable, so
@@ -314,14 +368,15 @@ durability layer either way.
 When promoting beyond a demo environment:
 
 - [ ] App Service Plan → S1 or P1v3 for deployment slots and zone-redundancy
-- [ ] Azure SQL → Entra-only auth (drop the SQL login + password), enable Microsoft Defender for SQL, tune backup retention
+- [ ] Azure SQL → enable Microsoft Defender for SQL (it detects SQL injection), tune backup retention
+- [ ] Run migrations as a separate identity, so that the app's own user doesn't need `db_ddladmin`
 - [ ] Private endpoints for SQL, Storage, Key Vault, ACR (and Service Bus, if you use it)
 - [ ] VNet integration for the App Service
 - [ ] WAF (Azure Front Door or App Gateway) in front of the App Service; that's a second proxy, see [Behind a proxy](#behind-a-proxy)
 - [ ] Customer-managed keys for Storage and Key Vault
 - [ ] Custom domain + managed TLS
 - [ ] Multi-region: Front Door + paired-region App Service + SQL geo-replication
-- [ ] Tighten SQL firewall — remove "Allow Azure services" once VNet/private endpoints land
+- [ ] Set `publicNetworkAccess: 'Disabled'` on the SQL server once it has a private endpoint
 - [ ] Replace the Hangfire dashboard email allow-list with a role/permission integration once roles are projected into JWT claims
 - [ ] Set Key Vault `enablePurgeProtection: true`
 - [ ] Storage account `allowSharedKeyAccess: false` — switch Data Protection to managed identity blob access

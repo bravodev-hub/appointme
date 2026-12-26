@@ -139,8 +139,8 @@ for real by `npm run check`); `tokDollar` and `tokBrace` are `main.bicep`'s /
 (`"acrappointme${...}"` / `"acrappointme{0}{1}"`), which Azure restricts to
 lowercase alphanumeric only (no hyphens, no dots); `tokD` is the illustrative
 `"acrappointmedevtest.azurecr.io"` description string for that same ACR name,
-kept consistent with it rather than given its own style; `tokUnder` is
-`main.bicepparam`'s `appointme_admin` SQL admin login example.
+kept consistent with it rather than given its own style; `tokUnder`
+has no occurrence at the moment (it was `main.bicepparam`'s SQL admin login).
 
 This is a **closed enumeration** over these 16 followers (7 + 3 + 6 above),
 independently measured with a byte-level scan (not `grep`, which — see the
