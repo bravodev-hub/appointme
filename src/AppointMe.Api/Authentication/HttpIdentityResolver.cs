@@ -1,4 +1,5 @@
 using AppointMe.Identity.Contracts.Identity;
+using AppointMe.Shared.Domain.Errors;
 
 namespace AppointMe.Api.Authentication;
 
@@ -22,7 +23,15 @@ public sealed class HttpIdentityResolver(
             return remembered;
         }
 
-        var user = await userIdentityRegistry.GetOrRegister(principal.ToAuthenticatedUser(), cancellationToken);
+        var authenticatedUser = principal.ToAuthenticatedUser();
+
+        // Invitations and super-admin rights go by the address, so it has to belong to the user.
+        if (!authenticatedUser.IsEmailVerified)
+        {
+            throw new AccessDeniedException("The email address isn't verified");
+        }
+
+        var user = await userIdentityRegistry.GetOrRegister(authenticatedUser, cancellationToken);
         httpContext.Items[principal] = user;
         return user;
     }

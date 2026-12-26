@@ -56,6 +56,41 @@ public class ClaimsPrincipalExtensionsTests
     }
 
     [Fact]
+    public void should_take_email_as_verified_when_the_provider_says_so()
+    {
+        var principal = PrincipalFrom(
+            (ClaimTypes.NameIdentifier, "kc-user-id"),
+            (ClaimTypes.Name, "Jane Doe"),
+            (ClaimTypes.Email, "jane@example.com"),
+            ("email_verified", "true"));
+
+        Assert.True(principal.ToAuthenticatedUser().IsEmailVerified);
+    }
+
+    [Fact]
+    public void should_take_email_as_unverified_when_the_provider_says_so()
+    {
+        var principal = PrincipalFrom(
+            (ClaimTypes.NameIdentifier, "kc-user-id"),
+            (ClaimTypes.Name, "Jane Doe"),
+            (ClaimTypes.Email, "jane@example.com"),
+            ("email_verified", "false"));
+
+        Assert.False(principal.ToAuthenticatedUser().IsEmailVerified);
+    }
+
+    [Fact]
+    public void should_take_email_as_unverified_when_the_provider_says_nothing()
+    {
+        var principal = PrincipalFrom(
+            (ClaimTypes.NameIdentifier, "kc-user-id"),
+            (ClaimTypes.Name, "Jane Doe"),
+            (ClaimTypes.Email, "jane@example.com"));
+
+        Assert.False(principal.ToAuthenticatedUser().IsEmailVerified);
+    }
+
+    [Fact]
     public void should_throw_validation_exception_when_email_claim_is_malformed()
     {
         var principal = PrincipalFrom(

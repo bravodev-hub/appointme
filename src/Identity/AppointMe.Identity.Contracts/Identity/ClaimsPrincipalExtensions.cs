@@ -23,7 +23,8 @@ public static class ClaimsPrincipalExtensions
             {
                 IdentityProviderUserId = new IdentityProviderUserId(subject),
                 Name = PersonName.FromFullName(name),
-                Email = Email.Create(email)
+                Email = Email.Create(email),
+                IsEmailVerified = claimsPrincipal.HasClaim("email_verified", "true")
             };
         }
     }

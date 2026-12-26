@@ -205,14 +205,22 @@ public sealed class HttpIdentityResolver(
             return remembered;
         }
 
-        var user = await userIdentityRegistry.GetOrRegister(principal.ToAuthenticatedUser(), cancellationToken);
+        var authenticatedUser = principal.ToAuthenticatedUser();
+
+        // Invitations and super-admin rights go by the address, so it has to belong to the user.
+        if (!authenticatedUser.IsEmailVerified)
+        {
+            throw new AccessDeniedException("The email address isn't verified");
+        }
+
+        var user = await userIdentityRegistry.GetOrRegister(authenticatedUser, cancellationToken);
         httpContext.Items[principal] = user;
         return user;
     }
 }
 ```
 
-Two things worth noting. `ToAuthenticatedUser()` reads the provider's normalized claims to collect the information needed to identify or create the user object. `GetOrRegister` is lazy provisioning: the first time an authenticated external user appears, they're registered in our system; thereafter they're fetched. There's no separate sign-up webhook or eager provisioning step — identity materializes on first authenticated request.
+Three things worth noting. `ToAuthenticatedUser()` reads the provider's normalized claims to collect the information needed to identify or create the user object. The resolver then refuses a user whose email address the provider hasn't verified, because invitations and super-admin rights go by that address. `GetOrRegister` is lazy provisioning: the first time an authenticated external user appears, they're registered in our system; thereafter they're fetched. There's no separate sign-up webhook or eager provisioning step — identity materializes on first authenticated request.
 
 ## Where the principal actually comes from
 

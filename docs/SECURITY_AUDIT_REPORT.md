@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-02, L-10 to L-15 and L-17 were fixed the same day; L-10 still has to be rolled out to Devtest. L-16 was closed without a code change, and L-18 because its branch was deleted. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -242,6 +242,14 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - Verified by running the workflow's own scripts: an untouched package passes; a changed one, a missing hash, a wrong tag and a second package are refused.
 - **Not yet run on GitHub:** `pack` and `verify` run with the next push or PR, `publish` only with the next release tag.
 - The actions were still pinned by tag here; L-11 pinned them by SHA.
+
+### L-02 — fixed
+- **The app requires a verified email address.** `HttpIdentityResolver` refuses a sign-in whose token doesn't say `email_verified: true`, with a 403. It runs for every request of a signed-in user, so it also stops accounts from before this fix.
+- **Entra's tokens don't have that claim.** External ID creates an account only with a verified address, so our Entra code adds it (`EntraExternalIdClaimsTransformer.cs`).
+- **The login name is no longer used as the email address** when Entra sends none. `infra/README.md` says how to include the address in the token.
+- Not done, on purpose: super-admins are still listed by email address, not by subject or role. That way they can be named before they have ever signed in, and the address has to be verified now.
+- Verified against Keycloak with email verification turned off. Before the fix, a stranger could register somebody else's address, accept their invitation and read the company's data, or become super-admin. Now both get a 403, and the sign-in works once the address is confirmed.
+- **Not tested with a real Entra tenant.** After the next Devtest deploy, check one normal sign-in.
 
 ### L-03 — fixed
 - **Only Owners and Managers can invite people or change roles.** `employees:invite` and `employees:update_roles` are fixed permissions now (`SystemPermission`): the permissions page doesn't offer them, and the API refuses to change them.

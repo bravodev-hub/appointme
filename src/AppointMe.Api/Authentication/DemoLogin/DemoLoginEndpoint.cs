@@ -14,10 +14,10 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
     private const string DemoAuthenticationType = "DemoLogin";
 
     private static readonly string[] RelevantClaimTypes =
-        ["sub", "oid", "name", "given_name", "family_name", "email", "emails", "preferred_username"];
+        ["sub", "oid", "name", "given_name", "family_name", "email", "email_verified", "emails", "preferred_username"];
 
     private static readonly string[] NameClaimTypes = ["name", "given_name", "family_name", "preferred_username"];
-    private static readonly string[] EmailClaimTypes = ["email", "emails", "preferred_username"];
+    private static readonly string[] EmailClaimTypes = ["email", "emails"];
 
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {

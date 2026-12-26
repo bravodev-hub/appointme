@@ -93,10 +93,11 @@ before your first CI build; step 6 replaces it.
 3. **Authentication → Implicit grant and hybrid flows** — leave both off (authorization code flow is used).
 4. **Certificates & secrets → New client secret** — create one and copy the value immediately (you'll store it in Key Vault in step 3).
 5. **Expose an API → Add a scope** — define a scope like `access_as_user`. Note the App ID URI (e.g. `api://<client-id>`) — this is your `ApiAudience`.
-6. **API permissions → Add a permission → Microsoft Graph → Application permissions** — add these two, then **Grant admin consent**. Without them the app can't invite anyone, and nobody can sign up:
+6. **Token configuration → Add optional claim** — add `email` to the *ID* and to the *Access* token. The app refuses a user whose token has no email address. When you create a user by hand, fill in their **Email** too.
+7. **API permissions → Add a permission → Microsoft Graph → Application permissions** — add these two, then **Grant admin consent**. Without them the app can't invite anyone, and nobody can sign up:
    - `User.Invite.All` sends the invitation.
    - `User.Read.All` finds out whether a refused address already has an account.
-7. **User flows → New user flow** — create a Sign-up and sign-in flow and wire it to the app registration.
+8. **User flows → New user flow** — create a Sign-up and sign-in flow and wire it to the app registration.
 
 Put the non-secret identifiers into `src/AppointMe.Api/appsettings.Devtest.json`:
 

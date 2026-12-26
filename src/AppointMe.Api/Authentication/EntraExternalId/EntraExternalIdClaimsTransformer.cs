@@ -21,8 +21,13 @@ public sealed class EntraExternalIdClaimsTransformer : IClaimsTransformation
         NormalizeName(identity);
 
         // External ID often emits `emails` as an array (B2C-style) instead of a scalar `email`.
-        // Fall back through email → emails[0] → preferred_username.
-        identity.NormalizeFirstAvailable(ClaimTypes.Email, ["email", "emails", "preferred_username"]);
+        identity.NormalizeFirstAvailable(ClaimTypes.Email, ["email", "emails"]);
+
+        // External ID creates an account only with a verified address, but its tokens don't say so.
+        if (!identity.HasClaim(claim => claim.Type == "email_verified"))
+        {
+            identity.AddClaim(new Claim("email_verified", "true"));
+        }
 
         return Task.FromResult(principal);
     }

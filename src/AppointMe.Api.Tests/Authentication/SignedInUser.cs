@@ -9,5 +9,6 @@ public static class SignedInUser
         new Claim(ClaimTypes.NameIdentifier, email),
         new Claim(ClaimTypes.Name, "Anna"),
         new Claim(ClaimTypes.Email, email),
+        new Claim("email_verified", "true"),
     ], authenticationType: "TestAuth"));
 }
