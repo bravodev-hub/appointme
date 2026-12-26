@@ -105,11 +105,38 @@ The **client secret is never committed** — it lives only in Key Vault and reac
 
 ## 3. Seed Key Vault
 
+### The app's database user
+
+The app signs in to SQL with its managed identity, so there is no database password to store or leak. Its user can
+change this one database and nothing else on the server.
+
+1. Make yourself, or better a group, the server's Microsoft Entra admin. Only an Entra admin can create the app's user:
+
+   ```bash
+   az sql server ad-admin create --resource-group rg-appointme-devtest --server <sql-server-name> \
+     --display-name '<user-or-group-name>' --object-id '<its-object-id>'
+   ```
+
+2. Sign in to the `appointme` database as that admin, for example with **Query editor** in the Azure portal, and run:
+
+   ```sql
+   CREATE USER [<app-service-name>] FROM EXTERNAL PROVIDER;
+   ALTER ROLE db_datareader ADD MEMBER [<app-service-name>];
+   ALTER ROLE db_datawriter ADD MEMBER [<app-service-name>];
+   ALTER ROLE db_ddladmin ADD MEMBER [<app-service-name>]; -- creates and migrates its own tables at startup
+   GRANT EXECUTE TO [<app-service-name>];                  -- runs Wolverine's stored procedures
+   ```
+
+   Don't skip `GRANT EXECUTE`. The app starts and works without it, and fails only when Wolverine has to run one of its
+   procedures.
+
+### The secrets
+
 The App Service reads secrets via Key Vault references. Populate these once:
 
 | Secret name                    | Value                                                                                                     |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `AppointMeSql`                 | Full SQL connection string: `Server=tcp:<server>.database.windows.net,1433;Initial Catalog=appointme;User ID=<login>;Password=<password>;Encrypt=True;TrustServerCertificate=False;` |
+| `AppointMeSql`                 | SQL connection string: `Server=tcp:<server>.database.windows.net,1433;Initial Catalog=appointme;Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;` |
 | `DataProtectionStorage`        | `az storage account show-connection-string --resource-group rg-appointme-devtest --name <storage-name> --query connectionString -o tsv` |
 | `EntraExternalIdClientSecret`  | Client secret value from step 2.4                                                                         |
 
