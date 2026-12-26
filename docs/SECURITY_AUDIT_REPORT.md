@@ -35,7 +35,7 @@
 Dependencies: no known vulnerabilities and no deprecated NuGet packages. Secrets: nothing beyond the deliberately allowlisted local-dev values. The real Devtest demo password `AppointMe1` is committed but too low-entropy for gitleaks to flag.
 
 ## Remediation
-H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. Everything else in this report is still open.
+H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M-04, M-03 and M-05 in separate commits afterwards, M-08 on 2026-12-25, and M-06, M-07, M-09, L-03 and L-06 to L-09 on 2026-12-26. L-01 was fixed together with H-01. The redirect of signed-out API calls, a note under Info, was fixed on 2026-12-26 too. L-11 is fixed in the repo; its GitHub settings are still open. Everything else in this report is still open.
 
 ### H-01 — fixed
 - Signup no longer writes a local user. It only creates the identity provider account. The local user is created at first sign-in from the token's claims (`UserIdentityRegistry.GetOrRegister`), as `docs/identity-resolution.md` already describes.
@@ -241,7 +241,7 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - The smoke test installs npm packages with `--ignore-scripts`.
 - Verified by running the workflow's own scripts: an untouched package passes; a changed one, a missing hash, a wrong tag and a second package are refused.
 - **Not yet run on GitHub:** `pack` and `verify` run with the next push or PR, `publish` only with the next release tag.
-- Not done: the actions are still pinned by tag, not by SHA (L-11).
+- The actions were still pinned by tag here; L-11 pinned them by SHA.
 
 ### L-03 — fixed
 - **Only Owners and Managers can invite people or change roles.** `employees:invite` and `employees:update_roles` are fixed permissions now (`SystemPermission`): the permissions page doesn't offer them, and the API refuses to change them.
@@ -274,6 +274,14 @@ H-01, H-02, M-01 and M-02 were fixed on 2026-12-19, the day of the audit, then M
 - **What people saw when their session ended:** "Network Error" and an empty table, with no way to sign in except reloading the page.
 - The Hangfire page still redirects to sign-in, now through `/api/v1/login`.
 - Verified in a browser: the session ends, the next click opens the sign-in page, and signing in leads back to the app.
+
+### L-11 — fixed in the repo, GitHub settings open
+- **Every action is pinned to a commit**, with its version in a comment that Dependabot updates too.
+- **Only the deploy job can request the Azure token.** `id-token: write` moved from the whole `devtest.yml` to `deploy-devtest`.
+- **No checkout keeps its token** (`persist-credentials: false`).
+- **CodeQL also scans the workflows** (language `actions`).
+- **Still open, on GitHub** (checked on 2026-12-26): there is no rule that protects `v*` tags, and neither environment asks for approval. The limits on what can deploy are in place: `v*` tags for `nuget`, `main` and `v*` tags for `devtest`.
+- **Not yet run on GitHub.** The workflows passed `actionlint`, and a comparison with the old ones shows no other change.
 
 ---
 
