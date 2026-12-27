@@ -98,7 +98,7 @@ public class AntiforgeryMiddleware(
                 ProblemDetails = new ProblemDetails
                 {
                     Title = "Antiforgery Validation Error",
-                    Detail = "The request must include a valid antiforgery token",
+                    Detail = "This page is out of date. Reload it and try again.",
                     Status = StatusCodes.Status400BadRequest,
                 },
             }

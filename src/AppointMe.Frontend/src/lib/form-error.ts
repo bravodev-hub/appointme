@@ -1,4 +1,3 @@
-import { apiErrorMessage } from './api-error';
 import { ApiProblem, ErrorCode } from '@/api/client.schemas';
 import { isAxiosError } from 'axios';
 import { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
@@ -24,7 +23,7 @@ export const showFormError = <TFieldValues extends FieldValues>(
         return;
     }
 
-    // A rate-limited request (429) gets the API's own message, which says when to try again.
-    const message = response?.status === 429 ? apiErrorMessage(error) : undefined;
+    // Only a refused request (4xx) has a message that is meant for the user.
+    const message = response && response.status < 500 ? response.data?.detail : undefined;
     setError('root', { type: 'server', message: message ?? GENERIC_MESSAGE });
 };
