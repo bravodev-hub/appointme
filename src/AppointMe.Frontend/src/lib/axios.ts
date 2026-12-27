@@ -1,5 +1,8 @@
 import { currentCompanyStore } from '@/components/auth/current-company-store';
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
+
+/** The error type of the generated hooks: orval looks for this name. */
+export type ErrorType<TProblem> = AxiosError<TProblem>;
 
 export const axiosInstance = axios.create({
     baseURL: '/',

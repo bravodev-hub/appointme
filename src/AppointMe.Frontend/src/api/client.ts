@@ -31,6 +31,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+    ApiProblem,
     AppointmentDto,
     CustomerDto,
     GetAppointmentsParams,
@@ -67,6 +68,7 @@ import type {
 } from './client.schemas';
 
 import { apiClient } from '../lib/axios';
+import type { ErrorType } from '../lib/axios';
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
     const result = { queryKey } as T & { queryKey: K };
@@ -95,7 +97,7 @@ export const signup = (signupRequest: SignupRequest, signal?: AbortSignal) => {
 
 export const getSignupMutationKey = () => ['signup'] as const;
 
-export const getSignupMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getSignupMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof signup>>, TError, SignupMutationVariables, TContext>;
 }): UseMutationOptions<Awaited<ReturnType<typeof signup>>, TError, SignupMutationVariables, TContext> => {
     const mutationKey = getSignupMutationKey();
@@ -116,10 +118,10 @@ export const getSignupMutationOptions = <TError = unknown, TContext = unknown>(o
 
 export type SignupMutationResult = NonNullable<Awaited<ReturnType<typeof signup>>>;
 export type SignupMutationBody = SignupRequest;
-export type SignupMutationError = unknown;
+export type SignupMutationError = ErrorType<ApiProblem>;
 export type SignupMutationVariables = { data: SignupRequest };
 
-export const useSignup = <TError = unknown, TContext = unknown>(
+export const useSignup = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<Awaited<ReturnType<typeof signup>>, TError, SignupMutationVariables, TContext>;
     },
@@ -134,7 +136,7 @@ export const logout = (signal?: AbortSignal) => {
 
 export const getLogoutMutationKey = () => ['logout'] as const;
 
-export const getLogoutMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getLogoutMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>;
 }): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
     const mutationKey = getLogoutMutationKey();
@@ -153,9 +155,9 @@ export const getLogoutMutationOptions = <TError = unknown, TContext = unknown>(o
 
 export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>;
 
-export type LogoutMutationError = unknown;
+export type LogoutMutationError = ErrorType<ApiProblem>;
 
-export const useLogout = <TError = unknown, TContext = unknown>(
+export const useLogout = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext> },
     queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
@@ -168,10 +170,10 @@ export const login = (params?: LoginParams, signal?: AbortSignal) => {
 
 export const getLoginQueryKey = (params?: LoginParams) => {
     const queryKey = [`/api/v1/login`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof login>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof login>>, ErrorType<ApiProblem>>;
 };
 
-export const getLoginQueryOptions = <TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export const getLoginQueryOptions = <TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
 ) => {
@@ -189,9 +191,9 @@ export const getLoginQueryOptions = <TData = Awaited<ReturnType<typeof login>>, 
 };
 
 export type LoginQueryResult = NonNullable<Awaited<ReturnType<typeof login>>>;
-export type LoginQueryError = unknown;
+export type LoginQueryError = ErrorType<ApiProblem>;
 
-export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params: undefined | LoginParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> &
@@ -202,7 +204,7 @@ export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unk
     },
     queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof login>>, TError> };
-export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> &
@@ -217,12 +219,12 @@ export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unk
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof login>>, TError> };
-export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof login>>, TError> };
-export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -236,7 +238,7 @@ export function useLogin<TData = Awaited<ReturnType<typeof login>>, TError = unk
     return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getLoginSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export const getLoginSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
 ) => {
@@ -256,24 +258,24 @@ export const getLoginSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof l
 };
 
 export type LoginSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof login>>>;
-export type LoginSuspenseQueryError = unknown;
+export type LoginSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params: undefined | LoginParams,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof login>>, TError> };
-export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof login>>, TError> };
-export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof login>>, TError> };
-export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = unknown>(
+export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TError = ErrorType<ApiProblem>>(
     params?: LoginParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof login>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -293,12 +295,16 @@ export const getCurrentUserAccess = (signal?: AbortSignal) => {
 
 export const getGetCurrentUserAccessQueryKey = () => {
     const queryKey = [`/api/v1/me/access`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, unknown>;
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof getCurrentUserAccess>>,
+        ErrorType<ApiProblem>
+    >;
 };
 
 export const getGetCurrentUserAccessQueryOptions = <
     TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
 }) => {
@@ -317,9 +323,12 @@ export const getGetCurrentUserAccessQueryOptions = <
 };
 
 export type GetCurrentUserAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccess>>>;
-export type GetCurrentUserAccessQueryError = unknown;
+export type GetCurrentUserAccessQueryError = ErrorType<ApiProblem>;
 
-export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCurrentUserAccess>>, TError = unknown>(
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> &
             Pick<
@@ -335,7 +344,10 @@ export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCur
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
 };
-export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCurrentUserAccess>>, TError = unknown>(
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> &
             Pick<
@@ -351,13 +363,19 @@ export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCur
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
 };
-export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCurrentUserAccess>>, TError = unknown>(
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
 };
-export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCurrentUserAccess>>, TError = unknown>(
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -374,7 +392,7 @@ export function useGetCurrentUserAccess<TData = Awaited<ReturnType<typeof getCur
 
 export const getGetCurrentUserAccessSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
 }) => {
@@ -395,11 +413,11 @@ export const getGetCurrentUserAccessSuspenseQueryOptions = <
 };
 
 export type GetCurrentUserAccessSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccess>>>;
-export type GetCurrentUserAccessSuspenseQueryError = unknown;
+export type GetCurrentUserAccessSuspenseQueryError = ErrorType<ApiProblem>;
 
 export function useGetCurrentUserAccessSuspense<
     TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options: {
         query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
@@ -410,7 +428,7 @@ export function useGetCurrentUserAccessSuspense<
 };
 export function useGetCurrentUserAccessSuspense<
     TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
@@ -421,7 +439,7 @@ export function useGetCurrentUserAccessSuspense<
 };
 export function useGetCurrentUserAccessSuspense<
     TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
@@ -432,7 +450,7 @@ export function useGetCurrentUserAccessSuspense<
 };
 export function useGetCurrentUserAccessSuspense<
     TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
@@ -462,7 +480,7 @@ export const updatePermissions = (updatePermissionsRequest: UpdatePermissionsReq
 
 export const getUpdatePermissionsMutationKey = () => ['updatePermissions'] as const;
 
-export const getUpdatePermissionsMutationOptions = <TError = unknown, TContext = unknown>(
+export const getUpdatePermissionsMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -514,10 +532,10 @@ export const getUpdatePermissionsMutationOptions = <TError = unknown, TContext =
 
 export type UpdatePermissionsMutationResult = NonNullable<Awaited<ReturnType<typeof updatePermissions>>>;
 export type UpdatePermissionsMutationBody = UpdatePermissionsRequest;
-export type UpdatePermissionsMutationError = unknown;
+export type UpdatePermissionsMutationError = ErrorType<ApiProblem>;
 export type UpdatePermissionsMutationVariables = { data: UpdatePermissionsRequest };
 
-export const useUpdatePermissions = <TError = unknown, TContext = unknown>(
+export const useUpdatePermissions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof updatePermissions>>,
@@ -544,12 +562,12 @@ export const getPermissions = (signal?: AbortSignal) => {
 
 export const getGetPermissionsQueryKey = () => {
     const queryKey = [`/api/v1/settings/permissions`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPermissions>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPermissions>>, ErrorType<ApiProblem>>;
 };
 
 export const getGetPermissionsQueryOptions = <
     TData = Awaited<ReturnType<typeof getPermissions>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>>;
 }) => {
@@ -567,9 +585,9 @@ export const getGetPermissionsQueryOptions = <
 };
 
 export type GetPermissionsQueryResult = NonNullable<Awaited<ReturnType<typeof getPermissions>>>;
-export type GetPermissionsQueryError = unknown;
+export type GetPermissionsQueryError = ErrorType<ApiProblem>;
 
-export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = ErrorType<ApiProblem>>(
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> &
             Pick<
@@ -585,7 +603,7 @@ export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissio
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError>;
 };
-export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = ErrorType<ApiProblem>>(
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> &
             Pick<
@@ -599,11 +617,11 @@ export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissio
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError> };
-export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = ErrorType<ApiProblem>>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError> };
-export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = ErrorType<ApiProblem>>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError> } {
@@ -618,7 +636,7 @@ export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissio
 
 export const getGetPermissionsSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getPermissions>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>>;
 }) => {
@@ -638,27 +656,39 @@ export const getGetPermissionsSuspenseQueryOptions = <
 };
 
 export type GetPermissionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getPermissions>>>;
-export type GetPermissionsSuspenseQueryError = unknown;
+export type GetPermissionsSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetPermissionsSuspense<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissionsSuspense<
+    TData = Awaited<ReturnType<typeof getPermissions>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError>;
 };
-export function useGetPermissionsSuspense<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissionsSuspense<
+    TData = Awaited<ReturnType<typeof getPermissions>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError>;
 };
-export function useGetPermissionsSuspense<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissionsSuspense<
+    TData = Awaited<ReturnType<typeof getPermissions>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPermissions>>, TError>;
 };
-export function useGetPermissionsSuspense<TData = Awaited<ReturnType<typeof getPermissions>>, TError = unknown>(
+export function useGetPermissionsSuspense<
+    TData = Awaited<ReturnType<typeof getPermissions>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
@@ -679,7 +709,7 @@ export const resetPermissions = (signal?: AbortSignal) => {
 
 export const getResetPermissionsMutationKey = () => ['resetPermissions'] as const;
 
-export const getResetPermissionsMutationOptions = <TError = unknown, TContext = unknown>(
+export const getResetPermissionsMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext>;
@@ -716,9 +746,9 @@ export const getResetPermissionsMutationOptions = <TError = unknown, TContext = 
 
 export type ResetPermissionsMutationResult = NonNullable<Awaited<ReturnType<typeof resetPermissions>>>;
 
-export type ResetPermissionsMutationError = unknown;
+export type ResetPermissionsMutationError = ErrorType<ApiProblem>;
 
-export const useResetPermissions = <TError = unknown, TContext = unknown>(
+export const useResetPermissions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetPermissions>>, TError, void, TContext>;
         skipInvalidation?: boolean;
@@ -735,12 +765,12 @@ export const getCurrentUser = (signal?: AbortSignal) => {
 
 export const getGetCurrentUserQueryKey = () => {
     const queryKey = [`/api/v1/me`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCurrentUser>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCurrentUser>>, ErrorType<ApiProblem>>;
 };
 
 export const getGetCurrentUserQueryOptions = <
     TData = Awaited<ReturnType<typeof getCurrentUser>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>>;
 }) => {
@@ -758,9 +788,9 @@ export const getGetCurrentUserQueryOptions = <
 };
 
 export type GetCurrentUserQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
-export type GetCurrentUserQueryError = unknown;
+export type GetCurrentUserQueryError = ErrorType<ApiProblem>;
 
-export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<ApiProblem>>(
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> &
             Pick<
@@ -776,7 +806,7 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError>;
 };
-export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<ApiProblem>>(
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> &
             Pick<
@@ -790,11 +820,11 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError> };
-export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<ApiProblem>>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError> };
-export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<ApiProblem>>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError> } {
@@ -809,7 +839,7 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
 
 export const getGetCurrentUserSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getCurrentUser>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>>;
 }) => {
@@ -829,27 +859,39 @@ export const getGetCurrentUserSuspenseQueryOptions = <
 };
 
 export type GetCurrentUserSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
-export type GetCurrentUserSuspenseQueryError = unknown;
+export type GetCurrentUserSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetCurrentUserSuspense<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUserSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUser>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError>;
 };
-export function useGetCurrentUserSuspense<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUserSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUser>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError>;
 };
-export function useGetCurrentUserSuspense<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUserSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUser>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUser>>, TError>;
 };
-export function useGetCurrentUserSuspense<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = unknown>(
+export function useGetCurrentUserSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUser>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
@@ -874,7 +916,7 @@ export const resendInvitation = (id: string, signal?: AbortSignal) => {
 
 export const getResendInvitationMutationKey = () => ['resendInvitation'] as const;
 
-export const getResendInvitationMutationOptions = <TError = unknown, TContext = unknown>(
+export const getResendInvitationMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -924,10 +966,10 @@ export const getResendInvitationMutationOptions = <TError = unknown, TContext = 
 
 export type ResendInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof resendInvitation>>>;
 
-export type ResendInvitationMutationError = unknown;
+export type ResendInvitationMutationError = ErrorType<ApiProblem>;
 export type ResendInvitationMutationVariables = { id: string };
 
-export const useResendInvitation = <TError = unknown, TContext = unknown>(
+export const useResendInvitation = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof resendInvitation>>,
@@ -960,7 +1002,7 @@ export const inviteEmployee = (inviteEmployeeRequest: InviteEmployeeRequest, sig
 
 export const getInviteEmployeeMutationKey = () => ['inviteEmployee'] as const;
 
-export const getInviteEmployeeMutationOptions = <TError = unknown, TContext = unknown>(
+export const getInviteEmployeeMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1010,10 +1052,10 @@ export const getInviteEmployeeMutationOptions = <TError = unknown, TContext = un
 
 export type InviteEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof inviteEmployee>>>;
 export type InviteEmployeeMutationBody = InviteEmployeeRequest;
-export type InviteEmployeeMutationError = unknown;
+export type InviteEmployeeMutationError = ErrorType<ApiProblem>;
 export type InviteEmployeeMutationVariables = { data: InviteEmployeeRequest };
 
-export const useInviteEmployee = <TError = unknown, TContext = unknown>(
+export const useInviteEmployee = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof inviteEmployee>>,
@@ -1035,12 +1077,16 @@ export const getPendingInvitations = (signal?: AbortSignal) => {
 
 export const getGetPendingInvitationsQueryKey = () => {
     const queryKey = [`/api/v1/invitations/pending`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPendingInvitations>>, unknown>;
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof getPendingInvitations>>,
+        ErrorType<ApiProblem>
+    >;
 };
 
 export const getGetPendingInvitationsQueryOptions = <
     TData = Awaited<ReturnType<typeof getPendingInvitations>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>>;
 }) => {
@@ -1059,9 +1105,12 @@ export const getGetPendingInvitationsQueryOptions = <
 };
 
 export type GetPendingInvitationsQueryResult = NonNullable<Awaited<ReturnType<typeof getPendingInvitations>>>;
-export type GetPendingInvitationsQueryError = unknown;
+export type GetPendingInvitationsQueryError = ErrorType<ApiProblem>;
 
-export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPendingInvitations>>, TError = unknown>(
+export function useGetPendingInvitations<
+    TData = Awaited<ReturnType<typeof getPendingInvitations>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>> &
             Pick<
@@ -1077,7 +1126,10 @@ export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPe
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPendingInvitations>>, TError>;
 };
-export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPendingInvitations>>, TError = unknown>(
+export function useGetPendingInvitations<
+    TData = Awaited<ReturnType<typeof getPendingInvitations>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>> &
             Pick<
@@ -1093,13 +1145,19 @@ export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPe
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPendingInvitations>>, TError>;
 };
-export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPendingInvitations>>, TError = unknown>(
+export function useGetPendingInvitations<
+    TData = Awaited<ReturnType<typeof getPendingInvitations>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPendingInvitations>>, TError>;
 };
-export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPendingInvitations>>, TError = unknown>(
+export function useGetPendingInvitations<
+    TData = Awaited<ReturnType<typeof getPendingInvitations>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1116,7 +1174,7 @@ export function useGetPendingInvitations<TData = Awaited<ReturnType<typeof getPe
 
 export const getGetPendingInvitationsSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getPendingInvitations>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>>;
 }) => {
@@ -1137,11 +1195,11 @@ export const getGetPendingInvitationsSuspenseQueryOptions = <
 };
 
 export type GetPendingInvitationsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getPendingInvitations>>>;
-export type GetPendingInvitationsSuspenseQueryError = unknown;
+export type GetPendingInvitationsSuspenseQueryError = ErrorType<ApiProblem>;
 
 export function useGetPendingInvitationsSuspense<
     TData = Awaited<ReturnType<typeof getPendingInvitations>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options: {
         query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>>;
@@ -1152,7 +1210,7 @@ export function useGetPendingInvitationsSuspense<
 };
 export function useGetPendingInvitationsSuspense<
     TData = Awaited<ReturnType<typeof getPendingInvitations>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>>;
@@ -1163,7 +1221,7 @@ export function useGetPendingInvitationsSuspense<
 };
 export function useGetPendingInvitationsSuspense<
     TData = Awaited<ReturnType<typeof getPendingInvitations>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>>;
@@ -1174,7 +1232,7 @@ export function useGetPendingInvitationsSuspense<
 };
 export function useGetPendingInvitationsSuspense<
     TData = Awaited<ReturnType<typeof getPendingInvitations>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPendingInvitations>>, TError, TData>>;
@@ -1198,7 +1256,7 @@ export const cancelInvitation = (id: string, signal?: AbortSignal) => {
 
 export const getCancelInvitationMutationKey = () => ['cancelInvitation'] as const;
 
-export const getCancelInvitationMutationOptions = <TError = unknown, TContext = unknown>(
+export const getCancelInvitationMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1248,10 +1306,10 @@ export const getCancelInvitationMutationOptions = <TError = unknown, TContext = 
 
 export type CancelInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelInvitation>>>;
 
-export type CancelInvitationMutationError = unknown;
+export type CancelInvitationMutationError = ErrorType<ApiProblem>;
 export type CancelInvitationMutationVariables = { id: string };
 
-export const useCancelInvitation = <TError = unknown, TContext = unknown>(
+export const useCancelInvitation = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof cancelInvitation>>,
@@ -1282,7 +1340,7 @@ export const acceptInvitation = (id: string, signal?: AbortSignal) => {
 
 export const getAcceptInvitationMutationKey = () => ['acceptInvitation'] as const;
 
-export const getAcceptInvitationMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getAcceptInvitationMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
     mutation?: UseMutationOptions<
         Awaited<ReturnType<typeof acceptInvitation>>,
         TError,
@@ -1316,10 +1374,10 @@ export const getAcceptInvitationMutationOptions = <TError = unknown, TContext = 
 
 export type AcceptInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof acceptInvitation>>>;
 
-export type AcceptInvitationMutationError = unknown;
+export type AcceptInvitationMutationError = ErrorType<ApiProblem>;
 export type AcceptInvitationMutationVariables = { id: string };
 
-export const useAcceptInvitation = <TError = unknown, TContext = unknown>(
+export const useAcceptInvitation = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof acceptInvitation>>,
@@ -1354,7 +1412,7 @@ export const updateRoles = (
 
 export const getUpdateRolesMutationKey = () => ['updateRoles'] as const;
 
-export const getUpdateRolesMutationOptions = <TError = unknown, TContext = unknown>(
+export const getUpdateRolesMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1399,10 +1457,10 @@ export const getUpdateRolesMutationOptions = <TError = unknown, TContext = unkno
 
 export type UpdateRolesMutationResult = NonNullable<Awaited<ReturnType<typeof updateRoles>>>;
 export type UpdateRolesMutationBody = UpdateEmployeeRolesRequest;
-export type UpdateRolesMutationError = unknown;
+export type UpdateRolesMutationError = ErrorType<ApiProblem>;
 export type UpdateRolesMutationVariables = { id: string; data: UpdateEmployeeRolesRequest };
 
-export const useUpdateRoles = <TError = unknown, TContext = unknown>(
+export const useUpdateRoles = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof updateRoles>>,
@@ -1424,10 +1482,10 @@ export const getTeam = (params?: GetTeamParams, signal?: AbortSignal) => {
 
 export const getGetTeamQueryKey = (params?: GetTeamParams) => {
     const queryKey = [`/api/v1/team`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTeam>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTeam>>, ErrorType<ApiProblem>>;
 };
 
-export const getGetTeamQueryOptions = <TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export const getGetTeamQueryOptions = <TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
 ) => {
@@ -1445,9 +1503,9 @@ export const getGetTeamQueryOptions = <TData = Awaited<ReturnType<typeof getTeam
 };
 
 export type GetTeamQueryResult = NonNullable<Awaited<ReturnType<typeof getTeam>>>;
-export type GetTeamQueryError = unknown;
+export type GetTeamQueryError = ErrorType<ApiProblem>;
 
-export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params: undefined | GetTeamParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> &
@@ -1462,7 +1520,7 @@ export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError =
     },
     queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> };
-export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> &
@@ -1477,12 +1535,12 @@ export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError =
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> };
-export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> };
-export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -1496,7 +1554,10 @@ export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError =
     return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetTeamSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export const getGetTeamSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getTeam>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
 ) => {
@@ -1516,24 +1577,24 @@ export const getGetTeamSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof
 };
 
 export type GetTeamSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getTeam>>>;
-export type GetTeamSuspenseQueryError = unknown;
+export type GetTeamSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params: undefined | GetTeamParams,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> };
-export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> };
-export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> };
-export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = unknown>(
+export function useGetTeamSuspense<TData = Awaited<ReturnType<typeof getTeam>>, TError = ErrorType<ApiProblem>>(
     params?: GetTeamParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -1555,7 +1616,7 @@ export const deleteEmployee = (id: string, signal?: AbortSignal) => {
 
 export const getDeleteEmployeeMutationKey = () => ['deleteEmployee'] as const;
 
-export const getDeleteEmployeeMutationOptions = <TError = unknown, TContext = unknown>(
+export const getDeleteEmployeeMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1605,10 +1666,10 @@ export const getDeleteEmployeeMutationOptions = <TError = unknown, TContext = un
 
 export type DeleteEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteEmployee>>>;
 
-export type DeleteEmployeeMutationError = unknown;
+export type DeleteEmployeeMutationError = ErrorType<ApiProblem>;
 export type DeleteEmployeeMutationVariables = { id: string };
 
-export const useDeleteEmployee = <TError = unknown, TContext = unknown>(
+export const useDeleteEmployee = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof deleteEmployee>>,
@@ -1636,7 +1697,7 @@ export const onboarding = (onboardingRequest: OnboardingRequest, signal?: AbortS
 
 export const getOnboardingMutationKey = () => ['onboarding'] as const;
 
-export const getOnboardingMutationOptions = <TError = unknown, TContext = unknown>(
+export const getOnboardingMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1680,10 +1741,10 @@ export const getOnboardingMutationOptions = <TError = unknown, TContext = unknow
 
 export type OnboardingMutationResult = NonNullable<Awaited<ReturnType<typeof onboarding>>>;
 export type OnboardingMutationBody = OnboardingRequest;
-export type OnboardingMutationError = unknown;
+export type OnboardingMutationError = ErrorType<ApiProblem>;
 export type OnboardingMutationVariables = { data: OnboardingRequest };
 
-export const useOnboarding = <TError = unknown, TContext = unknown>(
+export const useOnboarding = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof onboarding>>,
@@ -1711,7 +1772,7 @@ export const updateCustomer = (id: string, updateCustomerRequest: UpdateCustomer
 
 export const getUpdateCustomerMutationKey = () => ['updateCustomer'] as const;
 
-export const getUpdateCustomerMutationOptions = <TError = unknown, TContext = unknown>(
+export const getUpdateCustomerMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1770,10 +1831,10 @@ export const getUpdateCustomerMutationOptions = <TError = unknown, TContext = un
 
 export type UpdateCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof updateCustomer>>>;
 export type UpdateCustomerMutationBody = UpdateCustomerRequest;
-export type UpdateCustomerMutationError = unknown;
+export type UpdateCustomerMutationError = ErrorType<ApiProblem>;
 export type UpdateCustomerMutationVariables = { id: string; data: UpdateCustomerRequest };
 
-export const useUpdateCustomer = <TError = unknown, TContext = unknown>(
+export const useUpdateCustomer = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof updateCustomer>>,
@@ -1799,10 +1860,13 @@ export const getCustomer = (id: string, signal?: AbortSignal) => {
 
 export const getGetCustomerQueryKey = (id: string) => {
     const queryKey = [`/api/v1/customers/${id}`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCustomer>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCustomer>>, ErrorType<ApiProblem>>;
 };
 
-export const getGetCustomerQueryOptions = <TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export const getGetCustomerQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCustomer>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
 ) => {
@@ -1820,9 +1884,9 @@ export const getGetCustomerQueryOptions = <TData = Awaited<ReturnType<typeof get
 };
 
 export type GetCustomerQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomer>>>;
-export type GetCustomerQueryError = unknown;
+export type GetCustomerQueryError = ErrorType<ApiProblem>;
 
-export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> &
@@ -1839,7 +1903,7 @@ export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, 
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomer>>, TError>;
 };
-export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> &
@@ -1854,12 +1918,12 @@ export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, 
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomer>>, TError> };
-export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomer>>, TError> };
-export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -1873,7 +1937,10 @@ export function useGetCustomer<TData = Awaited<ReturnType<typeof getCustomer>>, 
     return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetCustomerSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export const getGetCustomerSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCustomer>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
 ) => {
@@ -1893,30 +1960,30 @@ export const getGetCustomerSuspenseQueryOptions = <TData = Awaited<ReturnType<ty
 };
 
 export type GetCustomerSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomer>>>;
-export type GetCustomerSuspenseQueryError = unknown;
+export type GetCustomerSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomer>>, TError>;
 };
-export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomer>>, TError>;
 };
-export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomer>>, TError>;
 };
-export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = unknown>(
+export function useGetCustomerSuspense<TData = Awaited<ReturnType<typeof getCustomer>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomer>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -1938,7 +2005,7 @@ export const deleteCustomer = (id: string, signal?: AbortSignal) => {
 
 export const getDeleteCustomerMutationKey = () => ['deleteCustomer'] as const;
 
-export const getDeleteCustomerMutationOptions = <TError = unknown, TContext = unknown>(
+export const getDeleteCustomerMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -1990,10 +2057,10 @@ export const getDeleteCustomerMutationOptions = <TError = unknown, TContext = un
 
 export type DeleteCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCustomer>>>;
 
-export type DeleteCustomerMutationError = unknown;
+export type DeleteCustomerMutationError = ErrorType<ApiProblem>;
 export type DeleteCustomerMutationVariables = { id: string };
 
-export const useDeleteCustomer = <TError = unknown, TContext = unknown>(
+export const useDeleteCustomer = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof deleteCustomer>>,
@@ -2021,7 +2088,7 @@ export const registerCustomer = (registerCustomerRequest: RegisterCustomerReques
 
 export const getRegisterCustomerMutationKey = () => ['registerCustomer'] as const;
 
-export const getRegisterCustomerMutationOptions = <TError = unknown, TContext = unknown>(
+export const getRegisterCustomerMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -2073,10 +2140,10 @@ export const getRegisterCustomerMutationOptions = <TError = unknown, TContext = 
 
 export type RegisterCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof registerCustomer>>>;
 export type RegisterCustomerMutationBody = RegisterCustomerRequest;
-export type RegisterCustomerMutationError = unknown;
+export type RegisterCustomerMutationError = ErrorType<ApiProblem>;
 export type RegisterCustomerMutationVariables = { data: RegisterCustomerRequest };
 
-export const useRegisterCustomer = <TError = unknown, TContext = unknown>(
+export const useRegisterCustomer = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof registerCustomer>>,
@@ -2103,10 +2170,13 @@ export const getCustomers = (params?: GetCustomersParams, signal?: AbortSignal) 
 
 export const getGetCustomersQueryKey = (params?: GetCustomersParams) => {
     const queryKey = [`/api/v1/customers`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCustomers>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCustomers>>, ErrorType<ApiProblem>>;
 };
 
-export const getGetCustomersQueryOptions = <TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export const getGetCustomersQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCustomers>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
 ) => {
@@ -2125,9 +2195,9 @@ export const getGetCustomersQueryOptions = <TData = Awaited<ReturnType<typeof ge
 };
 
 export type GetCustomersQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomers>>>;
-export type GetCustomersQueryError = unknown;
+export type GetCustomersQueryError = ErrorType<ApiProblem>;
 
-export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = ErrorType<ApiProblem>>(
     params: undefined | GetCustomersParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> &
@@ -2144,7 +2214,7 @@ export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomers>>, TError>;
 };
-export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = ErrorType<ApiProblem>>(
     params?: GetCustomersParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> &
@@ -2159,12 +2229,12 @@ export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomers>>, TError> };
-export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = ErrorType<ApiProblem>>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomers>>, TError> };
-export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>, TError = ErrorType<ApiProblem>>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -2178,7 +2248,10 @@ export function useGetCustomers<TData = Awaited<ReturnType<typeof getCustomers>>
     return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetCustomersSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export const getGetCustomersSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCustomers>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
 ) => {
@@ -2199,30 +2272,42 @@ export const getGetCustomersSuspenseQueryOptions = <TData = Awaited<ReturnType<t
 };
 
 export type GetCustomersSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomers>>>;
-export type GetCustomersSuspenseQueryError = unknown;
+export type GetCustomersSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetCustomersSuspense<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomersSuspense<
+    TData = Awaited<ReturnType<typeof getCustomers>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: undefined | GetCustomersParams,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomers>>, TError>;
 };
-export function useGetCustomersSuspense<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomersSuspense<
+    TData = Awaited<ReturnType<typeof getCustomers>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomers>>, TError>;
 };
-export function useGetCustomersSuspense<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomersSuspense<
+    TData = Awaited<ReturnType<typeof getCustomers>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomers>>, TError>;
 };
-export function useGetCustomersSuspense<TData = Awaited<ReturnType<typeof getCustomers>>, TError = unknown>(
+export function useGetCustomersSuspense<
+    TData = Awaited<ReturnType<typeof getCustomers>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params?: GetCustomersParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCustomers>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -2249,12 +2334,12 @@ export const getNewCustomerStats = (params: GetNewCustomerStatsParams, signal?: 
 
 export const getGetNewCustomerStatsQueryKey = (params?: GetNewCustomerStatsParams) => {
     const queryKey = [`/api/v1/crm/dashboard/new-customers`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNewCustomerStats>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNewCustomerStats>>, ErrorType<ApiProblem>>;
 };
 
 export const getGetNewCustomerStatsQueryOptions = <
     TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetNewCustomerStatsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNewCustomerStats>>, TError, TData>> },
@@ -2274,9 +2359,12 @@ export const getGetNewCustomerStatsQueryOptions = <
 };
 
 export type GetNewCustomerStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getNewCustomerStats>>>;
-export type GetNewCustomerStatsQueryError = unknown;
+export type GetNewCustomerStatsQueryError = ErrorType<ApiProblem>;
 
-export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewCustomerStats>>, TError = unknown>(
+export function useGetNewCustomerStats<
+    TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetNewCustomerStatsParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNewCustomerStats>>, TError, TData>> &
@@ -2293,7 +2381,10 @@ export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewC
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNewCustomerStats>>, TError>;
 };
-export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewCustomerStats>>, TError = unknown>(
+export function useGetNewCustomerStats<
+    TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetNewCustomerStatsParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNewCustomerStats>>, TError, TData>> &
@@ -2310,14 +2401,20 @@ export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewC
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNewCustomerStats>>, TError>;
 };
-export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewCustomerStats>>, TError = unknown>(
+export function useGetNewCustomerStats<
+    TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetNewCustomerStatsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNewCustomerStats>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNewCustomerStats>>, TError>;
 };
-export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewCustomerStats>>, TError = unknown>(
+export function useGetNewCustomerStats<
+    TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetNewCustomerStatsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNewCustomerStats>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -2335,7 +2432,7 @@ export function useGetNewCustomerStats<TData = Awaited<ReturnType<typeof getNewC
 
 export const getGetNewCustomerStatsSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetNewCustomerStatsParams,
     options?: {
@@ -2359,11 +2456,11 @@ export const getGetNewCustomerStatsSuspenseQueryOptions = <
 };
 
 export type GetNewCustomerStatsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getNewCustomerStats>>>;
-export type GetNewCustomerStatsSuspenseQueryError = unknown;
+export type GetNewCustomerStatsSuspenseQueryError = ErrorType<ApiProblem>;
 
 export function useGetNewCustomerStatsSuspense<
     TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetNewCustomerStatsParams,
     options: {
@@ -2375,7 +2472,7 @@ export function useGetNewCustomerStatsSuspense<
 };
 export function useGetNewCustomerStatsSuspense<
     TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetNewCustomerStatsParams,
     options?: {
@@ -2387,7 +2484,7 @@ export function useGetNewCustomerStatsSuspense<
 };
 export function useGetNewCustomerStatsSuspense<
     TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetNewCustomerStatsParams,
     options?: {
@@ -2399,7 +2496,7 @@ export function useGetNewCustomerStatsSuspense<
 };
 export function useGetNewCustomerStatsSuspense<
     TData = Awaited<ReturnType<typeof getNewCustomerStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetNewCustomerStatsParams,
     options?: {
@@ -2424,12 +2521,12 @@ export const getServiceProviders = (signal?: AbortSignal) => {
 
 export const getGetServiceProvidersQueryKey = () => {
     const queryKey = [`/api/v1/booking/service-providers`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getServiceProviders>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getServiceProviders>>, ErrorType<ApiProblem>>;
 };
 
 export const getGetServiceProvidersQueryOptions = <
     TData = Awaited<ReturnType<typeof getServiceProviders>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>>;
 }) => {
@@ -2448,9 +2545,12 @@ export const getGetServiceProvidersQueryOptions = <
 };
 
 export type GetServiceProvidersQueryResult = NonNullable<Awaited<ReturnType<typeof getServiceProviders>>>;
-export type GetServiceProvidersQueryError = unknown;
+export type GetServiceProvidersQueryError = ErrorType<ApiProblem>;
 
-export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServiceProviders>>, TError = unknown>(
+export function useGetServiceProviders<
+    TData = Awaited<ReturnType<typeof getServiceProviders>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>> &
             Pick<
@@ -2466,7 +2566,10 @@ export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServ
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getServiceProviders>>, TError>;
 };
-export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServiceProviders>>, TError = unknown>(
+export function useGetServiceProviders<
+    TData = Awaited<ReturnType<typeof getServiceProviders>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>> &
             Pick<
@@ -2482,13 +2585,19 @@ export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServ
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getServiceProviders>>, TError>;
 };
-export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServiceProviders>>, TError = unknown>(
+export function useGetServiceProviders<
+    TData = Awaited<ReturnType<typeof getServiceProviders>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getServiceProviders>>, TError>;
 };
-export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServiceProviders>>, TError = unknown>(
+export function useGetServiceProviders<
+    TData = Awaited<ReturnType<typeof getServiceProviders>>,
+    TError = ErrorType<ApiProblem>,
+>(
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -2505,7 +2614,7 @@ export function useGetServiceProviders<TData = Awaited<ReturnType<typeof getServ
 
 export const getGetServiceProvidersSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getServiceProviders>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(options?: {
     query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>>;
 }) => {
@@ -2526,11 +2635,11 @@ export const getGetServiceProvidersSuspenseQueryOptions = <
 };
 
 export type GetServiceProvidersSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getServiceProviders>>>;
-export type GetServiceProvidersSuspenseQueryError = unknown;
+export type GetServiceProvidersSuspenseQueryError = ErrorType<ApiProblem>;
 
 export function useGetServiceProvidersSuspense<
     TData = Awaited<ReturnType<typeof getServiceProviders>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options: {
         query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>>;
@@ -2541,7 +2650,7 @@ export function useGetServiceProvidersSuspense<
 };
 export function useGetServiceProvidersSuspense<
     TData = Awaited<ReturnType<typeof getServiceProviders>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>>;
@@ -2552,7 +2661,7 @@ export function useGetServiceProvidersSuspense<
 };
 export function useGetServiceProvidersSuspense<
     TData = Awaited<ReturnType<typeof getServiceProviders>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>>;
@@ -2563,7 +2672,7 @@ export function useGetServiceProvidersSuspense<
 };
 export function useGetServiceProvidersSuspense<
     TData = Awaited<ReturnType<typeof getServiceProviders>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getServiceProviders>>, TError, TData>>;
@@ -2592,10 +2701,13 @@ export const getPeakHours = (params: GetPeakHoursParams, signal?: AbortSignal) =
 
 export const getGetPeakHoursQueryKey = (params?: GetPeakHoursParams) => {
     const queryKey = [`/api/v1/booking/dashboard/peak-hours`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPeakHours>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPeakHours>>, ErrorType<ApiProblem>>;
 };
 
-export const getGetPeakHoursQueryOptions = <TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export const getGetPeakHoursQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPeakHours>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
 ) => {
@@ -2614,9 +2726,9 @@ export const getGetPeakHoursQueryOptions = <TData = Awaited<ReturnType<typeof ge
 };
 
 export type GetPeakHoursQueryResult = NonNullable<Awaited<ReturnType<typeof getPeakHours>>>;
-export type GetPeakHoursQueryError = unknown;
+export type GetPeakHoursQueryError = ErrorType<ApiProblem>;
 
-export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = ErrorType<ApiProblem>>(
     params: GetPeakHoursParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> &
@@ -2633,7 +2745,7 @@ export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeakHours>>, TError>;
 };
-export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = ErrorType<ApiProblem>>(
     params: GetPeakHoursParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> &
@@ -2648,12 +2760,12 @@ export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeakHours>>, TError> };
-export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = ErrorType<ApiProblem>>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeakHours>>, TError> };
-export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = ErrorType<ApiProblem>>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -2667,7 +2779,10 @@ export function useGetPeakHours<TData = Awaited<ReturnType<typeof getPeakHours>>
     return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetPeakHoursSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export const getGetPeakHoursSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPeakHours>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
 ) => {
@@ -2688,30 +2803,42 @@ export const getGetPeakHoursSuspenseQueryOptions = <TData = Awaited<ReturnType<t
 };
 
 export type GetPeakHoursSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getPeakHours>>>;
-export type GetPeakHoursSuspenseQueryError = unknown;
+export type GetPeakHoursSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetPeakHoursSuspense<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHoursSuspense<
+    TData = Awaited<ReturnType<typeof getPeakHours>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetPeakHoursParams,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeakHours>>, TError>;
 };
-export function useGetPeakHoursSuspense<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHoursSuspense<
+    TData = Awaited<ReturnType<typeof getPeakHours>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeakHours>>, TError>;
 };
-export function useGetPeakHoursSuspense<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHoursSuspense<
+    TData = Awaited<ReturnType<typeof getPeakHours>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeakHours>>, TError>;
 };
-export function useGetPeakHoursSuspense<TData = Awaited<ReturnType<typeof getPeakHours>>, TError = unknown>(
+export function useGetPeakHoursSuspense<
+    TData = Awaited<ReturnType<typeof getPeakHours>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetPeakHoursParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPeakHours>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -2738,12 +2865,12 @@ export const getDashboardStats = (params: GetDashboardStatsParams, signal?: Abor
 
 export const getGetDashboardStatsQueryKey = (params?: GetDashboardStatsParams) => {
     const queryKey = [`/api/v1/booking/dashboard/stats`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDashboardStats>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDashboardStats>>, ErrorType<ApiProblem>>;
 };
 
 export const getGetDashboardStatsQueryOptions = <
     TData = Awaited<ReturnType<typeof getDashboardStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetDashboardStatsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>> },
@@ -2763,9 +2890,12 @@ export const getGetDashboardStatsQueryOptions = <
 };
 
 export type GetDashboardStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardStats>>>;
-export type GetDashboardStatsQueryError = unknown;
+export type GetDashboardStatsQueryError = ErrorType<ApiProblem>;
 
-export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStats<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>> &
@@ -2782,7 +2912,10 @@ export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashbo
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardStats>>, TError>;
 };
-export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStats<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>> &
@@ -2799,14 +2932,20 @@ export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashbo
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardStats>>, TError>;
 };
-export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStats<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardStats>>, TError>;
 };
-export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStats<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -2824,7 +2963,7 @@ export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashbo
 
 export const getGetDashboardStatsSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getDashboardStats>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetDashboardStatsParams,
     options?: {
@@ -2848,16 +2987,22 @@ export const getGetDashboardStatsSuspenseQueryOptions = <
 };
 
 export type GetDashboardStatsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardStats>>>;
-export type GetDashboardStatsSuspenseQueryError = unknown;
+export type GetDashboardStatsSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetDashboardStatsSuspense<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStatsSuspense<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardStats>>, TError>;
 };
-export function useGetDashboardStatsSuspense<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStatsSuspense<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>>;
@@ -2866,7 +3011,10 @@ export function useGetDashboardStatsSuspense<TData = Awaited<ReturnType<typeof g
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardStats>>, TError>;
 };
-export function useGetDashboardStatsSuspense<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStatsSuspense<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>>;
@@ -2875,7 +3023,10 @@ export function useGetDashboardStatsSuspense<TData = Awaited<ReturnType<typeof g
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardStats>>, TError>;
 };
-export function useGetDashboardStatsSuspense<TData = Awaited<ReturnType<typeof getDashboardStats>>, TError = unknown>(
+export function useGetDashboardStatsSuspense<
+    TData = Awaited<ReturnType<typeof getDashboardStats>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetDashboardStatsParams,
     options?: {
         query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getDashboardStats>>, TError, TData>>;
@@ -2905,7 +3056,7 @@ export const scheduleAppointment = (scheduleAppointmentRequest: ScheduleAppointm
 
 export const getScheduleAppointmentMutationKey = () => ['scheduleAppointment'] as const;
 
-export const getScheduleAppointmentMutationOptions = <TError = unknown, TContext = unknown>(
+export const getScheduleAppointmentMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -2957,10 +3108,10 @@ export const getScheduleAppointmentMutationOptions = <TError = unknown, TContext
 
 export type ScheduleAppointmentMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleAppointment>>>;
 export type ScheduleAppointmentMutationBody = ScheduleAppointmentRequest;
-export type ScheduleAppointmentMutationError = unknown;
+export type ScheduleAppointmentMutationError = ErrorType<ApiProblem>;
 export type ScheduleAppointmentMutationVariables = { data: ScheduleAppointmentRequest };
 
-export const useScheduleAppointment = <TError = unknown, TContext = unknown>(
+export const useScheduleAppointment = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof scheduleAppointment>>,
@@ -2987,10 +3138,13 @@ export const getAppointments = (params: GetAppointmentsParams, signal?: AbortSig
 
 export const getGetAppointmentsQueryKey = (params?: GetAppointmentsParams) => {
     const queryKey = [`/api/v1/appointments`, ...(params ? [params] : [])] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAppointments>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAppointments>>, ErrorType<ApiProblem>>;
 };
 
-export const getGetAppointmentsQueryOptions = <TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export const getGetAppointmentsQueryOptions = <
+    TData = Awaited<ReturnType<typeof getAppointments>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
 ) => {
@@ -3009,9 +3163,9 @@ export const getGetAppointmentsQueryOptions = <TData = Awaited<ReturnType<typeof
 };
 
 export type GetAppointmentsQueryResult = NonNullable<Awaited<ReturnType<typeof getAppointments>>>;
-export type GetAppointmentsQueryError = unknown;
+export type GetAppointmentsQueryError = ErrorType<ApiProblem>;
 
-export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = ErrorType<ApiProblem>>(
     params: GetAppointmentsParams,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> &
@@ -3028,7 +3182,7 @@ export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointm
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointments>>, TError>;
 };
-export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = ErrorType<ApiProblem>>(
     params: GetAppointmentsParams,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> &
@@ -3043,12 +3197,12 @@ export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointm
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointments>>, TError> };
-export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = ErrorType<ApiProblem>>(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointments>>, TError> };
-export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointments>>, TError = ErrorType<ApiProblem>>(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -3066,7 +3220,7 @@ export function useGetAppointments<TData = Awaited<ReturnType<typeof getAppointm
 
 export const getGetAppointmentsSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getAppointments>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
@@ -3088,30 +3242,42 @@ export const getGetAppointmentsSuspenseQueryOptions = <
 };
 
 export type GetAppointmentsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getAppointments>>>;
-export type GetAppointmentsSuspenseQueryError = unknown;
+export type GetAppointmentsSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetAppointmentsSuspense<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointmentsSuspense<
+    TData = Awaited<ReturnType<typeof getAppointments>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetAppointmentsParams,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointments>>, TError>;
 };
-export function useGetAppointmentsSuspense<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointmentsSuspense<
+    TData = Awaited<ReturnType<typeof getAppointments>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointments>>, TError>;
 };
-export function useGetAppointmentsSuspense<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointmentsSuspense<
+    TData = Awaited<ReturnType<typeof getAppointments>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointments>>, TError>;
 };
-export function useGetAppointmentsSuspense<TData = Awaited<ReturnType<typeof getAppointments>>, TError = unknown>(
+export function useGetAppointmentsSuspense<
+    TData = Awaited<ReturnType<typeof getAppointments>>,
+    TError = ErrorType<ApiProblem>,
+>(
     params: GetAppointmentsParams,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointments>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -3143,7 +3309,7 @@ export const rescheduleAppointment = (
 
 export const getRescheduleAppointmentMutationKey = () => ['rescheduleAppointment'] as const;
 
-export const getRescheduleAppointmentMutationOptions = <TError = unknown, TContext = unknown>(
+export const getRescheduleAppointmentMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -3195,10 +3361,10 @@ export const getRescheduleAppointmentMutationOptions = <TError = unknown, TConte
 
 export type RescheduleAppointmentMutationResult = NonNullable<Awaited<ReturnType<typeof rescheduleAppointment>>>;
 export type RescheduleAppointmentMutationBody = RescheduleAppointmentRequest;
-export type RescheduleAppointmentMutationError = unknown;
+export type RescheduleAppointmentMutationError = ErrorType<ApiProblem>;
 export type RescheduleAppointmentMutationVariables = { id: string; data: RescheduleAppointmentRequest };
 
-export const useRescheduleAppointment = <TError = unknown, TContext = unknown>(
+export const useRescheduleAppointment = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof rescheduleAppointment>>,
@@ -3229,10 +3395,13 @@ export const getAppointment = (id: string, signal?: AbortSignal) => {
 
 export const getGetAppointmentQueryKey = (id: string) => {
     const queryKey = [`/api/v1/appointments/${id}`] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAppointment>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAppointment>>, ErrorType<ApiProblem>>;
 };
 
-export const getGetAppointmentQueryOptions = <TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export const getGetAppointmentQueryOptions = <
+    TData = Awaited<ReturnType<typeof getAppointment>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
 ) => {
@@ -3251,9 +3420,9 @@ export const getGetAppointmentQueryOptions = <TData = Awaited<ReturnType<typeof 
 };
 
 export type GetAppointmentQueryResult = NonNullable<Awaited<ReturnType<typeof getAppointment>>>;
-export type GetAppointmentQueryError = unknown;
+export type GetAppointmentQueryError = ErrorType<ApiProblem>;
 
-export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options: {
         query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> &
@@ -3270,7 +3439,7 @@ export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointme
 ): DefinedUseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointment>>, TError>;
 };
-export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: {
         query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> &
@@ -3285,12 +3454,12 @@ export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointme
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointment>>, TError> };
-export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointment>>, TError> };
-export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointment>>, TError = ErrorType<ApiProblem>>(
     id: string,
     options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -3306,7 +3475,7 @@ export function useGetAppointment<TData = Awaited<ReturnType<typeof getAppointme
 
 export const getGetAppointmentSuspenseQueryOptions = <
     TData = Awaited<ReturnType<typeof getAppointment>>,
-    TError = unknown,
+    TError = ErrorType<ApiProblem>,
 >(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
@@ -3328,30 +3497,42 @@ export const getGetAppointmentSuspenseQueryOptions = <
 };
 
 export type GetAppointmentSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getAppointment>>>;
-export type GetAppointmentSuspenseQueryError = unknown;
+export type GetAppointmentSuspenseQueryError = ErrorType<ApiProblem>;
 
-export function useGetAppointmentSuspense<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointmentSuspense<
+    TData = Awaited<ReturnType<typeof getAppointment>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointment>>, TError>;
 };
-export function useGetAppointmentSuspense<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointmentSuspense<
+    TData = Awaited<ReturnType<typeof getAppointment>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointment>>, TError>;
 };
-export function useGetAppointmentSuspense<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointmentSuspense<
+    TData = Awaited<ReturnType<typeof getAppointment>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
     queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAppointment>>, TError>;
 };
-export function useGetAppointmentSuspense<TData = Awaited<ReturnType<typeof getAppointment>>, TError = unknown>(
+export function useGetAppointmentSuspense<
+    TData = Awaited<ReturnType<typeof getAppointment>>,
+    TError = ErrorType<ApiProblem>,
+>(
     id: string,
     options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAppointment>>, TError, TData>> },
     queryClient?: QueryClient,
@@ -3377,7 +3558,7 @@ export const cancelAppointment = (id: string, signal?: AbortSignal) => {
 
 export const getCancelAppointmentMutationKey = () => ['cancelAppointment'] as const;
 
-export const getCancelAppointmentMutationOptions = <TError = unknown, TContext = unknown>(
+export const getCancelAppointmentMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient: QueryClient,
     options?: {
         mutation?: UseMutationOptions<
@@ -3429,10 +3610,10 @@ export const getCancelAppointmentMutationOptions = <TError = unknown, TContext =
 
 export type CancelAppointmentMutationResult = NonNullable<Awaited<ReturnType<typeof cancelAppointment>>>;
 
-export type CancelAppointmentMutationError = unknown;
+export type CancelAppointmentMutationError = ErrorType<ApiProblem>;
 export type CancelAppointmentMutationVariables = { id: string };
 
-export const useCancelAppointment = <TError = unknown, TContext = unknown>(
+export const useCancelAppointment = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     options?: {
         mutation?: UseMutationOptions<
             Awaited<ReturnType<typeof cancelAppointment>>,

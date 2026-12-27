@@ -40,12 +40,8 @@ internal static class RateLimitingExtensions
         var problemDetails = new ProblemDetails
         {
             Title = "Too Many Requests",
-            Detail = "The request was rate limited",
-            Status = StatusCodes.Status429TooManyRequests,
-            Extensions =
-            {
-                ["error"] = message
-            }
+            Detail = message,
+            Status = StatusCodes.Status429TooManyRequests
         };
 
         var problemDetailsService = context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();

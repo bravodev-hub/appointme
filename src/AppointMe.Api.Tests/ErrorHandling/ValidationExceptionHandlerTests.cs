@@ -10,11 +10,11 @@ namespace AppointMe.Api.Tests.ErrorHandling;
 public class ValidationExceptionHandlerTests
 {
     [Fact]
-    public async Task should_write_the_error_code_next_to_the_message()
+    public async Task should_write_the_message_and_the_code()
     {
         using var problem = await Handle(new ValidationException("Too soon.", code: "invitation_sent_recently"));
 
-        Assert.Equal("Too soon.", problem.RootElement.GetProperty("error").GetString());
+        Assert.Equal("Too soon.", problem.RootElement.GetProperty("detail").GetString());
         Assert.Equal("invitation_sent_recently", problem.RootElement.GetProperty("code").GetString());
     }
 

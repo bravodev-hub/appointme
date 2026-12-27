@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppointMe.Api.ErrorHandling;
@@ -26,15 +25,12 @@ internal sealed partial class ConcurrencyExceptionHandler(
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
+            ProblemDetails = new ApiProblem
             {
                 Title = "Conflict",
                 Detail = "The record was modified by another operation. Reload and try again.",
                 Status = StatusCodes.Status409Conflict,
-                Extensions =
-                {
-                    ["code"] = "concurrency_conflict"
-                }
+                Code = "concurrency_conflict"
             }
         };
 

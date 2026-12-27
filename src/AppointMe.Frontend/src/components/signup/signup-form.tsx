@@ -1,3 +1,4 @@
+import { ApiProblem } from '@/api/client.schemas.ts';
 import { useSignup } from '@/api/client.ts';
 import G from '@/assets/g.svg?react';
 import { Spinner } from '@/components/ui';
@@ -37,7 +38,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
             await signup({ data });
             void navigate('/auth/verify-email', { state: { email: data.email } });
         } catch (error) {
-            if (isAxiosError(error)) {
+            if (isAxiosError<ApiProblem>(error)) {
                 const code = error.response?.data?.code;
                 const status = error.response?.status;
 

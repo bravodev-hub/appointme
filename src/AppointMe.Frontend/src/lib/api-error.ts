@@ -1,14 +1,14 @@
+import { ApiProblem } from '@/api/client.schemas';
 import { isAxiosError } from 'axios';
 
 const GENERIC_MESSAGE = 'Something went wrong. Please try again.';
 
-// The API's ProblemDetails responses carry their message in extensions.error; detail and title are the fallbacks.
 export const apiErrorMessage = (error: unknown): string | undefined => {
-    if (!isAxiosError(error)) {
+    if (!isAxiosError<ApiProblem>(error)) {
         return undefined;
     }
-    const data = error.response?.data;
-    return data?.error ?? data?.detail ?? data?.title;
+    const problem = error.response?.data;
+    return problem?.detail ?? problem?.title ?? undefined;
 };
 
 export const isUnauthorized = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 401;

@@ -1,6 +1,6 @@
 import { RoleCheckboxGroup } from './role-checkbox-group';
 import { roleSchema } from './roles';
-import { Role } from '@/api/client.schemas.ts';
+import { ApiProblem, Role } from '@/api/client.schemas.ts';
 import { useInviteEmployee } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { SubmitButton } from '@/components/form';
@@ -51,7 +51,7 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
             reset();
             resolve();
         } catch (error) {
-            if (isAxiosError(error)) {
+            if (isAxiosError<ApiProblem>(error)) {
                 const code = error.response?.data?.code;
                 switch (error.response?.status) {
                     case 409:

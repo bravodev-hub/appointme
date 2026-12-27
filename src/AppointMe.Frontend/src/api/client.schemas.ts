@@ -4,6 +4,27 @@
  * AppointMe.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+/**
+ * What the API answers when a request fails.
+ */
+export interface ApiProblem {
+    /** @nullable */
+    type?: string | null;
+    /** @nullable */
+    title?: string | null;
+    /** @nullable */
+    status?: number | null;
+    /** @nullable */
+    detail?: string | null;
+    /** @nullable */
+    instance?: string | null;
+    /**
+     * A fixed name for the error, for a caller that reacts to this one in particular. Most errors have none.
+     * @nullable
+     */
+    code?: string | null;
+}
+
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus];
 
 export const AppointmentStatus = {

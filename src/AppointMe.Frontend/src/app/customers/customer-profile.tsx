@@ -4,7 +4,6 @@ import { Can } from '@/components/auth/can';
 import { FormattedDate } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
 import { Avatar, AvatarFallback, Button, Skeleton } from '@/components/ui';
-import { isAxiosError } from 'axios';
 import { ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router';
 
@@ -28,7 +27,7 @@ export const CustomerProfile = () => {
         },
     });
 
-    if (isAxiosError(error) && error.response?.status === 404) {
+    if (error?.response?.status === 404) {
         return <Navigate to='/not-found' replace />;
     }
 

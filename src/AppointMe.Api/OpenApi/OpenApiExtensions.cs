@@ -10,6 +10,7 @@ internal static class OpenApiExtensions
         {
             services.AddOpenApi(options =>
             {
+                options.AddOperationTransformer<ApiProblemOperationTransformer>();
                 options.AddSchemaTransformer<PermissionSchemaTransformer>();
                 options.AddSchemaTransformer<RoleSchemaTransformer>();
                 options.AddDocumentTransformer(async (document, context, cancellationToken) =>

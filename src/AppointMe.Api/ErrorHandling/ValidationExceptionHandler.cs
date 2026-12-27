@@ -1,6 +1,5 @@
 using AppointMe.Shared.Domain.Errors;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Api.ErrorHandling;
 
@@ -24,19 +23,14 @@ internal sealed partial class ValidationExceptionHandler(
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
+            ProblemDetails = new ApiProblem
             {
                 Title = "Validation Error",
-                Detail = "One or more validation errors occurred",
-                Status = StatusCodes.Status400BadRequest
+                Detail = validationException.Message,
+                Status = StatusCodes.Status400BadRequest,
+                Code = validationException.Code
             }
         };
-
-        context.ProblemDetails.Extensions.Add("error", validationException.Message);
-        if (validationException.Code is not null)
-        {
-            context.ProblemDetails.Extensions["code"] = validationException.Code;
-        }
 
         return await problemDetailsService.TryWriteAsync(context);
     }
