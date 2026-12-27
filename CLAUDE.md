@@ -12,7 +12,7 @@ This starts all services via .NET Aspire: SQL Server, Keycloak, Mailpit, API, an
 
 ### Backend Only
 ```bash
-dotnet build AppointMe.sln        # Build entire solution
+dotnet build AppointMe.slnx       # Build entire solution
 dotnet run --project src/AppointMe.Api --launch-profile https  # Run API on https://localhost:7233 (the frontend proxies to it)
 ```
 
@@ -84,7 +84,7 @@ A compiler or analyzer warning fails the build, locally and in CI (`TreatWarning
 `Directory.Build.props`; only NuGet advisories stay warnings). The .NET analyzers run at
 `latest-recommended`, and `.editorconfig` raises the style rules the build enforces: file-scoped
 namespaces, unused usings and private members, primary constructors, target-typed `new`
-and collection expressions (`[.. items]`, not `.ToList()`). `dotnet format AppointMe.sln --severity warn`
+and collection expressions (`[.. items]`, not `.ToList()`). `dotnet format AppointMe.slnx --severity warn`
 fixes most findings. Whitespace and line layout are left to the IDE's formatter; the build does not check them. Fix the code; switch a rule off in `.editorconfig` only when it contradicts a
 convention in this file, with a comment saying which. Migrations are marked as generated code and are
 not analyzed.
@@ -121,7 +121,7 @@ a generated project.
 
 The repo root **is** the template source — `templates/AppointMe.Templates.csproj`
 packs it directly into the nupkg, so there is no separate copied tree to keep in
-sync. That project is deliberately excluded from `AppointMe.sln`/`AppointMe.slnx`;
+sync. That project is deliberately excluded from `AppointMe.slnx`;
 `dotnet build`/`dotnet test` are unaffected by it.
 
 Two independent exclusion layers decide what ships, and they are not

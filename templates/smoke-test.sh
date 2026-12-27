@@ -164,7 +164,7 @@ is_withheld() {
     artifacts/*|templates/*|.superpowers/*|docs/superpowers/*|docs/images/*|\
 infra/cloudflare-worker/.wrangler/*|docker/keycloak/certs/*|\
 CHANGELOG.md|README.md|src/AppointMe.Api/appsettings.Devtest.json|\
-.claude/settings.json|AppointMe.sln.DotSettings.user|.github/workflows/template.yml|\
+.claude/settings.json|*.DotSettings.user|.github/workflows/template.yml|\
 .claude/*.local.json|*/.claude/*.local.json|.claude/*.lock|*/.claude/*.lock|\
 .env|*/.env|.env.*|*/.env.*)
       return 0 ;;
@@ -467,7 +467,7 @@ fi
 # specific step only (never around the whole harness) -- treat both of those
 # as still open, not as a fallback already ruled out by this comment.
 echo "== restoring generated solution =="
-if dotnet restore "$GEN_DIR/$NAME.sln"; then
+if dotnet restore "$GEN_DIR/$NAME.slnx"; then
   pass "generated solution restores"
   RESTORE_OK=1
 else
@@ -476,7 +476,7 @@ else
 fi
 
 echo "== building generated solution =="
-if [[ "$RESTORE_OK" -eq 1 ]] && dotnet build "$GEN_DIR/$NAME.sln" -c Release --no-restore; then
+if [[ "$RESTORE_OK" -eq 1 ]] && dotnet build "$GEN_DIR/$NAME.slnx" -c Release --no-restore; then
   pass "generated solution builds"
 elif [[ "$RESTORE_OK" -eq 0 ]]; then
   fail "generated solution build skipped -- restore already failed"
@@ -489,7 +489,7 @@ echo "== testing generated solution =="
 # `|| true` matters under `set -e`: dotnet test's own exit code is nonzero
 # whenever any test fails, which would otherwise abort the script before the
 # assertions below get to inspect the output.
-TEST_OUTPUT="$(dotnet test "$GEN_DIR/$NAME.sln" -c Release --no-build 2>&1)" || true
+TEST_OUTPUT="$(dotnet test "$GEN_DIR/$NAME.slnx" -c Release --no-build 2>&1)" || true
 echo "$TEST_OUTPUT"
 
 # Each `|| true` matters for the same reason: under `set -eo pipefail`, a

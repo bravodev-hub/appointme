@@ -17,7 +17,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY . .
-RUN dotnet restore AppointMe.sln
+RUN dotnet restore AppointMe.slnx
 RUN ASPNETCORE_ENVIRONMENT=Codegen \
     dotnet run --project src/AppointMe.Api/AppointMe.Api.csproj \
     -c $BUILD_CONFIGURATION --no-restore --no-launch-profile -- codegen write

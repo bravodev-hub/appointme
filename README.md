@@ -113,7 +113,7 @@ cd src/AppointMe.Aspire
 dotnet run
 ```
 
-**Prefer your IDE?** Open `AppointMe.sln` in Visual Studio or Rider, set **`AppointMe.Aspire`** as the startup project, and press **F5**. That's the entire setup.
+**Prefer your IDE?** Open `AppointMe.slnx` in Visual Studio or Rider, set **`AppointMe.Aspire`** as the startup project, and press **F5**. That's the entire setup.
 
 Either way, the [.NET Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/overview) opens automatically. Wait for every resource to turn **Running** (green) — the API waits for SQL Server and Keycloak to be healthy before it starts.
 

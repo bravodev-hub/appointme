@@ -66,8 +66,9 @@ generate it from the lockfiles:
 
 ```bash
 # .NET — list every package license across the solution
-dotnet tool install --global dotnet-project-licenses
-dotnet-project-licenses --input AppointMe.sln --output-format markdown
+dotnet tool install --global nuget-license
+dotnet restore
+nuget-license --input AppointMe.slnx --include-transitive --output Markdown
 
 # Frontend — list every npm package license
 cd src/AppointMe.Frontend
