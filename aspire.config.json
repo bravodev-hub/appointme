@@ -1,5 +1,8 @@
 {
   "appHost": {
     "path": "src/AppointMe.Aspire/AppointMe.Aspire.csproj"
+  },
+  "sdk": {
+    "version": "17.0.2"
   }
 }
