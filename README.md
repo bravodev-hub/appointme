@@ -174,6 +174,14 @@ Open **https://localhost:5173/api/v1/login/demo** to log straight in as a pre-pr
 
 Enabled out of the box in local development (`Demo:Enabled` in `appsettings.Development.json`) and inert in production — the endpoint returns 404 when disabled.
 
+### Reset local data
+
+Keycloak imports `appointme-realm.json` only on its first start, so a later change to that file reaches you only after a reset.
+
+In the Aspire dashboard, open the actions of `appointme-sql` and choose **Reset local data**. It deletes the database and all Keycloak data, and starts both again as on the first run. They are deleted together, because the database refers to users by their Keycloak ID.
+
+With Docker Compose, stop the API, run `docker compose down -v` and `docker compose up -d`, and start the API again.
+
 ## Editor setup
 
 The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on unformatted code. Install its plugin ("CSharpier" for Rider and Visual Studio, "CSharpier - Code formatter" for VS Code) and let it format on save; in Rider that is *Settings → Tools → CSharpier → Run on Save*. The plugin uses the version pinned in `.config/dotnet-tools.json`. Without an editor, `dotnet tool restore` once and then `dotnet csharpier format .` does the same.

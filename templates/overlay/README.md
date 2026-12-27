@@ -64,6 +64,14 @@ Then `docker compose up` brings up SQL Server, Keycloak and Mailpit on the same
 ports Aspire uses; run `dotnet run --project src/AppointMe.Api --launch-profile https`, and in
 `src/AppointMe.Frontend`, `npm ci` followed by `npm run dev`.
 
+### Reset local data
+
+Keycloak imports the realm file only on its first start, so a later change to it
+reaches you only after a reset. In the Aspire dashboard, open the actions of the SQL
+Server resource and choose **Reset local data**. It deletes the database and all
+Keycloak data, and starts both again as on the first run. With Docker Compose, stop the
+API, run `docker compose down -v` and `docker compose up -d`, and start the API again.
+
 ### Formatting
 
 The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on

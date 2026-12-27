@@ -342,3 +342,7 @@ When running via Aspire:
 - **Keycloak**: https://localhost:8082 (admin/admin)
 - **Mailpit SMTP**: localhost:1026, Web UI: http://localhost:8026
 - **Frontend**: https://localhost:5173
+
+Keycloak imports `appointme-realm.json` only into an empty volume. To apply a change to that file, run **Reset local
+data** on `appointme-sql` in the Aspire dashboard (or `aspire resource appointme-sql reset-local-data`). It deletes the
+database and all Keycloak data, so ask the user first.

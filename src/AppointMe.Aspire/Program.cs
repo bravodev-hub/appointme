@@ -20,7 +20,7 @@ var database = sqlServer.AddDatabase("AppointMeSql", "AppointMe");
 
 var keycloak = builder
     .AddKeycloak("keycloak", 8082, builder.AddParameter("username", "admin"), builder.AddParameter("password", "admin"))
-    .WithDataVolume("AppointMe-Keycloak")
+    .WithDataVolume()
     .WithRealmImport("appointme-realm.json")
     .WithLifetime(ContainerLifetime.Persistent);
 
@@ -52,6 +52,18 @@ var appointmeApi = builder
     .WaitFor(mailpit)
     .WithHttpHealthCheck("/health", endpointName: "https")
     .WithExternalHttpEndpoints();
+
+sqlServer.WithCommand(
+    "reset-local-data",
+    "Reset local data",
+    context => LocalData.Reset(context, [sqlServer.Resource, keycloak.Resource], appointmeApi.Resource),
+    new CommandOptions
+    {
+        Description = "Deletes the database and all Keycloak data. Both start again as on the first run.",
+        ConfirmationMessage = "Delete the local database and all local Keycloak users?",
+        IconName = "Delete",
+    }
+);
 
 // AddViteApp runs `npm install` first and gives the app a single endpoint named "http". The dev server uses the
 // .NET dev certificate, and the Keycloak realm's redirect URIs and the API's Frontend:BaseUrl expect
