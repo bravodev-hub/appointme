@@ -67,12 +67,6 @@ builder.Services
     .AddCrmModule()
     .AddBookingModule();
 
-if (isCodegen)
-{
-    // Build-time OpenAPI generation starts the host; it must not reach for the database.
-    builder.Services.DisableDatabaseMigrations();
-}
-
 builder.Services.AddDemoMode(builder.Configuration);
 
 builder.Services.AddAppointMeForwardedHeaders();
@@ -88,6 +82,16 @@ builder.Services.AddAppointMeDataProtection(builder.Configuration);
 builder.Host.AddWolverine(builder.Configuration, builder.Environment, isCodegen);
 
 var app = builder.Build();
+
+// Commands such as `help` and `describe` build the app too, but don't start it.
+var isStarting = args is [] or ["run", ..] || args[0].StartsWith('-');
+
+if (isStarting && !isCodegen)
+{
+    // Only the migrations create the database on a new server, and Hangfire connects to it as soon as its
+    // dashboard is mapped below.
+    await app.MigrateDatabases();
+}
 
 app.UseAppointMeForwardedHeaders();
 app.UseAppointMeSecurityHeaders();

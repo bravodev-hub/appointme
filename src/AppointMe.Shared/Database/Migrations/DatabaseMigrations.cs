@@ -23,12 +23,12 @@ internal sealed class DatabaseMigrationOptions
     }
 }
 
-internal sealed partial class DatabaseMigrationService(
+internal sealed partial class DatabaseMigrator(
     IServiceScopeFactory scopeFactory,
     IOptions<DatabaseMigrationOptions> options,
-    ILogger<DatabaseMigrationService> logger) : IHostedService
+    ILogger<DatabaseMigrator> logger)
 {
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public async Task Migrate(CancellationToken cancellationToken)
     {
         using var scope = scopeFactory.CreateScope();
 
@@ -37,8 +37,6 @@ internal sealed partial class DatabaseMigrationService(
             await MigrateContext(scope.ServiceProvider, contextType, cancellationToken);
         }
     }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     private async Task MigrateContext(IServiceProvider serviceProvider, Type contextType,
         CancellationToken cancellationToken)
@@ -65,24 +63,19 @@ public static class DatabaseMigrationsExtensions
     {
         public IServiceCollection AddDatabaseMigration<TContext>() where TContext : DbContext
         {
-            services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, DatabaseMigrationService>());
+            services.TryAddSingleton<DatabaseMigrator>();
             services.Configure<DatabaseMigrationOptions>(options => { options.Register<TContext>(); });
 
             return services;
         }
+    }
 
-        public IServiceCollection DisableDatabaseMigrations()
+    extension(IHost host)
+    {
+        /// <summary>Applies the migrations of every module. Creates the database if the server doesn't have it yet.</summary>
+        public Task MigrateDatabases(CancellationToken cancellationToken = default)
         {
-            services.RemoveAll<DatabaseMigrationService>();
-            var hostedService = services.FirstOrDefault(descriptor =>
-                descriptor.ServiceType == typeof(IHostedService) &&
-                descriptor.ImplementationType == typeof(DatabaseMigrationService));
-            if (hostedService is not null)
-            {
-                services.Remove(hostedService);
-            }
-
-            return services;
+            return host.Services.GetRequiredService<DatabaseMigrator>().Migrate(cancellationToken);
         }
     }
 }
