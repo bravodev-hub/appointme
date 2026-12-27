@@ -233,9 +233,9 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-The `devtest` workflow runs two jobs: build and test → build the container image
+The `devtest` workflow first builds and tests, then builds the container image
 in ACR (tagged with the release version, which the app's footer shows, and the
-commit's short SHA), point the Web App at it and restart it. EF migrations run
+commit's short SHA), points the Web App at it and restarts it. EF migrations run
 on container startup before the API serves traffic. To redeploy an existing
 release, run the workflow manually from the Actions tab against that tag. To
 deploy `main` without cutting a release, run it manually against `main`; the
