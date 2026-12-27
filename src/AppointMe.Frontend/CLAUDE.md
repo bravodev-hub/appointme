@@ -82,6 +82,7 @@ await schedule({ data: { ... } });
 - **Cache invalidation is declared, not hand-written.** `mutationInvalidates` in `orval.config.ts` lists which queries each mutation makes stale, and the generated mutation hook invalidates them on success (before `mutateAsync` resolves). After adding a mutation endpoint, add it there and regenerate; do not call `queryClient.invalidateQueries` at the call site. A hook's own `onSuccess` still runs; `skipInvalidation: true` turns the generated invalidation off for one call site.
 - Queries use `useSuspenseQuery` (orval config); route pages must sit inside `<Suspense>` (handled by `app/router/`).
 - The axios mutator (`lib/axios.ts`) injects `X-Company-Id` from `currentCompanyStore` on every request and redirects to `/auth/login` on 401.
+- **A failed action shows a toast by default** (`lib/query-client.ts`), with the API's message, so a call site needs no `catch` for that. A form that shows the error itself, next to a field, opts out with `mutation: { meta: { showsOwnError: true } }` and handles every error in its `catch`.
 - All API datetimes are **UTC ISO strings**. Convert to/from company-tz wall clock for display and inputs (see Date/Time below).
 
 ### Modal dialogs — programmatic API

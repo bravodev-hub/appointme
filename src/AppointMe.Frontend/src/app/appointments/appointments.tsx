@@ -83,12 +83,8 @@ export const Appointments = () => {
         setPreview(null);
         const confirmed = await modalDialog.open<boolean>(props => <CancelAppointmentDialog {...props} />);
         if (confirmed) {
-            try {
-                await cancelAppointmentMutation({ id: appointment.id });
-                toast.add({ type: 'success', title: 'Appointment cancelled.' });
-            } catch {
-                toast.add({ type: 'error', title: 'Failed to cancel appointment.' });
-            }
+            await cancelAppointmentMutation({ id: appointment.id });
+            toast.add({ type: 'success', title: 'Appointment cancelled.' });
         }
     };
 

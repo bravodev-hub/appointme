@@ -1,13 +1,12 @@
 import { Footer } from './footer';
 import { Header } from './header';
 import { AppSidebar } from './sidebar';
-import { SidebarInset, SidebarProvider, Toaster } from '@/components/ui';
+import { SidebarInset, SidebarProvider } from '@/components/ui';
 import { Outlet } from 'react-router';
 
 export const Layout = () => {
     return (
         <div className='flex h-dvh flex-col bg-gray-50'>
-            <Toaster />
             <main className='flex-1'>
                 <SidebarProvider>
                     <AppSidebar />

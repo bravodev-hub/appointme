@@ -46,8 +46,6 @@ export const Invitations = () => {
             toast.add({ type: 'success', title: 'Invitation accepted' });
             await queryClient.invalidateQueries();
             void navigate('/', { replace: true });
-        } catch {
-            toast.add({ type: 'error', title: 'Failed to accept invitation. Please try again.' });
         } finally {
             setAcceptingId(null);
         }

@@ -80,7 +80,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
             timeZone: detectedTz,
         },
     });
-    const { mutateAsync: onboarding } = useOnboarding();
+    const { mutateAsync: onboarding } = useOnboarding({ mutation: { meta: { showsOwnError: true } } });
 
     const onSubmit = async (data: OnboardingFormValues) => {
         try {

@@ -22,7 +22,7 @@ type SignupFormValues = z.infer<typeof formSchema>;
 
 export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const navigate = useNavigate();
-    const { mutateAsync: signup } = useSignup();
+    const { mutateAsync: signup } = useSignup({ mutation: { meta: { showsOwnError: true } } });
     const { control, formState, handleSubmit, setError } = useForm<SignupFormValues>({
         resolver: zodResolver(formSchema),
         mode: 'onTouched',

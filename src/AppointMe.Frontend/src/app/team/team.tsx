@@ -96,25 +96,21 @@ export const Team = () => {
             return;
         }
 
-        try {
-            await Promise.all(
-                selectedRows.map(row =>
-                    row.original.type === TeamMemberType.Invitation
-                        ? cancelInvitation({ id: row.original.id })
-                        : deleteEmployee({ id: row.original.id }),
-                ),
-            );
+        await Promise.all(
+            selectedRows.map(row =>
+                row.original.type === TeamMemberType.Invitation
+                    ? cancelInvitation({ id: row.original.id })
+                    : deleteEmployee({ id: row.original.id }),
+            ),
+        );
 
-            setRowSelection({});
+        setRowSelection({});
 
-            const count = selectedRows.length;
-            toast.add({
-                type: 'success',
-                title: `${count} ${count === 1 ? 'member' : 'members'} removed successfully.`,
-            });
-        } catch {
-            toast.add({ type: 'error', title: 'Something went wrong. Please try again.' });
-        }
+        const count = selectedRows.length;
+        toast.add({
+            type: 'success',
+            title: `${count} ${count === 1 ? 'member' : 'members'} removed successfully.`,
+        });
     };
 
     return (

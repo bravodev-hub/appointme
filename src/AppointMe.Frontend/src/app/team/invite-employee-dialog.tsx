@@ -34,7 +34,7 @@ type InviteFormValues = z.infer<typeof formSchema>;
 
 export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) => {
     const canManageOwners = usePermission('employees:manage_owners');
-    const { mutateAsync: inviteEmployee } = useInviteEmployee();
+    const { mutateAsync: inviteEmployee } = useInviteEmployee({ mutation: { meta: { showsOwnError: true } } });
     const { control, formState, handleSubmit, setError, reset } = useForm<InviteFormValues>({
         resolver: zodResolver(formSchema),
         mode: 'onTouched',

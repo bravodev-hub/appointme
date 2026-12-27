@@ -34,7 +34,7 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
     const canManageOwners = usePermission('employees:manage_owners');
     const { mutateAsync: updateRoles } = useUpdateRoles();
 
-    const { control, formState, handleSubmit, setError } = useForm<EditRolesFormValues>({
+    const { control, formState, handleSubmit } = useForm<EditRolesFormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             roles: employee.roles as Role[],
@@ -42,16 +42,9 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
     });
 
     const onSubmit = async (data: EditRolesFormValues) => {
-        try {
-            await updateRoles({ id: employee.id, data: { roles: data.roles } });
-            toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` });
-            resolve();
-        } catch {
-            setError('root', {
-                type: 'server',
-                message: 'Something went wrong. Please try again.',
-            });
-        }
+        await updateRoles({ id: employee.id, data: { roles: data.roles } });
+        toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` });
+        resolve();
     };
 
     return (
@@ -83,7 +76,6 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
                                 </FieldSet>
                             )}
                         />
-                        {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                     </FieldGroup>
                 </form>
                 <DialogFooter>
