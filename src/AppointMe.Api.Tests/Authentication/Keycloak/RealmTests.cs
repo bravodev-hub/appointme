@@ -15,7 +15,7 @@ public class RealmTests
         .. JsonElement
             .Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "appointme-realm.json")))
             .GetProperty("clients")
-            .EnumerateArray()
+            .EnumerateArray(),
     ];
 
     [Theory]

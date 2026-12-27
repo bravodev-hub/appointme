@@ -4,7 +4,7 @@ public enum StatsBucket
 {
     Day,
     Week,
-    Month
+    Month,
 }
 
 public static class StatsBucketExtensions
@@ -15,12 +15,13 @@ public static class StatsBucketExtensions
 
     extension(StatsBucket bucket)
     {
-        public TimeSpan MaxPeriod => bucket switch
-        {
-            StatsBucket.Week => TimeSpan.FromDays(MaxBuckets * 7),
-            StatsBucket.Month => TimeSpan.FromDays(MaxBuckets * 31),
-            _ => TimeSpan.FromDays(MaxBuckets)
-        };
+        public TimeSpan MaxPeriod =>
+            bucket switch
+            {
+                StatsBucket.Week => TimeSpan.FromDays(MaxBuckets * 7),
+                StatsBucket.Month => TimeSpan.FromDays(MaxBuckets * 31),
+                _ => TimeSpan.FromDays(MaxBuckets),
+            };
     }
 }
 
@@ -35,7 +36,7 @@ public static class StatsBucketFactory
                 "day" => StatsBucket.Day,
                 "week" => StatsBucket.Week,
                 "month" => StatsBucket.Month,
-                _ => throw new ValidationException($"Unknown bucket '{value}'. Expected 'day', 'week' or 'month'.")
+                _ => throw new ValidationException($"Unknown bucket '{value}'. Expected 'day', 'week' or 'month'."),
             };
         }
     }

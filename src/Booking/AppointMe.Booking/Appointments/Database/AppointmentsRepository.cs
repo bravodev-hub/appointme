@@ -6,8 +6,7 @@ namespace AppointMe.Booking.Appointments.Database;
 
 public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactory)
 {
-    private const string AppointmentsSqlTemplate =
-        """
+    private const string AppointmentsSqlTemplate = """
         SELECT Appointments.[Id],
                Appointments.[Start],
                Appointments.[End],
@@ -27,8 +26,11 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
         /**orderby**/
         """;
 
-    private async Task<AppointmentDto?> GetById(AppointmentId appointmentId, CompanyId companyId,
-        CancellationToken cancellationToken)
+    private async Task<AppointmentDto?> GetById(
+        AppointmentId appointmentId,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         var builder = new ExtSqlBuilder()
             .Where("Appointments.[CompanyId] = @CompanyId", new { CompanyId = companyId.Value })
@@ -37,42 +39,45 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
         var template = builder.AddTemplate(AppointmentsSqlTemplate);
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var commandDefinition = new CommandDefinition(template.RawSql, template.Parameters,
-            cancellationToken: cancellationToken);
+        var commandDefinition = new CommandDefinition(
+            template.RawSql,
+            template.Parameters,
+            cancellationToken: cancellationToken
+        );
         return await connection.QuerySingleOrDefaultAsync<AppointmentDto>(commandDefinition);
     }
 
-    public async Task<AppointmentDto> LoadById(AppointmentId appointmentId, CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task<AppointmentDto> LoadById(
+        AppointmentId appointmentId,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         return await GetById(appointmentId, companyId, cancellationToken)
-               ?? throw new NotFoundException("appointment", appointmentId.Value);
+            ?? throw new NotFoundException("appointment", appointmentId.Value);
     }
 
-    public async Task<IReadOnlyList<AppointmentDto>> GetByDateRange(DateTimeOffsetPeriod range,
-        CompanyId companyId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<AppointmentDto>> GetByDateRange(
+        DateTimeOffsetPeriod range,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         var builder = new ExtSqlBuilder()
-            .Where("Appointments.[CompanyId] = @CompanyId", new
-            {
-                CompanyId = companyId.Value
-            })
-            .Where("Appointments.[Start] < @To", new
-            {
-                To = range.End
-            })
-            .Where("Appointments.[End] > @From", new
-            {
-                From = range.Start
-            });
+            .Where("Appointments.[CompanyId] = @CompanyId", new { CompanyId = companyId.Value })
+            .Where("Appointments.[Start] < @To", new { To = range.End })
+            .Where("Appointments.[End] > @From", new { From = range.Start });
 
         builder.OrderBy("Appointments.[Start]");
 
         var template = builder.AddTemplate(AppointmentsSqlTemplate);
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var commandDefinition = new CommandDefinition(template.RawSql, template.Parameters,
-            cancellationToken: cancellationToken);
+        var commandDefinition = new CommandDefinition(
+            template.RawSql,
+            template.Parameters,
+            cancellationToken: cancellationToken
+        );
         var results = await connection.QueryAsync<AppointmentDto>(commandDefinition);
         return [.. results];
     }

@@ -12,7 +12,12 @@ namespace AppointMe.Api.Tests.Demo;
 public class DemoSeedingSagaTests
 {
     private static readonly Guid CompanyId = Guid.CreateVersion7();
-    private static readonly CompanyRegistered Company = new(CompanyId, "Acme Inc.", "Europe/London", Guid.CreateVersion7());
+    private static readonly CompanyRegistered Company = new(
+        CompanyId,
+        "Acme Inc.",
+        "Europe/London",
+        Guid.CreateVersion7()
+    );
     private static readonly ServiceProviderProjected ServiceProvider = new(Guid.CreateVersion7(), CompanyId);
 
     private readonly DemoSeedingSaga _saga = new();

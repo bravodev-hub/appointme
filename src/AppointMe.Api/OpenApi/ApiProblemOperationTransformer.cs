@@ -9,8 +9,11 @@ namespace AppointMe.Api.OpenApi;
 // Any endpoint can fail, and the error handlers answer for all of them with the same body.
 public class ApiProblemOperationTransformer : IOpenApiOperationTransformer
 {
-    public async Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context,
-        CancellationToken cancellationToken)
+    public async Task TransformAsync(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken cancellationToken
+    )
     {
         var schema = await context.GetOrCreateSchemaAsync(typeof(ApiProblem), null, cancellationToken);
         // GetOrCreateSchemaAsync writes the type of a property in place instead of as a reference.
@@ -25,9 +28,9 @@ public class ApiProblemOperationTransformer : IOpenApiOperationTransformer
             {
                 [MediaTypeNames.Application.ProblemJson] = new OpenApiMediaType
                 {
-                    Schema = new OpenApiSchemaReference(nameof(ApiProblem), context.Document)
-                }
-            }
+                    Schema = new OpenApiSchemaReference(nameof(ApiProblem), context.Document),
+                },
+            },
         };
     }
 }

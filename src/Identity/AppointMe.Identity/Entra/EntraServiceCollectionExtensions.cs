@@ -8,7 +8,8 @@ public static class EntraServiceCollectionExtensions
     {
         public IServiceCollection AddEntraIdentityProvider()
         {
-            services.AddOptions<EntraIdentityOptions>()
+            services
+                .AddOptions<EntraIdentityOptions>()
                 .BindConfiguration("EntraIdentity")
                 .ValidateDataAnnotations()
                 .ValidateOnStart();

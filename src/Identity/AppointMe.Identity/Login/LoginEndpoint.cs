@@ -11,15 +11,19 @@ internal sealed class LoginEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/login", Login)
+        builder
+            .MapGet("/login", Login)
             .WithName(nameof(Login))
             .AllowAnonymous()
             // It only redirects to the identity provider.
             .DisableRateLimiting();
     }
 
-    private static ChallengeHttpResult Login([FromQuery] string? provider,
-        IOptions<FrontendOptions> frontendOptions, [FromQuery] string returnUrl = "/")
+    private static ChallengeHttpResult Login(
+        [FromQuery] string? provider,
+        IOptions<FrontendOptions> frontendOptions,
+        [FromQuery] string returnUrl = "/"
+    )
     {
         var redirectUri = new UriBuilder(frontendOptions.Value.BaseUrl);
         if (Uri.IsWellFormedUriString(returnUrl, UriKind.Relative))
@@ -27,10 +31,7 @@ internal sealed class LoginEndpoint : IEndpoint
             redirectUri.Path = returnUrl;
         }
 
-        var properties = new AuthenticationProperties
-        {
-            RedirectUri = redirectUri.ToString()
-        };
+        var properties = new AuthenticationProperties { RedirectUri = redirectUri.ToString() };
 
         if (!string.IsNullOrEmpty(provider))
         {

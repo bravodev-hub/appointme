@@ -9,4 +9,5 @@ public sealed record AppointmentScheduled(
     Guid AttendeeId,
     DateTimeOffset Start,
     DateTimeOffset End,
-    string? Notes) : IDomainEvent;
+    string? Notes
+) : IDomainEvent;

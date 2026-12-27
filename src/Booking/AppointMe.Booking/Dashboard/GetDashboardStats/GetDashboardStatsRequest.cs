@@ -29,7 +29,7 @@ public static class GetDashboardStatsRequestExtensions
                     ? DateTimeOffsetPeriod.Create(request.CompareFrom.Value, request.CompareTo.Value, bucket.MaxPeriod)
                     : null,
                 Bucket = bucket,
-                TimeZone = request.TimeZone
+                TimeZone = request.TimeZone,
             };
         }
     }

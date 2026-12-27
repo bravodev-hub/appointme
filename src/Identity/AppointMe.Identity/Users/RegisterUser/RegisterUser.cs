@@ -6,8 +6,12 @@ public static class RegisterUser
 {
     extension(User)
     {
-        public static User Register(IdentityProviderUserId identityProviderUserId, PersonName name, Email email,
-            DateTimeOffset registrationDate)
+        public static User Register(
+            IdentityProviderUserId identityProviderUserId,
+            PersonName name,
+            Email email,
+            DateTimeOffset registrationDate
+        )
         {
             var user = new User
             {
@@ -16,7 +20,7 @@ public static class RegisterUser
                 Name = name,
                 Email = email,
                 RegisteredAt = registrationDate,
-                IsDeleted = false
+                IsDeleted = false,
             };
             user.Raise(new UserRegistered(user.Id.Value));
             return user;

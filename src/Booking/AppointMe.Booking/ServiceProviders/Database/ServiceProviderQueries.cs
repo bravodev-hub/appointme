@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.ServiceProviders.Database;
 
 internal static class ServiceProviderQueries
@@ -7,8 +6,10 @@ internal static class ServiceProviderQueries
     {
         public async Task<ServiceProvider> LoadAsync(ServiceProviderId id, CancellationToken cancellationToken)
         {
-            var serviceProvider = await serviceProviders
-                .SingleOrDefaultAsync(serviceProvider => serviceProvider.Id == id, cancellationToken);
+            var serviceProvider = await serviceProviders.SingleOrDefaultAsync(
+                serviceProvider => serviceProvider.Id == id,
+                cancellationToken
+            );
 
             return serviceProvider ?? throw new NotFoundException("service provider", id.Value);
         }

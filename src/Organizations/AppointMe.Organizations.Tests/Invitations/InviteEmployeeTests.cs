@@ -15,7 +15,8 @@ public class InviteEmployeeTests
             roles: roles,
             invitedBy: new UserId(Guid.NewGuid()),
             now: DateTimeOffset.UnixEpoch,
-            canManageSystemRoles: canManageSystemRoles);
+            canManageSystemRoles: canManageSystemRoles
+        );
 
     [Fact]
     public void should_throw_when_inviting_with_a_system_role_without_manage_owners()

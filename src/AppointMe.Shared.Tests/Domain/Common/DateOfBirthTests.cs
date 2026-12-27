@@ -5,7 +5,9 @@ namespace AppointMe.Shared.Tests.Domain.Common;
 
 public sealed class DateOfBirthTests
 {
-    private readonly FakeTimeProvider _timeProvider = new(DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo));
+    private readonly FakeTimeProvider _timeProvider = new(
+        DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo)
+    );
 
     [Fact]
     public void should_create_date_of_birth_when_date_is_valid()

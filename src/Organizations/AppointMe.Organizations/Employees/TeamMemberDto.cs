@@ -20,5 +20,5 @@ public sealed record TeamMemberDto
 public enum TeamMemberType
 {
     Employee,
-    Invitation
+    Invitation,
 }

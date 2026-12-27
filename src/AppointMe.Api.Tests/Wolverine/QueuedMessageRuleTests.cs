@@ -20,22 +20,13 @@ public class QueuedMessageRuleTests
     [Fact]
     public void should_accept_a_message_sent_as_the_system()
     {
-        _rule.Modify(new Envelope(new SomeCommand())
-        {
-            Headers =
-            {
-                [SystemCaller.Header] = SystemCaller.Value
-            }
-        });
+        _rule.Modify(new Envelope(new SomeCommand()) { Headers = { [SystemCaller.Header] = SystemCaller.Value } });
     }
 
     [Fact]
     public void should_accept_a_reply()
     {
-        _rule.Modify(new Envelope(new SomeReply())
-        {
-            IsResponse = true
-        });
+        _rule.Modify(new Envelope(new SomeReply()) { IsResponse = true });
     }
 
     [Fact]

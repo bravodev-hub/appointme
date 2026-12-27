@@ -11,10 +11,13 @@ public static class UpsertBookingCompany
             CompanyId id,
             string name,
             TimeZoneInfo timeZone,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken
+        )
         {
-            var bookingCompany = await bookingCompanies
-                .SingleOrDefaultAsync(company => company.Id == id, cancellationToken);
+            var bookingCompany = await bookingCompanies.SingleOrDefaultAsync(
+                company => company.Id == id,
+                cancellationToken
+            );
 
             if (bookingCompany is null)
             {

@@ -10,7 +10,8 @@ public class StatsBucketingTests
     private static DateTimeOffsetPeriod Period(string startUtc, string endUtc) =>
         DateTimeOffsetPeriod.Create(
             DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime(),
-            DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime());
+            DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
+        );
 
     [Fact]
     public void should_return_same_calendar_date_for_day_bucket()
@@ -60,9 +61,7 @@ public class StatsBucketingTests
 
         var bucketStarts = StatsBucketing.EnumerateBucketStarts(period, StatsBucket.Day, Utc).ToList();
 
-        Assert.Equal(
-            [new DateOnly(2026, 5, 4), new DateOnly(2026, 5, 5), new DateOnly(2026, 5, 6)],
-            bucketStarts);
+        Assert.Equal([new DateOnly(2026, 5, 4), new DateOnly(2026, 5, 5), new DateOnly(2026, 5, 6)], bucketStarts);
     }
 
     [Fact]
@@ -72,9 +71,7 @@ public class StatsBucketingTests
 
         var bucketStarts = StatsBucketing.EnumerateBucketStarts(period, StatsBucket.Month, Utc).ToList();
 
-        Assert.Equal(
-            [new DateOnly(2026, 3, 1), new DateOnly(2026, 4, 1), new DateOnly(2026, 5, 1)],
-            bucketStarts);
+        Assert.Equal([new DateOnly(2026, 3, 1), new DateOnly(2026, 4, 1), new DateOnly(2026, 5, 1)], bucketStarts);
     }
 
     [Fact]
@@ -91,9 +88,10 @@ public class StatsBucketingTests
                 new DateOnly(2026, 3, 27),
                 new DateOnly(2026, 3, 28),
                 new DateOnly(2026, 3, 29),
-                new DateOnly(2026, 3, 30)
+                new DateOnly(2026, 3, 30),
             ],
-            bucketStarts);
+            bucketStarts
+        );
     }
 
     [Fact]

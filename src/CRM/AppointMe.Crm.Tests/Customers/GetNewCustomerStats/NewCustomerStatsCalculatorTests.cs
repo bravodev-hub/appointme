@@ -11,7 +11,8 @@ public class NewCustomerStatsCalculatorTests
     private static DateTimeOffsetPeriod Period(string startUtc, string endUtc) =>
         DateTimeOffsetPeriod.Create(
             DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime(),
-            DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime());
+            DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
+        );
 
     private static DateTimeOffset At(string instantUtc) =>
         DateTimeOffset.Parse(instantUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime();
@@ -24,7 +25,13 @@ public class NewCustomerStatsCalculatorTests
         var registrations = new[] { At("2026-05-04T10:00Z"), At("2026-05-04T23:30Z") };
 
         var result = NewCustomerStatsCalculator.Calculate(
-            registrations, compareRegistrations: null, period, comparePeriod: null, StatsBucket.Day, London);
+            registrations,
+            compareRegistrations: null,
+            period,
+            comparePeriod: null,
+            StatsBucket.Day,
+            London
+        );
 
         Assert.Equal(2, result.Total);
         Assert.Null(result.CompareTotal);
@@ -41,8 +48,7 @@ public class NewCustomerStatsCalculatorTests
         var period = Period("2026-05-04T00:00Z", "2026-05-11T00:00Z");
         var registrations = new[] { At("2026-05-06T09:00Z") };
 
-        var result = NewCustomerStatsCalculator.Calculate(
-            registrations, null, period, null, StatsBucket.Day, Utc);
+        var result = NewCustomerStatsCalculator.Calculate(registrations, null, period, null, StatsBucket.Day, Utc);
 
         Assert.Equal(7, result.Buckets.Count);
         Assert.Equal(1, result.Buckets.Sum(bucket => bucket.Count));
@@ -57,7 +63,13 @@ public class NewCustomerStatsCalculatorTests
         var compareRegistrations = new[] { At("2026-05-03T09:00Z"), At("2026-05-03T10:00Z") };
 
         var result = NewCustomerStatsCalculator.Calculate(
-            registrations, compareRegistrations, period, comparePeriod, StatsBucket.Day, Utc);
+            registrations,
+            compareRegistrations,
+            period,
+            comparePeriod,
+            StatsBucket.Day,
+            Utc
+        );
 
         Assert.Equal(1, result.Total);
         Assert.Equal(2, result.CompareTotal);

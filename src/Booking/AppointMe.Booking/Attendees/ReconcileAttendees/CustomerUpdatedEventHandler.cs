@@ -14,7 +14,8 @@ public sealed class CustomerUpdatedEventHandler(BookingDbContext dbContext, Atte
             FirstName: @event.FirstName,
             LastName: @event.LastName,
             DateOfBirth: @event.DateOfBirth,
-            Email: @event.Email);
+            Email: @event.Email
+        );
 
         await synchronizer.Apply(snapshot, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);

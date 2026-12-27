@@ -23,18 +23,23 @@ public static class CrmModule
         public IServiceCollection AddCrmModule()
         {
             return services
-                .AddDbContext<CrmDbContext>((serviceProvider, options) =>
-                {
-                    options.UseSqlServer(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
-                        builder =>
-                        {
-                            builder.MigrationsHistoryTable("__EFMigrationsHistory", CrmDbContext.DefaultSchema);
-                        });
-                })
+                .AddDbContext<CrmDbContext>(
+                    (serviceProvider, options) =>
+                    {
+                        options.UseSqlServer(
+                            serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
+                            builder =>
+                            {
+                                builder.MigrationsHistoryTable("__EFMigrationsHistory", CrmDbContext.DefaultSchema);
+                            }
+                        );
+                    }
+                )
                 .AddDatabaseMigration<CrmDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)
-                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
-                    new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
+                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider => new SqlConnectionFactory(
+                    serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql
+                ))
                 .AddScoped<CustomersRepository>()
                 .AddScoped<ICustomerRehydrationSource, CustomerRehydrationSource>()
                 .AddScoped<SeedDemoCustomers>()

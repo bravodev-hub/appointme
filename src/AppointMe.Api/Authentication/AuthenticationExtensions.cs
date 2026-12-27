@@ -26,7 +26,8 @@ internal static class AuthenticationExtensions
                     break;
                 default:
                     throw new InvalidOperationException(
-                        $"Unknown Authentication:Provider '{providerName}'. Expected 'Keycloak' or 'EntraExternalId'.");
+                        $"Unknown Authentication:Provider '{providerName}'. Expected 'Keycloak' or 'EntraExternalId'."
+                    );
             }
 
             // Super-admin membership is sourced from config so it works across providers.
@@ -47,9 +48,10 @@ internal static class AuthenticationExtensions
                 })
                 .AddPolicyScheme(HybridAuthenticationDefaults.AuthenticationScheme, "Cookie or Bearer", options =>
                 {
-                    options.ForwardDefaultSelector = context => context.Request.HasBearerTokenHeader()
-                        ? JwtBearerDefaults.AuthenticationScheme
-                        : CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.ForwardDefaultSelector = context =>
+                        context.Request.HasBearerTokenHeader()
+                            ? JwtBearerDefaults.AuthenticationScheme
+                            : CookieAuthenticationDefaults.AuthenticationScheme;
                 })
                 .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
                 {
@@ -66,73 +68,74 @@ internal static class AuthenticationExtensions
 
             services
                 .AddOptions<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme)
-                .Configure<IdentityProviderOptions>((oidc, provider) =>
-                {
-                    oidc.Authority = provider.Authority;
-                    oidc.ClientId = provider.OidcClientId;
-                    oidc.ClientSecret = provider.OidcClientSecret;
-                    oidc.ResponseType = OpenIdConnectResponseType.Code;
-                    oidc.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    oidc.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
-
-                    oidc.Scope.Add("openid");
-                    oidc.Scope.Add("profile");
-                    oidc.Scope.Add("email");
-
-                    oidc.GetClaimsFromUserInfoEndpoint = true;
-                    oidc.CallbackPath = "/signin-oidc";
-
-                    oidc.Events = new OpenIdConnectEvents
+                .Configure<IdentityProviderOptions>(
+                    (oidc, provider) =>
                     {
-                        OnTokenValidated = context =>
+                        oidc.Authority = provider.Authority;
+                        oidc.ClientId = provider.OidcClientId;
+                        oidc.ClientSecret = provider.OidcClientSecret;
+                        oidc.ResponseType = OpenIdConnectResponseType.Code;
+                        oidc.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                        oidc.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
+
+                        oidc.Scope.Add("openid");
+                        oidc.Scope.Add("profile");
+                        oidc.Scope.Add("email");
+
+                        oidc.GetClaimsFromUserInfoEndpoint = true;
+                        oidc.CallbackPath = "/signin-oidc";
+
+                        oidc.Events = new OpenIdConnectEvents
                         {
-                            // Persist only the id_token (logout sends it as id_token_hint). SaveTokens would
-                            // also put the access and refresh tokens into the auth cookie, pushing localhost
-                            // request headers past Keycloak's 8KB limit.
-                            if (context.TokenEndpointResponse?.IdToken is { Length: > 0 } idToken)
+                            OnTokenValidated = context =>
                             {
-                                context.Properties?.StoreTokens(
-                                [
-                                    new AuthenticationToken
-                                    {
-                                        Name = OpenIdConnectParameterNames.IdToken,
-                                        Value = idToken
-                                    }
-                                ]);
-                            }
+                                // Persist only the id_token (logout sends it as id_token_hint). SaveTokens would
+                                // also put the access and refresh tokens into the auth cookie, pushing localhost
+                                // request headers past Keycloak's 8KB limit.
+                                if (context.TokenEndpointResponse?.IdToken is { Length: > 0 } idToken)
+                                {
+                                    context.Properties?.StoreTokens([
+                                        new AuthenticationToken
+                                        {
+                                            Name = OpenIdConnectParameterNames.IdToken,
+                                            Value = idToken,
+                                        },
+                                    ]);
+                                }
 
-                            return Task.CompletedTask;
-                        }
-                    };
+                                return Task.CompletedTask;
+                            },
+                        };
 
-                    oidc.RequireHttpsMetadata = requireHttpsMetadata;
-                    oidc.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable;
+                        oidc.RequireHttpsMetadata = requireHttpsMetadata;
+                        oidc.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable;
 
-                    provider.CustomizeOidc?.Invoke(oidc);
-                });
+                        provider.CustomizeOidc?.Invoke(oidc);
+                    }
+                );
 
             services
                 .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-                .Configure<IdentityProviderOptions>((jwt, provider) =>
-                {
-                    jwt.Authority = provider.Authority;
-                    jwt.Audience = provider.ApiAudience;
-                    jwt.RequireHttpsMetadata = requireHttpsMetadata;
-
-                    jwt.Events = new JwtBearerEvents
+                .Configure<IdentityProviderOptions>(
+                    (jwt, provider) =>
                     {
-                        OnChallenge = context =>
-                        {
-                            context.HandleResponse();
-                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                            return Task.CompletedTask;
-                        }
-                    };
-                });
+                        jwt.Authority = provider.Authority;
+                        jwt.Audience = provider.ApiAudience;
+                        jwt.RequireHttpsMetadata = requireHttpsMetadata;
 
-            return services
-                .AddHttpContextAccessor()
-                .AddScoped<HttpIdentityResolver>();
+                        jwt.Events = new JwtBearerEvents
+                        {
+                            OnChallenge = context =>
+                            {
+                                context.HandleResponse();
+                                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                                return Task.CompletedTask;
+                            },
+                        };
+                    }
+                );
+
+            return services.AddHttpContextAccessor().AddScoped<HttpIdentityResolver>();
         }
     }
 }

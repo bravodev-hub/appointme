@@ -20,19 +20,22 @@ public class MessagingTests
         (typeof(CascadingMessageExtensions), nameof(CascadingMessageExtensions.AsSystem)),
     ];
 
-    private static IEnumerable<Type> Endpoints => Solution.Types
-        .Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type));
+    private static IEnumerable<Type> Endpoints =>
+        Solution.Types.Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type));
 
     private static HashSet<string> Events { get; } =
     [
-        .. Solution.Types
-            .Where(type => type is { IsInterface: false, IsAbstract: false } && type.IsAssignableTo(typeof(IDomainEvent)))
+        .. Solution
+            .Types.Where(type =>
+                type is { IsInterface: false, IsAbstract: false } && type.IsAssignableTo(typeof(IDomainEvent))
+            )
             .Select(type => type.FullName!),
     ];
 
-    private static IEnumerable<Type> CallersOf((Type DeclaringType, string Method) way) => Solution.Types
-        .Except([typeof(MessageBusExtensions), typeof(CascadingMessageExtensions)])
-        .Where(type => type.Calls(way.DeclaringType, way.Method));
+    private static IEnumerable<Type> CallersOf((Type DeclaringType, string Method) way) =>
+        Solution
+            .Types.Except([typeof(MessageBusExtensions), typeof(CascadingMessageExtensions)])
+            .Where(type => type.Calls(way.DeclaringType, way.Method));
 
     private static bool RunsWithoutUser(Type type) =>
         type.HasNameEnding("Job")
@@ -45,7 +48,9 @@ public class MessagingTests
     {
         Type[] messages =
         [
-            .. type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+            .. type.GetMethods(
+                    BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly
+                )
                 .Where(method => !method.IsSpecialName && method.GetParameters().Length > 0)
                 .Select(method => method.GetParameters()[0].ParameterType),
         ];
@@ -67,19 +72,23 @@ public class MessagingTests
             .Where(type => !RunsWithoutUser(type))
             .Select(type => type.FullName!);
 
-        Rule.HasNoViolations(violations,
-            "Only a job, a hosted service, a handler or saga that receives nothing but events, or the line that publishes " +
-            "the events of the aggregates sends a message as the system. Anything else can run for a user, who would get " +
-            "the system's rights:");
+        Rule.HasNoViolations(
+            violations,
+            "Only a job, a hosted service, a handler or saga that receives nothing but events, or the line that publishes "
+                + "the events of the aggregates sends a message as the system. Anything else can run for a user, who would get "
+                + "the system's rights:"
+        );
     }
 
     [Fact]
     public void should_not_send_events_from_endpoints()
     {
         var violations = Endpoints
-            .SelectMany(endpoint => endpoint.Dependencies
-                .Where(dependency => Events.Contains(dependency.Target.FullName))
-                .Select(dependency => $"{endpoint.FullName} → {dependency.Target.FullName}"))
+            .SelectMany(endpoint =>
+                endpoint
+                    .Dependencies.Where(dependency => Events.Contains(dependency.Target.FullName))
+                    .Select(dependency => $"{endpoint.FullName} → {dependency.Target.FullName}")
+            )
             .Distinct();
 
         Rule.HasNoViolations(violations, "An endpoint does not send an event; an aggregate raises it:");
@@ -88,15 +97,20 @@ public class MessagingTests
     [Fact]
     public void should_register_every_handler_policy_and_envelope_rule()
     {
-        var registered = typeof(HostBuilderExtensions).Dependencies
-            .Select(dependency => dependency.Target.FullName)
+        var registered = typeof(HostBuilderExtensions)
+            .Dependencies.Select(dependency => dependency.Target.FullName)
             .ToHashSet();
 
-        var violations = Solution.Types
-            .Where(type => type.IsAssignableTo(typeof(IHandlerPolicy)) || type.IsAssignableTo(typeof(IEnvelopeRule)))
+        var violations = Solution
+            .Types.Where(type =>
+                type.IsAssignableTo(typeof(IHandlerPolicy)) || type.IsAssignableTo(typeof(IEnvelopeRule))
+            )
             .Select(type => type.FullName!)
             .Where(type => !registered.Contains(type));
 
-        Rule.HasNoViolations(violations, "A handler policy or an envelope rule does nothing until AddWolverine registers it:");
+        Rule.HasNoViolations(
+            violations,
+            "A handler policy or an envelope rule does nothing until AddWolverine registers it:"
+        );
     }
 }

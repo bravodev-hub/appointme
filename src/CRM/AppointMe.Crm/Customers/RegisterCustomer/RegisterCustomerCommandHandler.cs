@@ -2,13 +2,14 @@ using AppointMe.Crm.Database;
 
 namespace AppointMe.Crm.Customers.RegisterCustomer;
 
-public sealed class RegisterCustomerCommandHandler(
-    CrmDbContext dbContext,
-    TimeProvider timeProvider
-)
+public sealed class RegisterCustomerCommandHandler(CrmDbContext dbContext, TimeProvider timeProvider)
 {
-    public async Task<RegisterCustomerResponse> HandleAsync(RegisterCustomerCommand command, CompanyId companyId,
-        Principal principal, CancellationToken cancellationToken)
+    public async Task<RegisterCustomerResponse> HandleAsync(
+        RegisterCustomerCommand command,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(CustomerPermissions.Create);
 

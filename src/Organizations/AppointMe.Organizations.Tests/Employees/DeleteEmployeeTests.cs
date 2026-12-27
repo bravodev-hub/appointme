@@ -9,17 +9,18 @@ namespace AppointMe.Organizations.Tests.Employees;
 
 public class DeleteEmployeeTests
 {
-    private static Employee EmployeeWithRoles(params Role[] roles) => new()
-    {
-        Id = new EmployeeId(Guid.NewGuid()),
-        CompanyId = new CompanyId(Guid.NewGuid()),
-        Name = new PersonName("Ada", "Lovelace"),
-        Email = new Email("ada@example.com"),
-        Roles = roles,
-        UserId = new UserId(Guid.NewGuid()),
-        RegistrationDate = DateTimeOffset.UnixEpoch,
-        IsDeleted = false,
-    };
+    private static Employee EmployeeWithRoles(params Role[] roles) =>
+        new()
+        {
+            Id = new EmployeeId(Guid.NewGuid()),
+            CompanyId = new CompanyId(Guid.NewGuid()),
+            Name = new PersonName("Ada", "Lovelace"),
+            Email = new Email("ada@example.com"),
+            Roles = roles,
+            UserId = new UserId(Guid.NewGuid()),
+            RegistrationDate = DateTimeOffset.UnixEpoch,
+            IsDeleted = false,
+        };
 
     [Fact]
     public void should_throw_when_the_member_holds_a_locked_role_even_for_an_actor_who_manages_owners()

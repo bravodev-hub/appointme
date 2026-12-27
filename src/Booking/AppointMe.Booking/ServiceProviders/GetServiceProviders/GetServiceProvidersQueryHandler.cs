@@ -5,8 +5,12 @@ namespace AppointMe.Booking.ServiceProviders.GetServiceProviders;
 
 public sealed class GetServiceProvidersQueryHandler(ServiceProvidersRepository repository)
 {
-    public async Task<IReadOnlyList<ServiceProviderDto>> HandleAsync(GetServiceProvidersQuery query,
-        CompanyId companyId, Principal principal, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ServiceProviderDto>> HandleAsync(
+        GetServiceProvidersQuery query,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(AppointmentPermissions.View);
 

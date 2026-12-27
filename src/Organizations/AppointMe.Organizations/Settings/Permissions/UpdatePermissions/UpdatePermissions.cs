@@ -8,8 +8,11 @@ public static class UpdatePermissions
 {
     extension(CompanyPermissionPolicy policy)
     {
-        public void ApplyGrants(IReadOnlyList<RolePermissionGrantDto> grants,
-            PermissionRegistry registry, UserId? changedBy)
+        public void ApplyGrants(
+            IReadOnlyList<RolePermissionGrantDto> grants,
+            PermissionRegistry registry,
+            UserId? changedBy
+        )
         {
             ValidateGrants(grants, registry);
 
@@ -23,7 +26,8 @@ public static class UpdatePermissions
             {
                 var defaultGranted = registry.IsGrantedByDefault(grant.Role, grant.PermissionKey);
                 var existing = policy.Overrides.FirstOrDefault(permissionOverride =>
-                    permissionOverride.Role == grant.Role && permissionOverride.PermissionCode == grant.PermissionKey);
+                    permissionOverride.Role == grant.Role && permissionOverride.PermissionCode == grant.PermissionKey
+                );
 
                 var action = PermissionGrantDecision.Decide(grant.IsGranted, defaultGranted, existing?.IsGranted);
                 anyChange |= policy.Apply(action, grant, existing);
@@ -35,19 +39,20 @@ public static class UpdatePermissions
             }
         }
 
-        private bool Apply(PermissionGrantAction action, RolePermissionGrantDto grant,
-            RolePermissionOverride? existing)
+        private bool Apply(PermissionGrantAction action, RolePermissionGrantDto grant, RolePermissionOverride? existing)
         {
             switch (action)
             {
                 case PermissionGrantAction.Add:
-                    policy.Overrides.Add(new RolePermissionOverride
-                    {
-                        CompanyId = policy.CompanyId,
-                        PermissionCode = grant.PermissionKey,
-                        Role = grant.Role,
-                        IsGranted = grant.IsGranted,
-                    });
+                    policy.Overrides.Add(
+                        new RolePermissionOverride
+                        {
+                            CompanyId = policy.CompanyId,
+                            PermissionCode = grant.PermissionKey,
+                            Role = grant.Role,
+                            IsGranted = grant.IsGranted,
+                        }
+                    );
                     return true;
 
                 case PermissionGrantAction.Update when existing is not null:
@@ -72,29 +77,36 @@ public static class UpdatePermissions
         var maximumGrants = registry.Permissions.Count * Role.Configurable.Count;
         if (grants.Count > maximumGrants)
         {
-            throw new ValidationException($"At most {maximumGrants} grants can be modified.",
-                code: PermissionErrorCodes.TooManyGrants);
+            throw new ValidationException(
+                $"At most {maximumGrants} grants can be modified.",
+                code: PermissionErrorCodes.TooManyGrants
+            );
         }
 
         foreach (var grant in grants)
         {
             if (!registry.Contains(grant.PermissionKey))
             {
-                throw new ValidationException($"Unknown permission key: '{grant.PermissionKey}'",
-                    code: PermissionErrorCodes.UnknownPermission);
+                throw new ValidationException(
+                    $"Unknown permission key: '{grant.PermissionKey}'",
+                    code: PermissionErrorCodes.UnknownPermission
+                );
             }
 
             if (registry.Get(grant.PermissionKey) is SystemPermission)
             {
                 throw new ValidationException(
                     $"Permission '{grant.PermissionKey}' is system-managed and cannot be overridden.",
-                    code: PermissionErrorCodes.SystemManagedPermission);
+                    code: PermissionErrorCodes.SystemManagedPermission
+                );
             }
 
             if (grant.Role is SystemRole)
             {
-                throw new ValidationException($"Permissions for the {grant.Role.Name} role cannot be modified.",
-                    code: PermissionErrorCodes.RolePermissionsImmutable);
+                throw new ValidationException(
+                    $"Permissions for the {grant.Role.Name} role cannot be modified.",
+                    code: PermissionErrorCodes.RolePermissionsImmutable
+                );
             }
         }
     }

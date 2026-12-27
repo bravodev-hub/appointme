@@ -8,7 +8,8 @@ public sealed partial class ReconcileBookingCompaniesCommandHandler(
     BookingDbContext dbContext,
     ICompanyRehydrationSource source,
     BookingCompanySynchronizer synchronizer,
-    ILogger<ReconcileBookingCompaniesCommandHandler> logger)
+    ILogger<ReconcileBookingCompaniesCommandHandler> logger
+)
 {
     public async Task HandleAsync(ReconcileBookingCompaniesCommand command, CancellationToken cancellationToken)
     {

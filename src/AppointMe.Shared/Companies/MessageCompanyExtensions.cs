@@ -14,8 +14,9 @@ public static class MessageCompanyExtensions
             {
                 null or "" or StorageConstants.DefaultTenantId => new UnresolvedCompany(),
                 TenantIds.WithoutCompany => new WithoutCompany(),
-                var tenantId when Guid.TryParse(tenantId, out var companyId) =>
-                    new ResolvedCompany(new CompanyId(companyId)),
+                var tenantId when Guid.TryParse(tenantId, out var companyId) => new ResolvedCompany(
+                    new CompanyId(companyId)
+                ),
                 var tenantId => throw new FormatException($"Envelope has a non-GUID TenantId '{tenantId}'."),
             };
         }

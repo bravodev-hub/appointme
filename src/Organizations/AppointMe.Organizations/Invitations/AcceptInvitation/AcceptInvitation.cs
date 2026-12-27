@@ -21,7 +21,9 @@ public static class AcceptInvitation
 
             invitation.Status = InvitationStatus.Accepted;
             invitation.AcceptedAt = now;
-            invitation.Raise(new EmployeeInvitationAccepted(invitation.Id.Value, invitation.CompanyId.Value, userId.Value));
+            invitation.Raise(
+                new EmployeeInvitationAccepted(invitation.Id.Value, invitation.CompanyId.Value, userId.Value)
+            );
         }
     }
 }

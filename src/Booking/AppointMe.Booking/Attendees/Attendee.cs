@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.Attendees;
 
 public sealed record Attendee : AggregateRoot

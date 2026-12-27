@@ -18,7 +18,7 @@ public class ClientRateLimitTests
         [
             ClientRateLimit.Partition(Context(signup, "203.0.113.7")).PartitionKey,
             ClientRateLimit.Partition(Context(signup, "203.0.113.8")).PartitionKey,
-            ClientRateLimit.Partition(Context(demoLogin, "203.0.113.7")).PartitionKey
+            ClientRateLimit.Partition(Context(demoLogin, "203.0.113.7")).PartitionKey,
         ];
 
         Assert.Equal(keys.Length, keys.Distinct().Count());
@@ -28,7 +28,8 @@ public class ClientRateLimitTests
     public void should_allow_the_permits_the_endpoint_declares()
     {
         var partition = ClientRateLimit.Partition(
-            Context(Endpoint("POST /signup", new ClientRateLimit(2, Hour)), "203.0.113.7"));
+            Context(Endpoint("POST /signup", new ClientRateLimit(2, Hour)), "203.0.113.7")
+        );
         using var limiter = partition.Factory(partition.PartitionKey);
 
         using var first = limiter.AttemptAcquire();

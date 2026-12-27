@@ -8,8 +8,8 @@ public sealed class CustomerDeletedEventHandler(BookingDbContext dbContext)
 {
     public async Task HandleAsync(CustomerDeleted @event, CancellationToken cancellationToken)
     {
-        var attendee = await dbContext.Attendees
-            .IgnoreQueryFilters()
+        var attendee = await dbContext
+            .Attendees.IgnoreQueryFilters()
             .SingleOrDefaultAsync(attendee => attendee.Id == new AttendeeId(@event.CustomerId), cancellationToken);
 
         if (attendee is null || attendee.IsDeleted)

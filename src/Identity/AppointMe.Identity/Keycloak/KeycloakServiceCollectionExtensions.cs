@@ -8,7 +8,8 @@ public static class KeycloakServiceCollectionExtensions
     {
         public IServiceCollection AddKeycloakIdentityProvider()
         {
-            services.AddOptions<KeycloakAdminOptions>()
+            services
+                .AddOptions<KeycloakAdminOptions>()
                 .BindConfiguration("KeycloakAdmin")
                 .ValidateDataAnnotations()
                 .ValidateOnStart();

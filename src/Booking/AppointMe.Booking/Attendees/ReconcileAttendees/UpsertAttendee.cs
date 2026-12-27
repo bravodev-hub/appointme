@@ -13,7 +13,8 @@ public static class UpsertAttendee
             PersonName name,
             DateOfBirth? dateOfBirth,
             Email? email,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken
+        )
         {
             var attendee = await attendees
                 .IgnoreQueryFilters()
@@ -26,7 +27,8 @@ public static class UpsertAttendee
                     companyId: new CompanyId(companyId),
                     name: name,
                     dateOfBirth: dateOfBirth,
-                    email: email);
+                    email: email
+                );
 
                 await attendees.AddAsync(attendee, cancellationToken);
             }

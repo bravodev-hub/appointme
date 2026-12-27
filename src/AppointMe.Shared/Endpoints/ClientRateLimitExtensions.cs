@@ -4,7 +4,8 @@ namespace AppointMe.Shared.Endpoints;
 
 public static class ClientRateLimitExtensions
 {
-    extension<TBuilder>(TBuilder builder) where TBuilder : IEndpointConventionBuilder
+    extension<TBuilder>(TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder
     {
         /// <summary>
         /// Limits each client IP to <paramref name="permits"/> requests to this endpoint per <paramref name="window"/>.

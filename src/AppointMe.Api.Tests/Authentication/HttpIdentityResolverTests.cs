@@ -55,15 +55,21 @@ public class HttpIdentityResolverTests
         Assert.Equal(0, _registry.Lookups);
     }
 
-    private static ClaimsPrincipal SignedInAs(string email, params Claim[] claims) => new(new ClaimsIdentity(
-    [
-        new Claim(ClaimTypes.NameIdentifier, email),
-        new Claim(ClaimTypes.Name, "Anna"),
-        new Claim(ClaimTypes.Email, email),
-        .. claims
-    ], authenticationType: "TestAuth"));
+    private static ClaimsPrincipal SignedInAs(string email, params Claim[] claims) =>
+        new(
+            new ClaimsIdentity(
+                [
+                    new Claim(ClaimTypes.NameIdentifier, email),
+                    new Claim(ClaimTypes.Name, "Anna"),
+                    new Claim(ClaimTypes.Email, email),
+                    .. claims,
+                ],
+                authenticationType: "TestAuth"
+            )
+        );
 
     private async Task<Identity> Resolve() =>
-        await new HttpIdentityResolver(new HttpContextAccessor { HttpContext = _httpContext }, _registry)
-            .Resolve(CancellationToken.None);
+        await new HttpIdentityResolver(new HttpContextAccessor { HttpContext = _httpContext }, _registry).Resolve(
+            CancellationToken.None
+        );
 }

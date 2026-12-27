@@ -14,7 +14,8 @@ public static class ScheduleAppointment
             AttendeeId attendeeId,
             DateTimeOffsetPeriod period,
             LongString? notes,
-            DateTimeOffset scheduledAt)
+            DateTimeOffset scheduledAt
+        )
         {
             var appointment = new Appointment
             {
@@ -25,11 +26,18 @@ public static class ScheduleAppointment
                 AttendeeId = attendeeId,
                 Notes = notes,
                 Status = AppointmentStatus.Scheduled,
-                ScheduledAt = scheduledAt
+                ScheduledAt = scheduledAt,
             };
 
-            var appointmentScheduledEvent = new AppointmentScheduled(appointment.Id.Value, companyId.Value,
-                providerId.Value, attendeeId.Value, period.Start, period.End, notes?.Value);
+            var appointmentScheduledEvent = new AppointmentScheduled(
+                appointment.Id.Value,
+                companyId.Value,
+                providerId.Value,
+                attendeeId.Value,
+                period.Start,
+                period.End,
+                notes?.Value
+            );
             appointment.Raise(appointmentScheduledEvent);
 
             return appointment;

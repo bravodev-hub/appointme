@@ -6,8 +6,10 @@ namespace AppointMe.Booking.Tests.Appointments.RescheduleAppointment;
 
 public class RescheduleAppointmentTests
 {
-    private static readonly DateTimeOffset Anchor =
-        DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo);
+    private static readonly DateTimeOffset Anchor = DateTimeOffset.Parse(
+        "5 Oct 2025 12:00Z",
+        DateTimeFormatInfo.InvariantInfo
+    );
 
     [Fact]
     public void should_update_provider_and_period_and_raise_event()

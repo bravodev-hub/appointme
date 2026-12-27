@@ -6,11 +6,13 @@ namespace AppointMe.Organizations.Employees;
 
 internal sealed class EmployeeRehydrationSource(OrganizationsDbContext dbContext) : IEmployeeRehydrationSource
 {
-    public async Task<IReadOnlyList<EmployeeSnapshot>> GetAllByCompany(CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<EmployeeSnapshot>> GetAllByCompany(
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
-        return await dbContext.Employees
-            .IgnoreQueryFilters([EmployeeFilters.CompanyId])
+        return await dbContext
+            .Employees.IgnoreQueryFilters([EmployeeFilters.CompanyId])
             .AsNoTracking()
             .Where(employee => employee.CompanyId == companyId)
             .Select(employee => new EmployeeSnapshot(
@@ -18,7 +20,8 @@ internal sealed class EmployeeRehydrationSource(OrganizationsDbContext dbContext
                 CompanyId: employee.CompanyId,
                 FirstName: employee.Name.FirstName,
                 LastName: employee.Name.LastName,
-                Roles: employee.Roles))
+                Roles: employee.Roles
+            ))
             .ToListAsync(cancellationToken);
     }
 }

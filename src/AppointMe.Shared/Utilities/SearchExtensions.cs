@@ -17,7 +17,7 @@ public static class SearchExtensions
                     .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(token => token.ToLowerInvariant())
                     .Distinct()
-                    .Take(30)
+                    .Take(30),
             ];
         }
     }

@@ -7,10 +7,7 @@ internal static class ServiceProviderDtoEnricher
         public ServiceProviderDto Enrich()
         {
             var personName = PersonName.CreateOrNull(provider.FirstName, provider.LastName);
-            return provider with
-            {
-                FullName = personName?.FullName
-            };
+            return provider with { FullName = personName?.FullName };
         }
     }
 }

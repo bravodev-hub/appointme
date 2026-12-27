@@ -13,6 +13,7 @@ public sealed class AttendeeSynchronizer(BookingDbContext dbContext, TimeProvide
             name: PersonName.Create(snapshot.FirstName, snapshot.LastName),
             dateOfBirth: DateOfBirth.CreateOrNull(snapshot.DateOfBirth, timeProvider),
             email: Email.CreateOrNull(snapshot.Email),
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken
+        );
     }
 }

@@ -5,8 +5,11 @@ namespace AppointMe.Crm.Customers.UpdateCustomer;
 
 public sealed class UpdateCustomerCommandHandler(CrmDbContext dbContext, TimeProvider timeProvider)
 {
-    public async Task HandleAsync(UpdateCustomerCommand command, Principal principal,
-        CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        UpdateCustomerCommand command,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(CustomerPermissions.Update);
 

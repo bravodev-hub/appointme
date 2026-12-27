@@ -4,16 +4,10 @@ public sealed class when_no_system_role_is_held_and_one_role_denies : behaves_li
 {
     protected override IOverrideConflictPolicy Policy => new SystemRoleGrantWinsPolicy(new DenyWinsPolicy());
 
-    protected override IReadOnlySet<Role> Roles => new HashSet<Role>
-    {
-        Role.Manager,
-        Role.Staff
-    };
+    protected override IReadOnlySet<Role> Roles => new HashSet<Role> { Role.Manager, Role.Staff };
 
     protected override IEnumerable<RolePermissionOverride> Overrides =>
-    [
-        Create.Override.WithRole(Role.Staff).WithPermission(Read).Denied().Build()
-    ];
+        [Create.Override.WithRole(Role.Staff).WithPermission(Read).Denied().Build()];
 
     [Fact]
     public void should_leave_the_decision_to_the_inner_policy()

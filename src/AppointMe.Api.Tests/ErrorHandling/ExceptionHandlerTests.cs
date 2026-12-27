@@ -43,8 +43,10 @@ public class ExceptionHandlerTests
         }
 
         context.Response.Body.Position = 0;
-        using var problem = await JsonDocument.ParseAsync(context.Response.Body,
-            cancellationToken: TestContext.Current.CancellationToken);
+        using var problem = await JsonDocument.ParseAsync(
+            context.Response.Body,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
         return problem.RootElement.GetProperty("detail").GetString();
     }
 }

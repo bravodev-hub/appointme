@@ -12,26 +12,26 @@ public sealed class CompanyPermissionPolicyTypeConfiguration : IEntityTypeConfig
 
         builder.HasKey(policy => policy.CompanyId);
 
-        builder.Property(policy => policy.CompanyId)
+        builder
+            .Property(policy => policy.CompanyId)
             .HasColumnName("Id")
             .HasConversion(id => id.Value, value => new CompanyId(value))
             .HasColumnType("uniqueidentifier")
             .ValueGeneratedNever();
 
         // Required on both sides: every company row is also a policy.
-        builder.HasOne<Company>()
+        builder
+            .HasOne<Company>()
             .WithOne()
             .HasForeignKey<CompanyPermissionPolicy>(policy => policy.CompanyId)
             .Metadata.IsRequiredDependent = true;
 
-        builder.HasMany(policy => policy.Overrides)
+        builder
+            .HasMany(policy => policy.Overrides)
             .WithOne()
             .HasForeignKey(permissionOverride => permissionOverride.CompanyId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.Property<byte[]>("Version")
-            .HasColumnName("Version")
-            .IsRowVersion()
-            .IsRequired();
+        builder.Property<byte[]>("Version").HasColumnName("Version").IsRowVersion().IsRequired();
     }
 }

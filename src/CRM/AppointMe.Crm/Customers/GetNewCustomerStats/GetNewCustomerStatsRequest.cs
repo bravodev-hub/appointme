@@ -25,11 +25,16 @@ public static class GetNewCustomerStatsRequestExtensions
             return new GetNewCustomerStatsQuery
             {
                 Period = DateTimeOffsetPeriod.Create(request.From, request.To, bucket.MaxPeriod),
-                ComparePeriod = request.CompareFrom.HasValue && request.CompareTo.HasValue
-                    ? DateTimeOffsetPeriod.Create(request.CompareFrom.Value, request.CompareTo.Value, bucket.MaxPeriod)
-                    : null,
+                ComparePeriod =
+                    request.CompareFrom.HasValue && request.CompareTo.HasValue
+                        ? DateTimeOffsetPeriod.Create(
+                            request.CompareFrom.Value,
+                            request.CompareTo.Value,
+                            bucket.MaxPeriod
+                        )
+                        : null,
                 Bucket = bucket,
-                TimeZone = request.TimeZone
+                TimeZone = request.TimeZone,
             };
         }
     }

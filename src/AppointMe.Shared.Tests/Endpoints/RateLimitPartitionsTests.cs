@@ -13,7 +13,9 @@ public class RateLimitPartitionsTests
     public void should_partition_a_signed_in_user_by_their_id()
     {
         var context = Context("203.0.113.7");
-        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-1")], "test"));
+        context.User = new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-1")], "test")
+        );
 
         var partition = RateLimitPartitions.PerUser(context, permits: 5, Hour);
 

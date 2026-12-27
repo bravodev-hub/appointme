@@ -8,4 +8,5 @@ public sealed record CustomerUpdated(
     string FirstName,
     string? LastName,
     DateOnly? DateOfBirth,
-    string? Email) : IDomainEvent;
+    string? Email
+) : IDomainEvent;

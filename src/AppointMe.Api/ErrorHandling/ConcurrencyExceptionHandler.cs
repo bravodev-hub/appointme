@@ -8,12 +8,17 @@ internal sealed partial class ConcurrencyExceptionHandler(
     ILogger<ConcurrencyExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         // Wolverine may surface the original as an inner exception; check both.
-        if (exception is not DbUpdateConcurrencyException
-            && exception.InnerException is not DbUpdateConcurrencyException)
+        if (
+            exception is not DbUpdateConcurrencyException
+            && exception.InnerException is not DbUpdateConcurrencyException
+        )
         {
             return false;
         }
@@ -30,8 +35,8 @@ internal sealed partial class ConcurrencyExceptionHandler(
                 Title = "Conflict",
                 Detail = "The record was modified by another operation. Reload and try again.",
                 Status = StatusCodes.Status409Conflict,
-                Code = ConcurrencyErrorCodes.ConcurrencyConflict
-            }
+                Code = ConcurrencyErrorCodes.ConcurrencyConflict,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

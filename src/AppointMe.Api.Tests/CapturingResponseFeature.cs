@@ -15,9 +15,7 @@ internal sealed class CapturingResponseFeature : IHttpResponseFeature
 
     public void OnStarting(Func<object, Task> callback, object state) => _onStartingCallbacks.Add((callback, state));
 
-    public void OnCompleted(Func<object, Task> callback, object state)
-    {
-    }
+    public void OnCompleted(Func<object, Task> callback, object state) { }
 
     public async Task FireOnStartingAsync()
     {

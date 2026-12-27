@@ -34,7 +34,7 @@ public union ServiceProviderChange(ProviderCreation, ProviderUpdate, ProviderDel
             (existing: { IsDeleted: false }, snapshot: _, isStaff: false) => new ProviderDeletion(existing),
 
             // Already deleted, or never existed and shouldn't
-            _ => new NoProviderChange()
+            _ => new NoProviderChange(),
         };
     }
 }

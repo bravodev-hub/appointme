@@ -6,8 +6,11 @@ namespace AppointMe.Api.OpenApi;
 
 public class PermissionSchemaTransformer(IEnumerable<Permission> permissions) : IOpenApiSchemaTransformer
 {
-    public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context,
-        CancellationToken cancellationToken)
+    public Task TransformAsync(
+        OpenApiSchema schema,
+        OpenApiSchemaTransformerContext context,
+        CancellationToken cancellationToken
+    )
     {
         if (!typeof(Permission).IsAssignableFrom(context.JsonTypeInfo.Type))
         {
@@ -15,9 +18,12 @@ public class PermissionSchemaTransformer(IEnumerable<Permission> permissions) : 
         }
 
         schema.Type = JsonSchemaType.String;
-        schema.Enum = [.. permissions
-            .Where(permission => context.JsonTypeInfo.Type.IsInstanceOfType(permission))
-            .Select(JsonNode (permission) => JsonValue.Create(permission.Code))];
+        schema.Enum =
+        [
+            .. permissions
+                .Where(permission => context.JsonTypeInfo.Type.IsInstanceOfType(permission))
+                .Select(JsonNode (permission) => JsonValue.Create(permission.Code)),
+        ];
 
         return Task.CompletedTask;
     }

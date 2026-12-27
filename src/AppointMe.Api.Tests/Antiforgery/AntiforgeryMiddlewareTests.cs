@@ -172,7 +172,8 @@ public class AntiforgeryMiddlewareTests
     private static AntiforgeryMiddleware CreateMiddleware(
         FakeAntiforgery antiforgery,
         out FakeProblemDetailsService problemDetailsService,
-        RequestDelegate? next = null)
+        RequestDelegate? next = null
+    )
     {
         problemDetailsService = new FakeProblemDetailsService();
         return new AntiforgeryMiddleware(next ?? (_ => Task.CompletedTask), antiforgery, problemDetailsService);
@@ -186,8 +187,8 @@ public class AntiforgeryMiddlewareTests
             {
                 Method = method,
                 Scheme = "https",
-                Path = path
-            }
+                Path = path,
+            },
         };
         context.Features.Set<IHttpResponseFeature>(new CapturingResponseFeature());
         return context;
@@ -209,7 +210,8 @@ public class AntiforgeryMiddlewareTests
                 "the-request-token",
                 "the-cookie-token",
                 "__RequestVerificationToken",
-                AntiforgeryMiddleware.RequestTokenHeaderName);
+                AntiforgeryMiddleware.RequestTokenHeaderName
+            );
         }
 
         public AntiforgeryTokenSet GetTokens(HttpContext httpContext) => throw new NotSupportedException();
@@ -220,7 +222,9 @@ public class AntiforgeryMiddlewareTests
         {
             ValidateRequestCalls++;
             return ShouldFailValidation
-                ? Task.FromException(new AntiforgeryValidationException("The antiforgery token could not be validated."))
+                ? Task.FromException(
+                    new AntiforgeryValidationException("The antiforgery token could not be validated.")
+                )
                 : Task.CompletedTask;
         }
 

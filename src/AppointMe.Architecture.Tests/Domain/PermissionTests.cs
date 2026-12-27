@@ -5,14 +5,19 @@ namespace AppointMe.Architecture.Tests.Domain;
 
 public class PermissionTests
 {
-    private const BindingFlags AnyDeclared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static
-                                             | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+    private const BindingFlags AnyDeclared =
+        BindingFlags.Public
+        | BindingFlags.NonPublic
+        | BindingFlags.Static
+        | BindingFlags.Instance
+        | BindingFlags.DeclaredOnly;
 
-    private static IEnumerable<FieldInfo> PermissionFields => Solution.Types
-        .Where(type => type.Assembly != Solution.Shared)
-        .SelectMany(type => type.GetFields(AnyDeclared))
-        .Where(permission => typeof(Permission).IsAssignableFrom(permission.FieldType))
-        .Where(permission => !permission.Name.StartsWith('<'));
+    private static IEnumerable<FieldInfo> PermissionFields =>
+        Solution
+            .Types.Where(type => type.Assembly != Solution.Shared)
+            .SelectMany(type => type.GetFields(AnyDeclared))
+            .Where(permission => typeof(Permission).IsAssignableFrom(permission.FieldType))
+            .Where(permission => !permission.Name.StartsWith('<'));
 
     private static string Describe(FieldInfo permission) => $"{permission.DeclaringType!.FullName}.{permission.Name}";
 
@@ -45,9 +50,7 @@ public class PermissionTests
     [Fact]
     public void should_be_public()
     {
-        var violations = PermissionFields
-            .Where(permission => !permission.IsPublic)
-            .Select(Describe);
+        var violations = PermissionFields.Where(permission => !permission.IsPublic).Select(Describe);
 
         Rule.HasNoViolations(violations, "A permission field is public:");
     }
@@ -55,9 +58,7 @@ public class PermissionTests
     [Fact]
     public void should_be_static()
     {
-        var violations = PermissionFields
-            .Where(permission => !permission.IsStatic)
-            .Select(Describe);
+        var violations = PermissionFields.Where(permission => !permission.IsStatic).Select(Describe);
 
         Rule.HasNoViolations(violations, "A permission field is static:");
     }
@@ -65,9 +66,7 @@ public class PermissionTests
     [Fact]
     public void should_be_readonly()
     {
-        var violations = PermissionFields
-            .Where(permission => !permission.IsInitOnly)
-            .Select(Describe);
+        var violations = PermissionFields.Where(permission => !permission.IsInitOnly).Select(Describe);
 
         Rule.HasNoViolations(violations, "A permission field is readonly:");
     }

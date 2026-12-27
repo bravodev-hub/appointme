@@ -6,5 +6,5 @@ namespace AppointMe.Booking.Appointments;
 public enum AppointmentStatus
 {
     Scheduled,
-    Cancelled
+    Cancelled,
 }

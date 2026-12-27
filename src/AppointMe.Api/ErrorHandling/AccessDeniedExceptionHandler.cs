@@ -9,8 +9,11 @@ internal sealed partial class AccessDeniedExceptionHandler(
     ILogger<AccessDeniedExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         if (exception is not AccessDeniedException accessDeniedException)
         {
@@ -28,8 +31,8 @@ internal sealed partial class AccessDeniedExceptionHandler(
             {
                 Title = "Access denied",
                 Detail = accessDeniedException.UserMessage,
-                Status = StatusCodes.Status403Forbidden
-            }
+                Status = StatusCodes.Status403Forbidden,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

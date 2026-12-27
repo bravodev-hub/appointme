@@ -7,8 +7,14 @@ public static class RegisterEmployee
 {
     extension(Employee)
     {
-        public static Employee Register(CompanyId companyId, PersonName name, Email email, IEnumerable<Role> roles,
-            UserId userId, DateTimeOffset registrationDate)
+        public static Employee Register(
+            CompanyId companyId,
+            PersonName name,
+            Email email,
+            IEnumerable<Role> roles,
+            UserId userId,
+            DateTimeOffset registrationDate
+        )
         {
             var distinctRoles = roles.Distinct().ToList();
             if (distinctRoles.Count == 0)
@@ -27,9 +33,15 @@ public static class RegisterEmployee
                 RegistrationDate = registrationDate,
                 IsDeleted = false,
             };
-            employee.Raise(new EmployeeRegistered(
-                employee.Id.Value, employee.CompanyId.Value,
-                name.FirstName, name.LastName, [.. distinctRoles]));
+            employee.Raise(
+                new EmployeeRegistered(
+                    employee.Id.Value,
+                    employee.CompanyId.Value,
+                    name.FirstName,
+                    name.LastName,
+                    [.. distinctRoles]
+                )
+            );
             return employee;
         }
     }

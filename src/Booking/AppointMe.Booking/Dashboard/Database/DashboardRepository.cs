@@ -10,8 +10,7 @@ public sealed class DashboardRepository(IDbConnectionFactory connectionFactory)
     // so the same method serves current and comparison ranges. The EXISTS probe is
     // also fetched (unused) for the peak-hours window — acceptable at per-tenant
     // scale; split into a second leaner query if it ever shows up in profiles.
-    private const string AppointmentRowsSql =
-        """
+    private const string AppointmentRowsSql = """
         SELECT Appointments.[Start],
                Appointments.[End],
                Appointments.[Status],
@@ -39,17 +38,24 @@ public sealed class DashboardRepository(IDbConnectionFactory connectionFactory)
                         AND Providers.[IsDeleted] = 0)
         """;
 
-    public async Task<IReadOnlyList<DashboardAppointmentRow>> GetAppointmentRows(DateTimeOffsetPeriod range,
-        CompanyId companyId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DashboardAppointmentRow>> GetAppointmentRows(
+        DateTimeOffsetPeriod range,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var commandDefinition = new CommandDefinition(AppointmentRowsSql, new
-        {
-            CompanyId = companyId.Value,
-            From = range.Start,
-            To = range.End,
-            ScheduledStatus = nameof(AppointmentStatus.Scheduled)
-        }, cancellationToken: cancellationToken);
+        var commandDefinition = new CommandDefinition(
+            AppointmentRowsSql,
+            new
+            {
+                CompanyId = companyId.Value,
+                From = range.Start,
+                To = range.End,
+                ScheduledStatus = nameof(AppointmentStatus.Scheduled),
+            },
+            cancellationToken: cancellationToken
+        );
         var results = await connection.QueryAsync<DashboardAppointmentRow>(commandDefinition);
         return [.. results];
     }

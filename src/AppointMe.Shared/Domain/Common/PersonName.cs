@@ -45,14 +45,12 @@ public static class PersonNameFactory
 
             if (firstName.Length > PersonName.FirstNameMaxLength)
             {
-                throw new ValidationException(
-                    $"First name must be {PersonName.FirstNameMaxLength} characters at max.");
+                throw new ValidationException($"First name must be {PersonName.FirstNameMaxLength} characters at max.");
             }
 
             if (lastName?.Length > PersonName.LastNameMaxLength)
             {
-                throw new ValidationException(
-                    $"Last name must be {PersonName.LastNameMaxLength} characters at max.");
+                throw new ValidationException($"Last name must be {PersonName.LastNameMaxLength} characters at max.");
             }
 
             return new PersonName(firstName.Capitalize(), lastName?.Capitalize());
@@ -70,9 +68,7 @@ public static class PersonNameFactory
                 throw new ValidationException("Full name must not be empty.");
             }
 
-            var parts = fullName
-                .Trim()
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             return PersonName.Create(parts[0], parts.Length == 1 ? null : string.Join(' ', parts.Skip(1)));
         }

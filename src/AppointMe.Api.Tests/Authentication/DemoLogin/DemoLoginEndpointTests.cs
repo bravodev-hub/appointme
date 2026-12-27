@@ -31,17 +31,21 @@ public class DemoLoginEndpointTests
         Assert.True(_authenticator.WasAsked);
     }
 
-    private Task<IResult> DemoLogin() => DemoLoginEndpoint.DemoLogin(
-        _httpContext,
-        Options.Create(new DemoOptions
-        {
-            Enabled = true,
-            User = new DemoUserOptions { Email = "demo@example.test", Password = "irrelevant" }
-        }),
-        Options.Create(new FrontendOptions { BaseUrl = new Uri("https://app.example.test") }),
-        _authenticator,
-        NullLogger<DemoLoginEndpoint>.Instance,
-        TestContext.Current.CancellationToken);
+    private Task<IResult> DemoLogin() =>
+        DemoLoginEndpoint.DemoLogin(
+            _httpContext,
+            Options.Create(
+                new DemoOptions
+                {
+                    Enabled = true,
+                    User = new DemoUserOptions { Email = "demo@example.test", Password = "irrelevant" },
+                }
+            ),
+            Options.Create(new FrontendOptions { BaseUrl = new Uri("https://app.example.test") }),
+            _authenticator,
+            NullLogger<DemoLoginEndpoint>.Instance,
+            TestContext.Current.CancellationToken
+        );
 
     private sealed class StubDemoUserAuthenticator : IDemoUserAuthenticator
     {

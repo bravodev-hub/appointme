@@ -78,6 +78,18 @@ subject's class (or a new class in `Modules/`, `Slices/`, `DataAccess/` or `Doma
 LINQ method chain that selects the offenders and ends in `Rule.HasNoViolations`. Each class also
 has a `should_find_…` test, because a rule over an empty set passes without checking anything.
 
+### Formatting
+
+[CSharpier](https://csharpier.com) formats the C# code, and CI fails on unformatted code. After changing C#, run it from
+the repository root:
+
+```bash
+dotnet tool restore        # once per clone
+dotnet csharpier format .
+```
+
+Don't align or wrap code by hand: CSharpier decides the layout. `.csharpierignore` lists what it leaves alone.
+
 ### Code analysis
 
 A compiler or analyzer warning fails the build, locally and in CI (`TreatWarningsAsErrors` in
@@ -85,9 +97,9 @@ A compiler or analyzer warning fails the build, locally and in CI (`TreatWarning
 `latest-recommended`, and `.editorconfig` raises the style rules the build enforces: file-scoped
 namespaces, unused usings and private members, primary constructors, target-typed `new`
 and collection expressions (`[.. items]`, not `.ToList()`). `dotnet format AppointMe.slnx --severity warn`
-fixes most findings. Whitespace and line layout are left to the IDE's formatter; the build does not check them. Fix the code; switch a rule off in `.editorconfig` only when it contradicts a
-convention in this file, with a comment saying which. Migrations are marked as generated code and are
-not analyzed.
+fixes most findings; run CSharpier after it, because it also changes the layout. Fix the code; switch a rule off in
+`.editorconfig` only when it contradicts a convention in this file, with a comment saying which. Migrations are marked as
+generated code and are not analyzed.
 
 Unused parameters are reported only on non-public methods. A handler method's parameters are a
 declaration to Wolverine even when the body ignores them: the message parameter selects the message

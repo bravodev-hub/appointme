@@ -23,12 +23,16 @@ public static class ResendInvitation
 
             if (now - invitation.LastSentAt < Cooldown)
             {
-                throw new ValidationException("The invitation was sent less than a minute ago. Try again later.",
-                    code: InvitationErrorCodes.InvitationSentRecently);
+                throw new ValidationException(
+                    "The invitation was sent less than a minute ago. Try again later.",
+                    code: InvitationErrorCodes.InvitationSentRecently
+                );
             }
 
             invitation.LastSentAt = now;
-            invitation.Raise(new EmployeeInvitationResent(invitation.Id.Value, invitation.CompanyId.Value, invitation.Email.Value));
+            invitation.Raise(
+                new EmployeeInvitationResent(invitation.Id.Value, invitation.CompanyId.Value, invitation.Email.Value)
+            );
         }
     }
 }

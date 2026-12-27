@@ -13,16 +13,17 @@ public static class HangfireExtensions
         public IServiceCollection AddAppointMeHangfire(IConfiguration configuration)
         {
             var connectionString = configuration.GetConnectionString("AppointMeSql")
-                                   ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found");
+                ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found");
 
-            services.AddHangfire(config => config
-                .UseSimpleAssemblyNameTypeSerializer()
-                .UseRecommendedSerializerSettings()
-                .UseSqlServerStorage(connectionString, new SqlServerStorageOptions
-                {
-                    SchemaName = "hangfire",
-                    PrepareSchemaIfNecessary = true,
-                }));
+            services.AddHangfire(config =>
+                config
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UseSqlServerStorage(
+                        connectionString,
+                        new SqlServerStorageOptions { SchemaName = "hangfire", PrepareSchemaIfNecessary = true }
+                    )
+            );
 
             services.AddHangfireServer();
             services.AddSingleton<HangfireDashboardAccess>();
@@ -40,11 +41,14 @@ public static class HangfireExtensions
             var access = endpoints.ServiceProvider.GetRequiredService<HangfireDashboardAccess>();
 
             return endpoints
-                .MapHangfireDashboard("/admin/jobs", new DashboardOptions
-                {
-                    Authorization = [],
-                    IsReadOnlyFunc = context => access.IsReadOnly(context.GetHttpContext().User),
-                })
+                .MapHangfireDashboard(
+                    "/admin/jobs",
+                    new DashboardOptions
+                    {
+                        Authorization = [],
+                        IsReadOnlyFunc = context => access.IsReadOnly(context.GetHttpContext().User),
+                    }
+                )
                 .RequireAuthorization(HangfireDashboardPolicy.Name);
         }
     }

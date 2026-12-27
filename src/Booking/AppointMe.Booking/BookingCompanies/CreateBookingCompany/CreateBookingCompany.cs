@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.BookingCompanies.CreateBookingCompany;
 
 public static class CreateBookingCompany
@@ -11,7 +10,7 @@ public static class CreateBookingCompany
             {
                 Id = id,
                 Name = name,
-                TimeZone = timeZone
+                TimeZone = timeZone,
             };
         }
     }

@@ -6,7 +6,9 @@ internal static class Rule
     {
         var offenders = violations.Distinct().Order(StringComparer.Ordinal).ToArray();
 
-        Assert.True(offenders.Length == 0,
-            $"{rule}{Environment.NewLine}{string.Join(Environment.NewLine, offenders.Select(offender => "  - " + offender))}");
+        Assert.True(
+            offenders.Length == 0,
+            $"{rule}{Environment.NewLine}{string.Join(Environment.NewLine, offenders.Select(offender => "  - " + offender))}"
+        );
     }
 }

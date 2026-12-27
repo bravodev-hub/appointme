@@ -18,7 +18,8 @@ public class ResendInvitationTests
             roles: [Role.Staff],
             invitedBy: new UserId(Guid.NewGuid()),
             now: InvitedAt,
-            canManageSystemRoles: false);
+            canManageSystemRoles: false
+        );
 
     [Fact]
     public void should_reject_a_resend_within_a_minute_of_the_invitation()

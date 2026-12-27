@@ -48,11 +48,15 @@ public class CompanyResolutionMiddlewareTests
 
     private async Task HandleRequest(CompanyId? requested, object[] endpointMetadata)
     {
-        var middleware = new CompanyResolutionMiddleware(_ => Task.CompletedTask, [new FixedCompanyDetection(requested)]);
+        var middleware = new CompanyResolutionMiddleware(
+            _ => Task.CompletedTask,
+            [new FixedCompanyDetection(requested)]
+        );
 
         var httpContext = new DefaultHttpContext();
-        httpContext.SetEndpoint(new Endpoint(_ => Task.CompletedTask,
-            new EndpointMetadataCollection(endpointMetadata), "probe"));
+        httpContext.SetEndpoint(
+            new Endpoint(_ => Task.CompletedTask, new EndpointMetadataCollection(endpointMetadata), "probe")
+        );
 
         await middleware.InvokeAsync(httpContext, _bus);
     }

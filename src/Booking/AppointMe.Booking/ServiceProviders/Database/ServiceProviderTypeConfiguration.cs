@@ -10,33 +10,35 @@ public sealed class ServiceProviderTypeConfiguration : IEntityTypeConfiguration<
 
         builder.HasKey(serviceProvider => serviceProvider.Id);
 
-        builder.Property(serviceProvider => serviceProvider.Id)
+        builder
+            .Property(serviceProvider => serviceProvider.Id)
             .HasConversion(id => id.Value, value => new ServiceProviderId(value))
             .HasColumnType("uniqueidentifier")
             .ValueGeneratedNever();
 
-        builder.Property(serviceProvider => serviceProvider.CompanyId)
+        builder
+            .Property(serviceProvider => serviceProvider.CompanyId)
             .HasConversion(id => id.Value, value => new CompanyId(value))
             .HasColumnType("uniqueidentifier")
             .IsRequired();
 
-        builder.ComplexProperty(serviceProvider => serviceProvider.Name, name =>
-        {
-            name.Property(personName => personName.FirstName)
-                .HasColumnName("FirstName")
-                .HasMaxLength(PersonName.FirstNameMaxLength)
-                .IsRequired();
+        builder.ComplexProperty(
+            serviceProvider => serviceProvider.Name,
+            name =>
+            {
+                name.Property(personName => personName.FirstName)
+                    .HasColumnName("FirstName")
+                    .HasMaxLength(PersonName.FirstNameMaxLength)
+                    .IsRequired();
 
-            name.Property(personName => personName.LastName)
-                .HasColumnName("LastName")
-                .HasMaxLength(PersonName.LastNameMaxLength);
-        });
+                name.Property(personName => personName.LastName)
+                    .HasColumnName("LastName")
+                    .HasMaxLength(PersonName.LastNameMaxLength);
+            }
+        );
 
-        builder.Property(serviceProvider => serviceProvider.IsDeleted)
-            .IsRequired();
+        builder.Property(serviceProvider => serviceProvider.IsDeleted).IsRequired();
 
-        builder.Property<byte[]>("Version")
-            .IsRowVersion()
-            .IsRequired();
+        builder.Property<byte[]>("Version").IsRowVersion().IsRequired();
     }
 }

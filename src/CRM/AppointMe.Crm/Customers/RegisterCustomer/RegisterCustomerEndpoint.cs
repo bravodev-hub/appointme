@@ -11,7 +11,10 @@ internal sealed class RegisterCustomerEndpoint : IEndpoint
     }
 
     private static async Task<Created<RegisterCustomerResponse>> RegisterCustomer(
-        [FromBody] RegisterCustomerRequest request, IMessageBus bus, CancellationToken cancellationToken)
+        [FromBody] RegisterCustomerRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         var result = await bus.InvokeAsync<RegisterCustomerResponse>(request.ToCommand(), cancellationToken);
         return TypedResults.Created($"/customers/{result.Id}", result);

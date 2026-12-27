@@ -8,7 +8,8 @@ public sealed record EmployeeSnapshot(
     CompanyId CompanyId,
     string FirstName,
     string? LastName,
-    IReadOnlyList<Role> Roles);
+    IReadOnlyList<Role> Roles
+);
 
 public interface IEmployeeRehydrationSource
 {

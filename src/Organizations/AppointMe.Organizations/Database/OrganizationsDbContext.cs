@@ -30,17 +30,29 @@ public class OrganizationsDbContext(DbContextOptions<OrganizationsDbContext> opt
 
         modelBuilder.ApplyConfigurationsFromAssembly(ModuleAssembly.Instance);
 
-        modelBuilder.Entity<Employee>()
+        modelBuilder
+            .Entity<Employee>()
             .HasQueryFilter(EmployeeFilters.SoftDelete, employee => !employee.IsDeleted)
-            .HasQueryFilter(EmployeeFilters.CompanyId, employee => employee.CompanyId == messageContext.RequireCompanyId());
+            .HasQueryFilter(EmployeeFilters.CompanyId, employee =>
+                employee.CompanyId == messageContext.RequireCompanyId()
+            );
 
-        modelBuilder.Entity<EmployeeInvitation>()
-            .HasQueryFilter(EmployeeInvitationFilters.CompanyId, invitation => invitation.CompanyId == messageContext.RequireCompanyId());
+        modelBuilder
+            .Entity<EmployeeInvitation>()
+            .HasQueryFilter(EmployeeInvitationFilters.CompanyId, invitation =>
+                invitation.CompanyId == messageContext.RequireCompanyId()
+            );
 
-        modelBuilder.Entity<CompanyPermissionPolicy>()
-            .HasQueryFilter(CompanyPermissionPolicyFilters.CompanyId, policy => policy.CompanyId == messageContext.RequireCompanyId());
+        modelBuilder
+            .Entity<CompanyPermissionPolicy>()
+            .HasQueryFilter(CompanyPermissionPolicyFilters.CompanyId, policy =>
+                policy.CompanyId == messageContext.RequireCompanyId()
+            );
 
-        modelBuilder.Entity<RolePermissionOverride>()
-            .HasQueryFilter(RolePermissionOverrideFilters.CompanyId, o => o.CompanyId == messageContext.RequireCompanyId());
+        modelBuilder
+            .Entity<RolePermissionOverride>()
+            .HasQueryFilter(RolePermissionOverrideFilters.CompanyId, o =>
+                o.CompanyId == messageContext.RequireCompanyId()
+            );
     }
 }

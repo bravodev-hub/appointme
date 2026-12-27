@@ -18,16 +18,17 @@ internal static class TeamMemberRecordExtensions
 {
     extension(TeamMemberRecord record)
     {
-        internal TeamMemberDto ToDto() => new()
-        {
-            Id = record.Id,
-            FirstName = record.FirstName,
-            LastName = record.LastName,
-            Email = record.Email,
-            Type = Enum.Parse<TeamMemberType>(record.Type),
-            RegistrationDate = record.RegistrationDate,
-            Roles = JsonSerializer.Deserialize<string[]>(record.Roles)?.Select(Role.Create).ToArray() ?? [],
-            UserId = record.UserId
-        };
+        internal TeamMemberDto ToDto() =>
+            new()
+            {
+                Id = record.Id,
+                FirstName = record.FirstName,
+                LastName = record.LastName,
+                Email = record.Email,
+                Type = Enum.Parse<TeamMemberType>(record.Type),
+                RegistrationDate = record.RegistrationDate,
+                Roles = JsonSerializer.Deserialize<string[]>(record.Roles)?.Select(Role.Create).ToArray() ?? [],
+                UserId = record.UserId,
+            };
     }
 }

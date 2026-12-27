@@ -15,7 +15,7 @@ public class GetNewCustomerStatsRequestTests
             From = From,
             To = From.AddYears(2),
             Bucket = "day",
-            TimeZone = "Europe/London"
+            TimeZone = "Europe/London",
         };
 
         var error = Assert.Throws<ValidationException>(request.ToQuery);

@@ -19,7 +19,8 @@ public class CancelInvitationTests
         roles: [Role.Staff],
         invitedBy: new UserId(Guid.NewGuid()),
         now: InvitedAt,
-        canManageSystemRoles: false);
+        canManageSystemRoles: false
+    );
 
     [Fact]
     public void should_mark_the_invitation_as_cancelled()
@@ -27,7 +28,10 @@ public class CancelInvitationTests
         _invitation.Cancel();
 
         Assert.Equal(InvitationStatus.Cancelled, _invitation.Status);
-        Assert.Contains(new EmployeeInvitationCancelled(_invitation.Id.Value, _invitation.CompanyId.Value), _invitation.Events);
+        Assert.Contains(
+            new EmployeeInvitationCancelled(_invitation.Id.Value, _invitation.CompanyId.Value),
+            _invitation.Events
+        );
     }
 
     [Fact]
@@ -43,6 +47,8 @@ public class CancelInvitationTests
     {
         _invitation.Cancel();
 
-        Assert.Throws<ValidationException>(() => _invitation.Accept(new UserId(Guid.NewGuid()), InvitedAt.AddMinutes(1)));
+        Assert.Throws<ValidationException>(() =>
+            _invitation.Accept(new UserId(Guid.NewGuid()), InvitedAt.AddMinutes(1))
+        );
     }
 }

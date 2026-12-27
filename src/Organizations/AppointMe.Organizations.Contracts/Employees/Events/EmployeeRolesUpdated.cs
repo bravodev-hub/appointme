@@ -8,4 +8,5 @@ public sealed record EmployeeRolesUpdated(
     Guid CompanyId,
     string FirstName,
     string? LastName,
-    Role[] Roles) : IDomainEvent;
+    Role[] Roles
+) : IDomainEvent;

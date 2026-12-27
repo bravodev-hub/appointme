@@ -8,10 +8,7 @@ public sealed class CompanyRegisteredEventHandler(BookingDbContext dbContext, Bo
 {
     public async Task HandleAsync(CompanyRegistered @event, CancellationToken cancellationToken)
     {
-        var snapshot = new CompanySnapshot(
-            CompanyId: @event.CompanyId,
-            Name: @event.Name,
-            TimeZone: @event.TimeZone);
+        var snapshot = new CompanySnapshot(CompanyId: @event.CompanyId, Name: @event.Name, TimeZone: @event.TimeZone);
 
         await synchronizer.Apply(snapshot, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);

@@ -20,7 +20,7 @@ public static class PagingResultExtensions
                 Items = [.. items],
                 TotalCount = totalCount,
                 Page = pagination.Page,
-                Limit = pagination.Limit
+                Limit = pagination.Limit,
             };
         }
     }

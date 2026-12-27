@@ -9,24 +9,29 @@ namespace AppointMe.Booking.ServiceProviders.ReconcileServiceProviders;
 
 public sealed class ServiceProviderSynchronizer(BookingDbContext dbContext)
 {
-    public async Task Apply(ServiceProviderId? providerId, EmployeeSnapshot? snapshot,
-        CancellationToken cancellationToken)
+    public async Task Apply(
+        ServiceProviderId? providerId,
+        EmployeeSnapshot? snapshot,
+        CancellationToken cancellationToken
+    )
     {
         ServiceProvider? existing = null;
         if (providerId is { } id)
         {
-            existing = await dbContext.ServiceProviders
-                .IgnoreQueryFilters()
+            existing = await dbContext
+                .ServiceProviders.IgnoreQueryFilters()
                 .SingleOrDefaultAsync(provider => provider.Id == id, cancellationToken);
         }
 
-        await (ServiceProviderChange.Decide(existing, snapshot) switch
-        {
-            ProviderCreation creation => CreateServiceProvider(creation.Snapshot, cancellationToken),
-            ProviderUpdate update => UpdateServiceProvider(update.Existing, update.Snapshot),
-            ProviderDeletion deletion => DeleteServiceProvider(deletion.Existing),
-            NoProviderChange => Task.CompletedTask
-        });
+        await (
+            ServiceProviderChange.Decide(existing, snapshot) switch
+            {
+                ProviderCreation creation => CreateServiceProvider(creation.Snapshot, cancellationToken),
+                ProviderUpdate update => UpdateServiceProvider(update.Existing, update.Snapshot),
+                ProviderDeletion deletion => DeleteServiceProvider(deletion.Existing),
+                NoProviderChange => Task.CompletedTask,
+            }
+        );
     }
 
     private static Task DeleteServiceProvider(ServiceProvider existing)
@@ -51,7 +56,8 @@ public sealed class ServiceProviderSynchronizer(BookingDbContext dbContext)
         var serviceProvider = ServiceProvider.Create(
             id: new ServiceProviderId(snapshot.EmployeeId),
             companyId: snapshot.CompanyId,
-            name: PersonName.Create(snapshot.FirstName, snapshot.LastName));
+            name: PersonName.Create(snapshot.FirstName, snapshot.LastName)
+        );
         await dbContext.ServiceProviders.AddAsync(serviceProvider, cancellationToken);
     }
 }

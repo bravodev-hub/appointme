@@ -24,7 +24,8 @@ public class DataProtectionExtensionsTests
     public void should_refuse_to_store_the_keys_unencrypted()
     {
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            KeyManagementOptions(("DataProtection:BlobUri", BlobUri)));
+            KeyManagementOptions(("DataProtection:BlobUri", BlobUri))
+        );
 
         Assert.Contains("DataProtection:KeyUri", exception.Message, StringComparison.Ordinal);
     }

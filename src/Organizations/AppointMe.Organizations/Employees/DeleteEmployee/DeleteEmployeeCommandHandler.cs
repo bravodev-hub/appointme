@@ -7,8 +7,13 @@ namespace AppointMe.Organizations.Employees.DeleteEmployee;
 
 public sealed class DeleteEmployeeCommandHandler(OrganizationsDbContext dbContext)
 {
-    public async Task HandleAsync(DeleteEmployeeCommand command, CompanyId companyId, Principal principal,
-        Identity identity, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        DeleteEmployeeCommand command,
+        CompanyId companyId,
+        Principal principal,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(EmployeePermissions.Remove);
 
@@ -22,7 +27,8 @@ public sealed class DeleteEmployeeCommandHandler(OrganizationsDbContext dbContex
 
         employee.Delete(
             company.LockedRolesFor(employee.Id).ToHashSet(),
-            canManageSystemRoles: principal.HasPermission(EmployeePermissions.ManageOwners));
+            canManageSystemRoles: principal.HasPermission(EmployeePermissions.ManageOwners)
+        );
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }

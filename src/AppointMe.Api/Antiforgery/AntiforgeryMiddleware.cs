@@ -7,7 +7,8 @@ namespace AppointMe.Api.Antiforgery;
 public class AntiforgeryMiddleware(
     RequestDelegate next,
     IAntiforgery antiforgery,
-    IProblemDetailsService problemDetailsService)
+    IProblemDetailsService problemDetailsService
+)
 {
     public const string RequestTokenCookieName = "XSRF-TOKEN";
     public const string RequestTokenHeaderName = "X-XSRF-TOKEN";
@@ -54,10 +55,10 @@ public class AntiforgeryMiddleware(
     }
 
     private static bool IsSafeMethod(string method) =>
-        HttpMethods.IsGet(method) ||
-        HttpMethods.IsHead(method) ||
-        HttpMethods.IsOptions(method) ||
-        HttpMethods.IsTrace(method);
+        HttpMethods.IsGet(method)
+        || HttpMethods.IsHead(method)
+        || HttpMethods.IsOptions(method)
+        || HttpMethods.IsTrace(method);
 
     // Bearer requests carry no ambient credential, so they cannot be forged cross-site;
     // only cookie-backed requests need the token pair. Non-/api surfaces protect themselves
@@ -73,28 +74,34 @@ public class AntiforgeryMiddleware(
             return;
         }
 
-        context.Response.Cookies.Append(RequestTokenCookieName, tokens.RequestToken, new CookieOptions
-        {
-            // Must be readable by the SPA so axios can echo it back in the X-XSRF-TOKEN header.
-            HttpOnly = false,
-            Secure = true,
-            SameSite = SameSiteMode.Lax,
-            Path = "/"
-        });
+        context.Response.Cookies.Append(
+            RequestTokenCookieName,
+            tokens.RequestToken,
+            new CookieOptions
+            {
+                // Must be readable by the SPA so axios can echo it back in the X-XSRF-TOKEN header.
+                HttpOnly = false,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Path = "/",
+            }
+        );
     }
 
     private async Task WriteValidationProblem(HttpContext context)
     {
         context.Response.StatusCode = StatusCodes.Status400BadRequest;
-        await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
-        {
-            HttpContext = context,
-            ProblemDetails = new ProblemDetails
+        await problemDetailsService.TryWriteAsync(
+            new ProblemDetailsContext
             {
-                Title = "Antiforgery Validation Error",
-                Detail = "The request must include a valid antiforgery token",
-                Status = StatusCodes.Status400BadRequest
+                HttpContext = context,
+                ProblemDetails = new ProblemDetails
+                {
+                    Title = "Antiforgery Validation Error",
+                    Detail = "The request must include a valid antiforgery token",
+                    Status = StatusCodes.Status400BadRequest,
+                },
             }
-        });
+        );
     }
 }

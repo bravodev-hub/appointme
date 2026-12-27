@@ -13,7 +13,7 @@ public static class CreateServiceProvider
                 Id = id,
                 CompanyId = companyId,
                 Name = name,
-                IsDeleted = false
+                IsDeleted = false,
             };
             serviceProvider.Raise(new ServiceProviderProjected(id.Value, companyId.Value));
             return serviceProvider;

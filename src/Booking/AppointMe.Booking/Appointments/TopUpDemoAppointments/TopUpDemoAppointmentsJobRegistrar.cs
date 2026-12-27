@@ -16,9 +16,6 @@ public sealed class TopUpDemoAppointmentsJobRegistrar(IConfiguration configurati
             return;
         }
 
-        scheduler.AddOrUpdate<TopUpDemoAppointmentsJob>(
-            JobId,
-            job => job.Run(CancellationToken.None),
-            CronExpression);
+        scheduler.AddOrUpdate<TopUpDemoAppointmentsJob>(JobId, job => job.Run(CancellationToken.None), CronExpression);
     }
 }

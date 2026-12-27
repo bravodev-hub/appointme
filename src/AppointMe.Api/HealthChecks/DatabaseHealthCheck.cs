@@ -5,8 +5,10 @@ namespace AppointMe.Api.HealthChecks;
 
 internal sealed class DatabaseHealthCheck(IDbConnectionFactory connectionFactory) : IHealthCheck
 {
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context,
-        CancellationToken cancellationToken = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {
@@ -19,8 +21,11 @@ internal sealed class DatabaseHealthCheck(IDbConnectionFactory connectionFactory
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            return new HealthCheckResult(context.Registration.FailureStatus,
-                "The database is not reachable.", exception);
+            return new HealthCheckResult(
+                context.Registration.FailureStatus,
+                "The database is not reachable.",
+                exception
+            );
         }
     }
 }

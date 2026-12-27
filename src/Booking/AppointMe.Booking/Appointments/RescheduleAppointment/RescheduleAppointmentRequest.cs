@@ -18,7 +18,7 @@ public static class RescheduleAppointmentRequestExtensions
                 AppointmentId = appointmentId,
                 ProviderId = request.ProviderId,
                 Start = request.Start,
-                End = request.End
+                End = request.End,
             };
         }
     }

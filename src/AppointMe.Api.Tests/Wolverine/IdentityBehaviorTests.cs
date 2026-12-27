@@ -15,13 +15,7 @@ public class IdentityBehaviorTests
     [Fact]
     public async Task should_run_as_the_system_when_the_sender_asked_for_it()
     {
-        var envelope = new Envelope(new SomeCommand())
-        {
-            Headers =
-            {
-                [SystemCaller.Header] = SystemCaller.Value
-            }
-        };
+        var envelope = new Envelope(new SomeCommand()) { Headers = { [SystemCaller.Header] = SystemCaller.Value } };
 
         Assert.IsType<SystemIdentity>((await Load(envelope)).Value);
     }
@@ -36,7 +30,9 @@ public class IdentityBehaviorTests
     {
         var httpContext = new DefaultHttpContext { User = SignedInUser.WithEmail("anna@example.test") };
         var httpIdentityResolver = new HttpIdentityResolver(
-            new HttpContextAccessor { HttpContext = httpContext }, new StubUserIdentityRegistry());
+            new HttpContextAccessor { HttpContext = httpContext },
+            new StubUserIdentityRegistry()
+        );
 
         return IdentityBehavior.LoadAsync(envelope, httpIdentityResolver, CancellationToken.None);
     }

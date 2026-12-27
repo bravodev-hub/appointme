@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.BookingCompanies;
 
 public sealed record BookingCompany

@@ -24,11 +24,12 @@ public sealed class RolePermissionOverrideBuilder
         return this;
     }
 
-    public RolePermissionOverride Build() => new()
-    {
-        CompanyId = new CompanyId(Guid.NewGuid()),
-        Role = _role,
-        PermissionCode = _permission.Code,
-        IsGranted = _isGranted
-    };
+    public RolePermissionOverride Build() =>
+        new()
+        {
+            CompanyId = new CompanyId(Guid.NewGuid()),
+            Role = _role,
+            PermissionCode = _permission.Code,
+            IsGranted = _isGranted,
+        };
 }

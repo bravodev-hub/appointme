@@ -30,13 +30,17 @@ public class ValidationExceptionHandlerTests
     {
         var services = new ServiceCollection().AddLogging().AddProblemDetails().BuildServiceProvider();
         var context = new DefaultHttpContext { RequestServices = services, Response = { Body = new MemoryStream() } };
-        var handler = new ValidationExceptionHandler(services.GetRequiredService<IProblemDetailsService>(),
-            NullLogger<ValidationExceptionHandler>.Instance);
+        var handler = new ValidationExceptionHandler(
+            services.GetRequiredService<IProblemDetailsService>(),
+            NullLogger<ValidationExceptionHandler>.Instance
+        );
 
         await handler.TryHandleAsync(context, exception, CancellationToken.None);
 
         context.Response.Body.Position = 0;
-        return await JsonDocument.ParseAsync(context.Response.Body,
-            cancellationToken: TestContext.Current.CancellationToken);
+        return await JsonDocument.ParseAsync(
+            context.Response.Body,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
     }
 }

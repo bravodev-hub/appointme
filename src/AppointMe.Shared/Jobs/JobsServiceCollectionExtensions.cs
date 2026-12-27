@@ -9,11 +9,12 @@ public static class JobsServiceCollectionExtensions
     {
         public IServiceCollection AddRecurringJobs(Assembly assembly)
         {
-            return services.Scan(scan => scan
-                .FromAssemblies(assembly)
-                .AddClasses(classes => classes.AssignableTo<IRecurringJobRegistrar>(), false)
-                .AsImplementedInterfaces()
-                .WithSingletonLifetime());
+            return services.Scan(scan =>
+                scan.FromAssemblies(assembly)
+                    .AddClasses(classes => classes.AssignableTo<IRecurringJobRegistrar>(), false)
+                    .AsImplementedInterfaces()
+                    .WithSingletonLifetime()
+            );
         }
     }
 }

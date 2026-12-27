@@ -7,7 +7,7 @@ public enum Gender
 {
     Male,
     Female,
-    Other
+    Other,
 }
 
 public static class GenderFactory

@@ -8,8 +8,11 @@ internal sealed partial class ConflictExceptionHandler(
     ILogger<ConflictExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         if (exception is not ConflictException conflictException)
         {
@@ -28,8 +31,8 @@ internal sealed partial class ConflictExceptionHandler(
                 Title = "Conflict",
                 Detail = conflictException.UserMessage,
                 Status = StatusCodes.Status409Conflict,
-                Code = conflictException.Code
-            }
+                Code = conflictException.Code,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

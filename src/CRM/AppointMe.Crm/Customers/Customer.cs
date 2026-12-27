@@ -1,4 +1,3 @@
-
 namespace AppointMe.Crm.Customers;
 
 public sealed record Customer : AggregateRoot

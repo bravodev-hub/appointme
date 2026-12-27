@@ -11,8 +11,11 @@ internal sealed partial class BadHttpRequestExceptionHandler(
     ILogger<BadHttpRequestExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         if (exception is not BadHttpRequestException badHttpRequestException)
         {
@@ -30,8 +33,8 @@ internal sealed partial class BadHttpRequestExceptionHandler(
             {
                 Title = "Bad Request",
                 Detail = badHttpRequestException.Message,
-                Status = badHttpRequestException.StatusCode
-            }
+                Status = badHttpRequestException.StatusCode,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

@@ -15,7 +15,6 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
 
         modelBuilder.ApplyConfigurationsFromAssembly(ModuleAssembly.Instance);
 
-        modelBuilder.Entity<User>()
-            .HasQueryFilter(UserFilters.SoftDelete, user => !user.IsDeleted);
+        modelBuilder.Entity<User>().HasQueryFilter(UserFilters.SoftDelete, user => !user.IsDeleted);
     }
 }

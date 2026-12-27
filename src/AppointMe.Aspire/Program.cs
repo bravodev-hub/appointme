@@ -18,10 +18,8 @@ var sqlServer = builder
 
 var database = sqlServer.AddDatabase("AppointMeSql", "AppointMe");
 
-
-var keycloak = builder.AddKeycloak("keycloak", 8082,
-        builder.AddParameter("username", "admin"),
-        builder.AddParameter("password", "admin"))
+var keycloak = builder
+    .AddKeycloak("keycloak", 8082, builder.AddParameter("username", "admin"), builder.AddParameter("password", "admin"))
     .WithDataVolume("AppointMe-Keycloak")
     .WithRealmImport("appointme-realm.json")
     .WithLifetime(ContainerLifetime.Persistent);
@@ -32,15 +30,22 @@ var keycloak = builder.AddKeycloak("keycloak", 8082,
 // Keycloak actually serves.
 var keycloakEndpoint = keycloak.GetEndpoint("http");
 
-var mailpit = builder.AddContainer("Mailpit", "axllent/mailpit", "v1.32.0")
+var mailpit = builder
+    .AddContainer("Mailpit", "axllent/mailpit", "v1.32.0")
     .WithEndpoint(8026, 8025, name: "web-ui", scheme: "http")
     .WithEndpoint(1026, 1025, name: "smtp-server")
     .WithLifetime(ContainerLifetime.Persistent);
 
-var appointmeApi = builder.AddDotnetProject("appointme-api", "../AppointMe.Api/AppointMe.Api.csproj", options => options.LaunchProfileName = "https")
+var appointmeApi = builder
+    .AddDotnetProject("appointme-api", "../AppointMe.Api/AppointMe.Api.csproj", options =>
+        options.LaunchProfileName = "https"
+    )
     .WithReference(database)
     .WithReference(keycloak)
-    .WithEnvironment("Authentication__Keycloak__Authority", ReferenceExpression.Create($"{keycloakEndpoint}/realms/appointme"))
+    .WithEnvironment(
+        "Authentication__Keycloak__Authority",
+        ReferenceExpression.Create($"{keycloakEndpoint}/realms/appointme")
+    )
     .WithEnvironment("KeycloakAdmin__BaseUrl", keycloakEndpoint)
     .WaitFor(database)
     .WaitFor(keycloak)
@@ -53,7 +58,8 @@ var appointmeApi = builder.AddDotnetProject("appointme-api", "../AppointMe.Api/A
 // https://localhost:5173, so that endpoint is pinned to 5173 and switched to https rather than adding a second one.
 // --no-save installs the locked versions without rewriting package-lock.json, so a launch never leaves lockfile
 // changes behind (npm install would otherwise rewrite it whenever the local npm differs from the one that wrote it).
-builder.AddViteApp(name: "appointme-frontend", appDirectory: "../AppointMe.Frontend")
+builder
+    .AddViteApp(name: "appointme-frontend", appDirectory: "../AppointMe.Frontend")
     .WithNpm(installArgs: ["--no-save"])
     .WithEndpoint("http", endpoint =>
     {

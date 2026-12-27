@@ -17,9 +17,7 @@ public class EntraExternalIdClaimsTransformerTests
     [Fact]
     public async Task should_keep_what_the_token_says_about_the_email()
     {
-        var principal = await Transform(
-            new Claim("email", "jane@example.com"),
-            new Claim("email_verified", "false"));
+        var principal = await Transform(new Claim("email", "jane@example.com"), new Claim("email_verified", "false"));
 
         Assert.False(principal.HasClaim("email_verified", "true"));
     }

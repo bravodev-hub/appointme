@@ -14,8 +14,12 @@ public sealed partial class EntraIdentityProvider(
 {
     private readonly GraphServiceClient _graph = CreateGraphClient(options.Value);
 
-    public Task<bool> TryCreateUserWithPasswordSetup(string email, PersonName? name, string redirectUri,
-        CancellationToken cancellationToken)
+    public Task<bool> TryCreateUserWithPasswordSetup(
+        string email,
+        PersonName? name,
+        string redirectUri,
+        CancellationToken cancellationToken
+    )
     {
         return TrySendInvitation(email, name?.FullName, redirectUri, cancellationToken);
     }
@@ -25,18 +29,25 @@ public sealed partial class EntraIdentityProvider(
         await TrySendInvitation(email, displayName: null, redirectUri, cancellationToken);
     }
 
-    private async Task<bool> TrySendInvitation(string email, string? displayName, string redirectUri,
-        CancellationToken cancellationToken)
+    private async Task<bool> TrySendInvitation(
+        string email,
+        string? displayName,
+        string redirectUri,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
-            await _graph.Invitations.PostAsync(new Invitation
-            {
-                InvitedUserEmailAddress = email,
-                InvitedUserDisplayName = displayName,
-                InviteRedirectUrl = redirectUri,
-                SendInvitationMessage = true,
-            }, cancellationToken: cancellationToken);
+            await _graph.Invitations.PostAsync(
+                new Invitation
+                {
+                    InvitedUserEmailAddress = email,
+                    InvitedUserDisplayName = displayName,
+                    InviteRedirectUrl = redirectUri,
+                    SendInvitationMessage = true,
+                },
+                cancellationToken: cancellationToken
+            );
             return true;
         }
         catch (ODataError ex) when (IsAmbiguousBadRequest(ex))
@@ -49,7 +60,8 @@ public sealed partial class EntraIdentityProvider(
 
             throw new ValidationException(
                 $"The email address '{email}' was rejected by the identity provider. Some addresses with special characters (most commonly '+' aliases) aren't supported by Entra invitations. Please use a different email.",
-                code: IdentityProviderErrorCodes.InvalidEmailForIdp);
+                code: IdentityProviderErrorCodes.InvalidEmailForIdp
+            );
         }
         catch (ODataError ex)
         {
@@ -62,12 +74,15 @@ public sealed partial class EntraIdentityProvider(
     {
         // An OData string literal escapes a quote by doubling it, and Email.Create accepts quoted local parts.
         var literal = email.Replace("'", "''", StringComparison.Ordinal);
-        var byMail = await _graph.Users.GetAsync(request =>
-        {
-            request.QueryParameters.Filter = $"mail eq '{literal}'";
-            request.QueryParameters.Select = ["id"];
-            request.QueryParameters.Top = 1;
-        }, cancellationToken);
+        var byMail = await _graph.Users.GetAsync(
+            request =>
+            {
+                request.QueryParameters.Filter = $"mail eq '{literal}'";
+                request.QueryParameters.Select = ["id"];
+                request.QueryParameters.Top = 1;
+            },
+            cancellationToken
+        );
         return byMail?.Value is { Count: > 0 };
     }
 
@@ -79,7 +94,8 @@ public sealed partial class EntraIdentityProvider(
             error.Error?.Code,
             error.Error?.Message,
             ReadAdditional(error, "code"),
-            ReadAdditional(error, "message"));
+            ReadAdditional(error, "message")
+        );
     }
 
     private static string? ReadAdditional(ODataError error, string key)
@@ -94,7 +110,7 @@ public sealed partial class EntraIdentityProvider(
         // The caller must look the user up to decide which.
         var message = error.Error?.Message ?? "";
         return message.Contains("Primary SMTP Address is an invalid", StringComparison.OrdinalIgnoreCase)
-               || message.Contains("already exists", StringComparison.OrdinalIgnoreCase);
+            || message.Contains("already exists", StringComparison.OrdinalIgnoreCase);
     }
 
     private static GraphServiceClient CreateGraphClient(EntraIdentityOptions options)
@@ -103,8 +119,16 @@ public sealed partial class EntraIdentityProvider(
         return new GraphServiceClient(credential, scopes: ["https://graph.microsoft.com/.default"]);
     }
 
-    [LoggerMessage(LogLevel.Error,
-        "{Context}. Graph error code={Code} message={Message} innerCode={InnerCode} innerMessage={InnerMessage}")]
-    private partial void LogGraphErrorDetails(Exception exception, string context, string? code, string? message,
-        string? innerCode, string? innerMessage);
+    [LoggerMessage(
+        LogLevel.Error,
+        "{Context}. Graph error code={Code} message={Message} innerCode={InnerCode} innerMessage={InnerMessage}"
+    )]
+    private partial void LogGraphErrorDetails(
+        Exception exception,
+        string context,
+        string? code,
+        string? message,
+        string? innerCode,
+        string? innerMessage
+    );
 }

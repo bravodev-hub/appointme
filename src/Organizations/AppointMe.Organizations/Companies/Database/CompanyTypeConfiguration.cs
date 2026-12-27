@@ -12,41 +12,46 @@ public sealed class CompanyTypeConfiguration : IEntityTypeConfiguration<Company>
 
         builder.HasKey(company => company.Id);
 
-        builder.Property(company => company.Id)
+        builder
+            .Property(company => company.Id)
             .HasConversion(id => id.Value, value => new CompanyId(value))
             .HasColumnType("uniqueidentifier")
             .ValueGeneratedNever();
 
-        builder.Property(company => company.Name)
+        builder
+            .Property(company => company.Name)
             .HasConversion(name => name.Value, value => CompanyName.Create(value))
             .HasMaxLength(CompanyName.MaxLength)
             .IsRequired();
 
-        builder.Property(company => company.TimeZone)
+        builder
+            .Property(company => company.TimeZone)
             .HasConversion(timeZone => timeZone.Id, value => TimeZoneInfo.FindSystemTimeZoneById(value))
             .HasMaxLength(255)
             .IsRequired();
 
-        builder.Property(company => company.RegisteredBy)
+        builder
+            .Property(company => company.RegisteredBy)
             .HasConversion(registeredBy => registeredBy.Value, value => new UserId(value))
             .HasColumnType("uniqueidentifier")
             .IsRequired();
 
-        builder.Property(company => company.RegistrationDate)
-            .IsRequired();
+        builder.Property(company => company.RegistrationDate).IsRequired();
 
-        builder.Property(company => company.PrimaryOwnerEmployeeId)
-            .HasConversion(employeeId => employeeId.HasValue ? employeeId.Value.Value : (Guid?)null,
-                value => value.HasValue ? new EmployeeId(value.Value) : null)
+        builder
+            .Property(company => company.PrimaryOwnerEmployeeId)
+            .HasConversion(
+                employeeId => employeeId.HasValue ? employeeId.Value.Value : (Guid?)null,
+                value => value.HasValue ? new EmployeeId(value.Value) : null
+            )
             .HasColumnType("uniqueidentifier");
 
-        builder.HasOne<Employee>()
+        builder
+            .HasOne<Employee>()
             .WithMany()
             .HasForeignKey(company => company.PrimaryOwnerEmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Property<byte[]>("Version")
-            .IsRowVersion()
-            .IsRequired();
+        builder.Property<byte[]>("Version").IsRowVersion().IsRequired();
     }
 }

@@ -12,6 +12,7 @@ internal sealed class BookingCompanyReconciliationJobRegistrar : IRecurringJobRe
         scheduler.AddOrUpdate<BookingCompanyReconciliationJob>(
             JobId,
             job => job.Run(CancellationToken.None),
-            CronExpression);
+            CronExpression
+        );
     }
 }

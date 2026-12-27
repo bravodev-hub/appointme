@@ -4,8 +4,12 @@ namespace AppointMe.Crm.Customers.GetCustomerById;
 
 public sealed class GetCustomerByIdQueryHandler(CustomersRepository repository)
 {
-    public async Task<CustomerDto> HandleAsync(GetCustomerByIdQuery query, CompanyId companyId,
-        Principal principal, CancellationToken cancellationToken)
+    public async Task<CustomerDto> HandleAsync(
+        GetCustomerByIdQuery query,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(CustomerPermissions.View);
 

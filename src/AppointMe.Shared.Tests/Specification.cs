@@ -10,9 +10,7 @@ public abstract class Specification
         // ReSharper restore VirtualMemberCallInConstructor
     }
 
-    protected virtual void Context()
-    {
-    }
+    protected virtual void Context() { }
 
     protected abstract void Because();
 }

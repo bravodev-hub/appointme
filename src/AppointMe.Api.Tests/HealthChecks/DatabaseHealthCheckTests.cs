@@ -13,7 +13,10 @@ public class DatabaseHealthCheckTests
         var failure = new InvalidOperationException("no route to host");
         var healthCheck = new DatabaseHealthCheck(new FailingConnectionFactory(failure));
 
-        var result = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
+        var result = await healthCheck.CheckHealthAsync(
+            CreateContext(healthCheck),
+            TestContext.Current.CancellationToken
+        );
 
         Assert.Equal(HealthStatus.Unhealthy, result.Status);
         Assert.Same(failure, result.Exception);
@@ -25,13 +28,15 @@ public class DatabaseHealthCheckTests
         var healthCheck = new DatabaseHealthCheck(new FailingConnectionFactory(new OperationCanceledException()));
 
         await Assert.ThrowsAsync<OperationCanceledException>(() =>
-            healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken));
+            healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken)
+        );
     }
 
-    private static HealthCheckContext CreateContext(IHealthCheck healthCheck) => new()
-    {
-        Registration = new HealthCheckRegistration("database", healthCheck, HealthStatus.Unhealthy, tags: null)
-    };
+    private static HealthCheckContext CreateContext(IHealthCheck healthCheck) =>
+        new()
+        {
+            Registration = new HealthCheckRegistration("database", healthCheck, HealthStatus.Unhealthy, tags: null),
+        };
 
     private sealed class FailingConnectionFactory(Exception exception) : IDbConnectionFactory
     {

@@ -10,12 +10,12 @@ public sealed partial class ReconcileAttendeesCommandHandler(
     BookingDbContext dbContext,
     ICustomerRehydrationSource source,
     AttendeeSynchronizer synchronizer,
-    ILogger<ReconcileAttendeesCommandHandler> logger)
+    ILogger<ReconcileAttendeesCommandHandler> logger
+)
 {
     private const int PageSize = 100;
 
-    public async Task HandleAsync(ReconcileAttendeesCommand _, CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task HandleAsync(ReconcileAttendeesCommand _, CompanyId companyId, CancellationToken cancellationToken)
     {
         await foreach (var snapshot in GetCustomerSnapshots(companyId, cancellationToken))
         {
@@ -25,8 +25,10 @@ public sealed partial class ReconcileAttendeesCommandHandler(
         LogReconciliationFinished(companyId);
     }
 
-    private async IAsyncEnumerable<CustomerSnapshot> GetCustomerSnapshots(CompanyId companyId,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+    private async IAsyncEnumerable<CustomerSnapshot> GetCustomerSnapshots(
+        CompanyId companyId,
+        [EnumeratorCancellation] CancellationToken cancellationToken
+    )
     {
         var pageNumber = 1;
         var hasMore = true;
@@ -36,7 +38,8 @@ public sealed partial class ReconcileAttendeesCommandHandler(
             var page = await source.GetByCompanyAsync(
                 companyId.Value,
                 new PaginationFilter(limit: PageSize, page: pageNumber),
-                cancellationToken);
+                cancellationToken
+            );
 
             foreach (var snapshot in page.Items)
             {
@@ -48,8 +51,11 @@ public sealed partial class ReconcileAttendeesCommandHandler(
         }
     }
 
-    private async Task ReconcileAttendee(CustomerSnapshot snapshot, CompanyId companyId,
-        CancellationToken cancellationToken)
+    private async Task ReconcileAttendee(
+        CustomerSnapshot snapshot,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         try
         {

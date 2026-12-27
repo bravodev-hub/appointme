@@ -4,8 +4,7 @@ internal sealed class DeleteEmployeeEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapDelete("/employees/{id:guid}", DeleteEmployee)
-            .WithName(nameof(DeleteEmployee));
+        builder.MapDelete("/employees/{id:guid}", DeleteEmployee).WithName(nameof(DeleteEmployee));
     }
 
     private static async Task DeleteEmployee(Guid id, IMessageBus bus, CancellationToken cancellationToken)

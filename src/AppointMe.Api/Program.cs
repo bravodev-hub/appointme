@@ -33,17 +33,15 @@ using JasperFx;
 //      <OpenApiGenerationEnvironment> in the project file.
 var isWolverineCodegenCommand = CodeGenerationDetection.IsRunningCodegenCommand();
 
-var builder = WebApplication.CreateBuilder(new WebApplicationOptions
-{
-    Args = args,
-    EnvironmentName = isWolverineCodegenCommand ? "Codegen" : null,
-});
+var builder = WebApplication.CreateBuilder(
+    new WebApplicationOptions { Args = args, EnvironmentName = isWolverineCodegenCommand ? "Codegen" : null }
+);
 
 var isCodegen = builder.Environment.IsEnvironment("Codegen");
 var isOpenApiGeneration = isCodegen && !isWolverineCodegenCommand;
 
-builder.Services
-    .AddAppointMeErrorHandling()
+builder
+    .Services.AddAppointMeErrorHandling()
     .AddAppointMeApiVersioning()
     .AddAppointMeMultiTenancy(tenancy => tenancy.FromHeader("X-Company-Id"))
     .AddAppointMeAuthentication(builder.Configuration)
@@ -60,8 +58,8 @@ if (!isCodegen)
     builder.Services.AddAppointMeHangfire(builder.Configuration);
 }
 
-builder.Services
-    .AddSharedModule(builder.Configuration)
+builder
+    .Services.AddSharedModule(builder.Configuration)
     .AddIdentityModule(builder.Configuration)
     .AddOrganizationsModule()
     .AddCrmModule()

@@ -15,7 +15,8 @@ public static class Onboarding
             PersonName ownerName,
             Email ownerEmail,
             UserId registeredBy,
-            DateTimeOffset registrationDate)
+            DateTimeOffset registrationDate
+        )
         {
             var company = Company.Register(name, timeZone, registeredBy, registrationDate);
             var owner = Employee.Register(
@@ -24,7 +25,8 @@ public static class Onboarding
                 email: ownerEmail,
                 roles: [Role.Owner, Role.Staff],
                 userId: registeredBy,
-                registrationDate: registrationDate);
+                registrationDate: registrationDate
+            );
             return (company, owner);
         }
     }

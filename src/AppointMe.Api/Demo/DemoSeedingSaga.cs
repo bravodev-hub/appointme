@@ -26,18 +26,18 @@ public sealed class DemoSeedingSaga : Saga
     public int AttendeesSeeded { get; set; }
 
     public object? StartOrHandle(
-        [SagaIdentityFrom(nameof(CompanyRegistered.CompanyId))]
-        CompanyRegistered @event,
-        IConfiguration configuration)
+        [SagaIdentityFrom(nameof(CompanyRegistered.CompanyId))] CompanyRegistered @event,
+        IConfiguration configuration
+    )
     {
         HasCompany = true;
         return SeedCustomersWhenReady(@event.CompanyId, configuration);
     }
 
     public object? StartOrHandle(
-        [SagaIdentityFrom(nameof(ServiceProviderProjected.CompanyId))]
-        ServiceProviderProjected @event,
-        IConfiguration configuration)
+        [SagaIdentityFrom(nameof(ServiceProviderProjected.CompanyId))] ServiceProviderProjected @event,
+        IConfiguration configuration
+    )
     {
         HasServiceProvider = true;
         return SeedCustomersWhenReady(@event.CompanyId, configuration);
@@ -57,18 +57,18 @@ public sealed class DemoSeedingSaga : Saga
             MarkCompleted();
         }
 
-        return new SeedDemoAppointmentsCommand(@event.AttendeeId, AppointmentsPerAttendee)
-            .AsSystem(@event.CompanyId);
+        return new SeedDemoAppointmentsCommand(@event.AttendeeId, AppointmentsPerAttendee).AsSystem(@event.CompanyId);
     }
 
     // Attendees keep being projected for as long as a company lives, while its saga exists only during the
     // initial seeding (and never when demo mode is off). Wolverine calls this for an event whose saga is
     // gone; without it every such event fails with UnknownSagaException.
-    public static void NotFound(AttendeeProjected @event)
-    {
-    }
+    public static void NotFound(AttendeeProjected @event) { }
 
-    private DeliveryMessage<SeedDemoCustomersCommand>? SeedCustomersWhenReady(Guid companyId, IConfiguration configuration)
+    private DeliveryMessage<SeedDemoCustomersCommand>? SeedCustomersWhenReady(
+        Guid companyId,
+        IConfiguration configuration
+    )
     {
         Id = companyId;
 

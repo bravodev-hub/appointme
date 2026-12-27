@@ -10,7 +10,8 @@ public class SeedDemoCustomersTests
     public void should_stamp_customers_with_provided_registration_date()
     {
         var timeProvider = new FakeTimeProvider(
-            DateTimeOffset.Parse("19 Aug 2026 03:00Z", DateTimeFormatInfo.InvariantInfo));
+            DateTimeOffset.Parse("19 Aug 2026 03:00Z", DateTimeFormatInfo.InvariantInfo)
+        );
         var seeder = new Crm.Customers.SeedDemoCustomers.SeedDemoCustomers(timeProvider);
         var registrationDate = timeProvider.GetUtcNow();
 

@@ -4,7 +4,8 @@ internal sealed class ResendInvitationEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapPost("/invitations/{id:guid}/resend", ResendInvitation)
+        builder
+            .MapPost("/invitations/{id:guid}/resend", ResendInvitation)
             .WithName(nameof(ResendInvitation))
             .RequireRateLimiting(InvitationRateLimit.Policy);
     }

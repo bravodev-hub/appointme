@@ -15,9 +15,13 @@ public class UpdateAttendeeTests
         var originalIsDeleted = attendee.IsDeleted;
 
         var timeProvider = new FakeTimeProvider(
-            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo));
+            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo)
+        );
         var newName = PersonName.Create("Janet", "Smith");
-        var newDateOfBirth = DateOfBirth.Create(DateOnly.Parse("1992-08-20", DateTimeFormatInfo.InvariantInfo), timeProvider);
+        var newDateOfBirth = DateOfBirth.Create(
+            DateOnly.Parse("1992-08-20", DateTimeFormatInfo.InvariantInfo),
+            timeProvider
+        );
         var newEmail = Email.Create("janet.smith@example.com");
 
         attendee.Update(newName, newDateOfBirth, newEmail);

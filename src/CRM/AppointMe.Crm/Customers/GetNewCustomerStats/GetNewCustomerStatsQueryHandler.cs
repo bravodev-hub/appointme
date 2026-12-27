@@ -4,8 +4,12 @@ namespace AppointMe.Crm.Customers.GetNewCustomerStats;
 
 public sealed class GetNewCustomerStatsQueryHandler(CustomersRepository repository)
 {
-    public async Task<GetNewCustomerStatsResponse> HandleAsync(GetNewCustomerStatsQuery query,
-        CompanyId companyId, Principal principal, CancellationToken cancellationToken)
+    public async Task<GetNewCustomerStatsResponse> HandleAsync(
+        GetNewCustomerStatsQuery query,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(CustomerPermissions.ViewStatistics);
 
@@ -16,6 +20,12 @@ public sealed class GetNewCustomerStatsQueryHandler(CustomersRepository reposito
             : null;
 
         return NewCustomerStatsCalculator.Calculate(
-            registrations, compareRegistrations, query.Period, query.ComparePeriod, query.Bucket, timeZone);
+            registrations,
+            compareRegistrations,
+            query.Period,
+            query.ComparePeriod,
+            query.Bucket,
+            timeZone
+        );
     }
 }

@@ -14,13 +14,24 @@ public class CompanyPermissionPolicyTests
 
     private static readonly PermissionRegistry Registry = new(
         permissions: [View, Delete],
-        grantPolicies: [new ManagersCanView()]);
+        grantPolicies: [new ManagersCanView()]
+    );
 
     private readonly CompanyPermissionPolicy _policy = new() { CompanyId = CompanyId };
 
-    private void ApplyGrant(Permission permission, bool isGranted) => _policy.ApplyGrants(
-        [new RolePermissionGrantDto { Role = Role.Manager, PermissionKey = permission.Code, IsGranted = isGranted }],
-        Registry, ChangedBy);
+    private void ApplyGrant(Permission permission, bool isGranted) =>
+        _policy.ApplyGrants(
+            [
+                new RolePermissionGrantDto
+                {
+                    Role = Role.Manager,
+                    PermissionKey = permission.Code,
+                    IsGranted = isGranted,
+                },
+            ],
+            Registry,
+            ChangedBy
+        );
 
     [Fact]
     public void should_override_a_grant_that_differs_from_the_default()

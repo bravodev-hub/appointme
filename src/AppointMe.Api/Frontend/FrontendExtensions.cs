@@ -9,13 +9,17 @@ public static class FrontendExtensions
     {
         public IApplicationBuilder UseAppointMeFrontendFiles()
         {
-            return app.UseStaticFiles(new StaticFileOptions
-            {
-                OnPrepareResponse = file => file.Context.Response.Headers.CacheControl =
-                    file.Context.Request.Path.StartsWithSegments(HashedFilesPath)
-                        ? "public, max-age=31536000, immutable"
-                        : "no-cache"
-            });
+            return app.UseStaticFiles(
+                new StaticFileOptions
+                {
+                    OnPrepareResponse = file =>
+                        file.Context.Response.Headers.CacheControl = file.Context.Request.Path.StartsWithSegments(
+                            HashedFilesPath
+                        )
+                            ? "public, max-age=31536000, immutable"
+                            : "no-cache",
+                }
+            );
         }
     }
 

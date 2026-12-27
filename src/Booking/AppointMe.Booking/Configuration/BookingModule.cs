@@ -27,18 +27,23 @@ public static class BookingModule
         public IServiceCollection AddBookingModule()
         {
             return services
-                .AddDbContext<BookingDbContext>((serviceProvider, options) =>
-                {
-                    options.UseSqlServer(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
-                        builder =>
-                        {
-                            builder.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.Schema);
-                        });
-                })
+                .AddDbContext<BookingDbContext>(
+                    (serviceProvider, options) =>
+                    {
+                        options.UseSqlServer(
+                            serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
+                            builder =>
+                            {
+                                builder.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.Schema);
+                            }
+                        );
+                    }
+                )
                 .AddDatabaseMigration<BookingDbContext>()
                 .AddEndpoints(BookingModuleAssembly.Instance)
-                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
-                    new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
+                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider => new SqlConnectionFactory(
+                    serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql
+                ))
                 .AddScoped<AppointmentsRepository>()
                 .AddScoped<ServiceProvidersRepository>()
                 .AddScoped<DashboardRepository>()

@@ -9,16 +9,21 @@ namespace AppointMe.Organizations.Employees.GetTeam;
 
 public sealed class GetTeamQueryHandler(TeamRepository repository, OrganizationsDbContext dbContext)
 {
-    public async Task<GetTeamResponse> HandleAsync(GetTeamQuery query, CompanyId companyId, Principal principal,
-        Identity identity, CancellationToken cancellationToken)
+    public async Task<GetTeamResponse> HandleAsync(
+        GetTeamQuery query,
+        CompanyId companyId,
+        Principal principal,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(EmployeePermissions.View);
 
-        var members = await repository.GetTeam(new GetTeamFilter
-        {
-            SearchTokens = query.Search.Tokenize(),
-            Pagination = query.Pagination,
-        }, companyId, cancellationToken);
+        var members = await repository.GetTeam(
+            new GetTeamFilter { SearchTokens = query.Search.Tokenize(), Pagination = query.Pagination },
+            companyId,
+            cancellationToken
+        );
 
         var company = await dbContext.Companies.LoadAsync(companyId, cancellationToken: cancellationToken);
         var enrichedMembers = members.Items.Select(member =>
@@ -31,13 +36,10 @@ public sealed class GetTeamQueryHandler(TeamRepository repository, Organizations
                 Initials = personName?.Initials,
                 IsCurrentUser = identity is UserIdentity user && user.Id.Value == member.UserId,
                 IsPrimaryOwner = company.IsPrimaryOwner(employeeId),
-                LockedRoles = [.. company.LockedRolesFor(employeeId)]
+                LockedRoles = [.. company.LockedRolesFor(employeeId)],
             };
         });
 
-        return new GetTeamResponse
-        {
-            Members = enrichedMembers.ToPagedResult(query.Pagination, members.TotalCount)
-        };
+        return new GetTeamResponse { Members = enrichedMembers.ToPagedResult(query.Pagination, members.TotalCount) };
     }
 }

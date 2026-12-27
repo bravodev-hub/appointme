@@ -16,9 +16,11 @@ public class BadHttpRequestExceptionHandlerTests
         var context = CreateContext();
         var handler = CreateHandler();
 
-        var handled = await handler.TryHandleAsync(context,
+        var handled = await handler.TryHandleAsync(
+            context,
             new BadHttpRequestException("Required parameter \"int Limit\" was not provided.", statusCode),
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         Assert.True(handled);
         Assert.Equal(statusCode, context.Response.StatusCode);
@@ -30,16 +32,22 @@ public class BadHttpRequestExceptionHandlerTests
         var context = CreateContext();
         var handler = CreateHandler();
 
-        await handler.TryHandleAsync(context,
+        await handler.TryHandleAsync(
+            context,
             new BadHttpRequestException("Failed to bind parameter \"int Limit\" from \"abc\"."),
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         context.Response.Body.Position = 0;
-        using var problem = await JsonDocument.ParseAsync(context.Response.Body,
-            cancellationToken: TestContext.Current.CancellationToken);
+        using var problem = await JsonDocument.ParseAsync(
+            context.Response.Body,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
         Assert.Equal(400, problem.RootElement.GetProperty("status").GetInt32());
-        Assert.Equal("Failed to bind parameter \"int Limit\" from \"abc\".",
-            problem.RootElement.GetProperty("detail").GetString());
+        Assert.Equal(
+            "Failed to bind parameter \"int Limit\" from \"abc\".",
+            problem.RootElement.GetProperty("detail").GetString()
+        );
     }
 
     [Fact]
@@ -48,8 +56,11 @@ public class BadHttpRequestExceptionHandlerTests
         var context = CreateContext();
         var handler = CreateHandler();
 
-        var handled = await handler.TryHandleAsync(context, new InvalidOperationException("boom"),
-            CancellationToken.None);
+        var handled = await handler.TryHandleAsync(
+            context,
+            new InvalidOperationException("boom"),
+            CancellationToken.None
+        );
 
         Assert.False(handled);
         Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
@@ -58,11 +69,7 @@ public class BadHttpRequestExceptionHandlerTests
     private static DefaultHttpContext CreateContext()
     {
         var services = new ServiceCollection().AddLogging().AddProblemDetails().BuildServiceProvider();
-        return new DefaultHttpContext
-        {
-            RequestServices = services,
-            Response = { Body = new MemoryStream() }
-        };
+        return new DefaultHttpContext { RequestServices = services, Response = { Body = new MemoryStream() } };
     }
 
     private static BadHttpRequestExceptionHandler CreateHandler()
@@ -70,6 +77,7 @@ public class BadHttpRequestExceptionHandlerTests
         var services = new ServiceCollection().AddLogging().AddProblemDetails().BuildServiceProvider();
         return new BadHttpRequestExceptionHandler(
             services.GetRequiredService<Microsoft.AspNetCore.Http.IProblemDetailsService>(),
-            NullLogger<BadHttpRequestExceptionHandler>.Instance);
+            NullLogger<BadHttpRequestExceptionHandler>.Instance
+        );
     }
 }

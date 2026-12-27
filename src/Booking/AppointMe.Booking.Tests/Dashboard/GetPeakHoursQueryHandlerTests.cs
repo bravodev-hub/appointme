@@ -15,11 +15,13 @@ public class GetPeakHoursQueryHandlerTests
         {
             Period = DateTimeOffsetPeriod.Create(
                 DateTimeOffset.Parse("2026-04-13T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime(),
-                DateTimeOffset.Parse("2026-05-11T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime()),
-            TimeZone = "Europe/London"
+                DateTimeOffset.Parse("2026-05-11T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
+            ),
+            TimeZone = "Europe/London",
         };
 
-        await Assert.ThrowsAsync<MissingPermissionException>(() => handler.HandleAsync(
-            query, new CompanyId(NewId()), new AnonymousPrincipal(), CancellationToken.None));
+        await Assert.ThrowsAsync<MissingPermissionException>(() =>
+            handler.HandleAsync(query, new CompanyId(NewId()), new AnonymousPrincipal(), CancellationToken.None)
+        );
     }
 }

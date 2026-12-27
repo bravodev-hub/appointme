@@ -12,7 +12,8 @@ public static class SharedModule
         {
             DapperTypeHandlerRegistration.Register();
 
-            services.AddOptions<FrontendOptions>()
+            services
+                .AddOptions<FrontendOptions>()
                 .BindConfiguration("Frontend")
                 .ValidateDataAnnotations()
                 .ValidateOnStart();

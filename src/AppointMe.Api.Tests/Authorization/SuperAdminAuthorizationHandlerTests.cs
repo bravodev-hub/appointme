@@ -16,7 +16,9 @@ public class SuperAdminAuthorizationHandlerTests
     {
         var httpContext = new DefaultHttpContext { User = user };
         var httpIdentityResolver = new HttpIdentityResolver(
-            new HttpContextAccessor { HttpContext = httpContext }, new StubUserIdentityRegistry());
+            new HttpContextAccessor { HttpContext = httpContext },
+            new StubUserIdentityRegistry()
+        );
 
         var handler = new SuperAdminAuthorizationHandler(httpIdentityResolver, Registry);
         var context = new AuthorizationHandlerContext([new SuperAdminRequirement()], user, resource: null);

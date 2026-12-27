@@ -7,8 +7,7 @@ namespace AppointMe.Crm.Customers.Database;
 
 public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
 {
-    private const string CustomersSqlTemplate =
-        """
+    private const string CustomersSqlTemplate = """
         SELECT
             [Id],
             [FirstName],
@@ -24,8 +23,11 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
         /**pagination**/
         """;
 
-    private async Task<CustomerDto?> GetById(CustomerId customerId, CompanyId companyId,
-        CancellationToken cancellationToken)
+    private async Task<CustomerDto?> GetById(
+        CustomerId customerId,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         var builder = new ExtSqlBuilder()
             .Where("[CompanyId] = @CompanyId", new { CompanyId = companyId.Value })
@@ -36,19 +38,27 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var record = await connection.QuerySingleOrDefaultAsync<CustomerRecord>(
-            new CommandDefinition(template.RawSql, template.Parameters, cancellationToken: cancellationToken));
+            new CommandDefinition(template.RawSql, template.Parameters, cancellationToken: cancellationToken)
+        );
         return record?.ToDto();
     }
 
-    public async Task<CustomerDto> LoadById(CustomerId customerId, CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task<CustomerDto> LoadById(
+        CustomerId customerId,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
-        return await GetById(customerId, companyId, cancellationToken) ??
-               throw new NotFoundException("customer", customerId.Value);
+        return await GetById(customerId, companyId, cancellationToken)
+            ?? throw new NotFoundException("customer", customerId.Value);
     }
 
-    public async Task<PagedResult<CustomerDto>> GetAll(string[] searchTokens, PaginationFilter pagination,
-        CompanyId companyId, CancellationToken cancellationToken)
+    public async Task<PagedResult<CustomerDto>> GetAll(
+        string[] searchTokens,
+        PaginationFilter pagination,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         var builder = new ExtSqlBuilder()
             .AddPagination(pagination)
@@ -59,13 +69,19 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
         var template = builder.AddTemplate(CustomersSqlTemplate);
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var (records, totalCount) = await connection
-            .QueryWithPaginationAsync<CustomerRecord>(template.RawSql, template.Parameters, cancellationToken);
+        var (records, totalCount) = await connection.QueryWithPaginationAsync<CustomerRecord>(
+            template.RawSql,
+            template.Parameters,
+            cancellationToken
+        );
         return records.Select(record => record.ToDto()).ToPagedResult(pagination, totalCount);
     }
 
-    public async Task<IReadOnlyList<DateTimeOffset>> GetRegistrationDates(DateTimeOffsetPeriod range,
-        CompanyId companyId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DateTimeOffset>> GetRegistrationDates(
+        DateTimeOffsetPeriod range,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var commandDefinition = new CommandDefinition(
@@ -78,12 +94,15 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
                 AND [IsDeleted] = 0
                 AND [RegistrationDate] >= @From
                 AND [RegistrationDate] < @To
-            """, new
+            """,
+            new
             {
                 CompanyId = companyId.Value,
                 From = range.Start,
-                To = range.End
-            }, cancellationToken: cancellationToken);
+                To = range.End,
+            },
+            cancellationToken: cancellationToken
+        );
         var results = await connection.QueryAsync<DateTimeOffset>(commandDefinition);
         return [.. results];
     }

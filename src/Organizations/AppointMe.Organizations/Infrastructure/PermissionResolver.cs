@@ -28,7 +28,8 @@ public sealed class PermissionResolver(PermissionRegistry registry, IOverrideCon
             var permission = registry.Get(permissionGroup.Key);
             var overridesByRole = permissionGroup.ToDictionary(
                 permissionOverride => permissionOverride.Role,
-                permissionOverride => permissionOverride.IsGranted);
+                permissionOverride => permissionOverride.IsGranted
+            );
 
             var votes = new List<PermissionVote>();
             foreach (var role in roles)

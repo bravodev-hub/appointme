@@ -8,8 +8,14 @@ public static class InviteEmployee
 {
     extension(EmployeeInvitation)
     {
-        public static EmployeeInvitation Create(CompanyId companyId, Email email, IEnumerable<Role> roles,
-            UserId invitedBy, DateTimeOffset now, bool canManageSystemRoles)
+        public static EmployeeInvitation Create(
+            CompanyId companyId,
+            Email email,
+            IEnumerable<Role> roles,
+            UserId invitedBy,
+            DateTimeOffset now,
+            bool canManageSystemRoles
+        )
         {
             var distinctRoles = roles.Distinct().ToList();
             if (distinctRoles.Count == 0)
@@ -24,7 +30,8 @@ public static class InviteEmployee
                 {
                     throw new ValidationException(
                         $"The {string.Join(", ", systemRoles.Select(role => role.Name))} role can only be assigned by an owner.",
-                        code: EmployeeErrorCodes.SystemRoleNotAssignable);
+                        code: EmployeeErrorCodes.SystemRoleNotAssignable
+                    );
                 }
             }
 

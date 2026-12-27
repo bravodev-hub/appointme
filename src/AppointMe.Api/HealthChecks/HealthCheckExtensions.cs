@@ -29,10 +29,12 @@ public static class HealthCheckExtensions
         public IEndpointRouteBuilder MapAppointMeHealthChecks()
         {
             endpoints.MapHealthChecks(ReadinessPath).AllowAnonymous();
-            endpoints.MapHealthChecks(LivenessPath, new HealthCheckOptions
-            {
-                Predicate = registration => registration.Tags.Contains(LiveTag)
-            }).AllowAnonymous();
+            endpoints
+                .MapHealthChecks(
+                    LivenessPath,
+                    new HealthCheckOptions { Predicate = registration => registration.Tags.Contains(LiveTag) }
+                )
+                .AllowAnonymous();
 
             return endpoints;
         }

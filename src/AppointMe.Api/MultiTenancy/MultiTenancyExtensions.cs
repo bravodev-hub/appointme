@@ -4,10 +4,11 @@ namespace AppointMe.Api.MultiTenancy;
 
 public static class MultiTenancyExtensions
 {
-    public static IServiceCollection AddAppointMeMultiTenancy(this IServiceCollection services,
-        Action<CompanyDetectionBuilder> configure)
+    public static IServiceCollection AddAppointMeMultiTenancy(
+        this IServiceCollection services,
+        Action<CompanyDetectionBuilder> configure
+    )
     {
-
         var builder = new CompanyDetectionBuilder(services);
         configure(builder);
 

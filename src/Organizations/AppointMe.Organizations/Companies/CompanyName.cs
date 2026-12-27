@@ -9,15 +9,16 @@ public static class CompanyNameFactory
 {
     extension(CompanyName)
     {
-        public static CompanyName Create(string value) => value switch
-        {
-            _ when string.IsNullOrWhiteSpace(value) =>
-                throw new ValidationException("Company name is required"),
+        public static CompanyName Create(string value) =>
+            value switch
+            {
+                _ when string.IsNullOrWhiteSpace(value) => throw new ValidationException("Company name is required"),
 
-            { Length: > CompanyName.MaxLength } =>
-                throw new ValidationException($"Company name must be {CompanyName.MaxLength} characters at max"),
+                { Length: > CompanyName.MaxLength } => throw new ValidationException(
+                    $"Company name must be {CompanyName.MaxLength} characters at max"
+                ),
 
-            _ => new CompanyName(value)
-        };
+                _ => new CompanyName(value),
+            };
     }
 }

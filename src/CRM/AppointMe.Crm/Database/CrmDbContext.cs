@@ -16,8 +16,11 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, IMessag
 
         modelBuilder.ApplyConfigurationsFromAssembly(ModuleAssembly.Instance);
 
-        modelBuilder.Entity<Customer>()
+        modelBuilder
+            .Entity<Customer>()
             .HasQueryFilter(CustomerFilters.SoftDelete, customer => !customer.IsDeleted)
-            .HasQueryFilter(CustomerFilters.CompanyId, customer => customer.CompanyId == messageContext.RequireCompanyId());
+            .HasQueryFilter(CustomerFilters.CompanyId, customer =>
+                customer.CompanyId == messageContext.RequireCompanyId()
+            );
     }
 }

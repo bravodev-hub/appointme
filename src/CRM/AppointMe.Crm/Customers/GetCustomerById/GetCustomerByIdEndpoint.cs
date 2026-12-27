@@ -1,4 +1,3 @@
-
 namespace AppointMe.Crm.Customers.GetCustomerById;
 
 internal sealed class GetCustomerByIdEndpoint : IEndpoint
@@ -8,8 +7,7 @@ internal sealed class GetCustomerByIdEndpoint : IEndpoint
         builder.MapGet("/customers/{id:guid}", GetCustomer).WithName(nameof(GetCustomer));
     }
 
-    private static async Task<CustomerDto> GetCustomer(Guid id, IMessageBus bus,
-        CancellationToken cancellationToken)
+    private static async Task<CustomerDto> GetCustomer(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
         return await bus.InvokeAsync<CustomerDto>(new GetCustomerByIdQuery(id), cancellationToken);
     }

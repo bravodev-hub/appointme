@@ -13,7 +13,7 @@ internal static class AppointmentDtoEnricher
                 ProviderName = providerName?.FullName,
                 ProviderInitials = providerName?.Initials,
                 AttendeeName = attendeeName?.FullName,
-                AttendeeInitials = attendeeName?.Initials
+                AttendeeInitials = attendeeName?.Initials,
             };
         }
     }

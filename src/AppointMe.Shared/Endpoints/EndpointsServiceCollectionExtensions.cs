@@ -9,11 +9,12 @@ public static class EndpointsServiceCollectionExtensions
     {
         public IServiceCollection AddEndpoints(Assembly assembly)
         {
-            return services.Scan(scan => scan
-                .FromAssemblies(assembly)
-                .AddClasses(classes => classes.AssignableTo<IEndpoint>(), false)
-                .AsImplementedInterfaces()
-                .WithTransientLifetime());
+            return services.Scan(scan =>
+                scan.FromAssemblies(assembly)
+                    .AddClasses(classes => classes.AssignableTo<IEndpoint>(), false)
+                    .AsImplementedInterfaces()
+                    .WithTransientLifetime()
+            );
         }
     }
 }

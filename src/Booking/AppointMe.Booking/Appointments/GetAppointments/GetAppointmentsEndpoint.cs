@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.Appointments.GetAppointments;
 
 internal sealed class GetAppointmentsEndpoint : IEndpoint
@@ -9,7 +8,10 @@ internal sealed class GetAppointmentsEndpoint : IEndpoint
     }
 
     private static async Task<IReadOnlyList<AppointmentDto>> GetAppointments(
-        [AsParameters] GetAppointmentsRequest request, IMessageBus bus, CancellationToken cancellationToken)
+        [AsParameters] GetAppointmentsRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         return await bus.InvokeAsync<IReadOnlyList<AppointmentDto>>(request.ToQuery(), cancellationToken);
     }

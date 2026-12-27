@@ -8,7 +8,8 @@ internal sealed class SignupEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapPost("/signup", Signup)
+        builder
+            .MapPost("/signup", Signup)
             .WithName(nameof(Signup))
             .WithoutCompany()
             .AllowAnonymous()
@@ -16,14 +17,13 @@ internal sealed class SignupEndpoint : IEndpoint
             .RequireRateLimiting(SignupRateLimit.Policy);
     }
 
-    private static async Task<Ok> Signup([FromBody] SignupRequest request, IMessageBus bus,
-        CancellationToken cancellationToken)
+    private static async Task<Ok> Signup(
+        [FromBody] SignupRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
-        await bus.InvokeAsync(new SignupCommand
-        {
-            Name = request.Name,
-            Email = request.Email
-        }, cancellationToken);
+        await bus.InvokeAsync(new SignupCommand { Name = request.Name, Email = request.Email }, cancellationToken);
         return TypedResults.Ok();
     }
 }

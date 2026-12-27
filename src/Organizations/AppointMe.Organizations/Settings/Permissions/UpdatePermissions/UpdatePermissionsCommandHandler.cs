@@ -6,8 +6,13 @@ namespace AppointMe.Organizations.Settings.Permissions.UpdatePermissions;
 
 public sealed class UpdatePermissionsCommandHandler(PermissionRegistry registry, OrganizationsDbContext dbContext)
 {
-    public async Task HandleAsync(UpdatePermissionsCommand command, CompanyId companyId,
-        Principal principal, Identity identity, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        UpdatePermissionsCommand command,
+        CompanyId companyId,
+        Principal principal,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(PermissionPermissions.Manage);
 

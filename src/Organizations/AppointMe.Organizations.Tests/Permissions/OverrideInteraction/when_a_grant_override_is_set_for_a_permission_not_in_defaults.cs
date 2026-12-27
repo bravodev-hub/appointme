@@ -6,9 +6,7 @@ public class when_a_grant_override_is_set_for_a_permission_not_in_defaults : beh
     protected override IReadOnlySet<Role> Roles => new HashSet<Role> { Role.Staff };
 
     protected override IEnumerable<RolePermissionOverride> Overrides =>
-    [
-        Create.Override.WithRole(Role.Staff).WithPermission(Write).Build()
-    ];
+        [Create.Override.WithRole(Role.Staff).WithPermission(Write).Build()];
 
     [Fact]
     public void should_add_the_permission() => Assert.Equivalent(new[] { Write }, Result, strict: true);

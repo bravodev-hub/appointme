@@ -8,8 +8,11 @@ internal sealed partial class ValidationExceptionHandler(
     ILogger<ValidationExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         if (exception is not ValidationException validationException)
         {
@@ -28,8 +31,8 @@ internal sealed partial class ValidationExceptionHandler(
                 Title = "Validation Error",
                 Detail = validationException.UserMessage,
                 Status = StatusCodes.Status400BadRequest,
-                Code = validationException.Code
-            }
+                Code = validationException.Code,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

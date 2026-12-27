@@ -17,7 +17,7 @@ public static class GetAppointmentsRequestExtensions
         {
             return new GetAppointmentsQuery
             {
-                Period = DateTimeOffsetPeriod.Create(request.From, request.To, MaxRange)
+                Period = DateTimeOffsetPeriod.Create(request.From, request.To, MaxRange),
             };
         }
     }

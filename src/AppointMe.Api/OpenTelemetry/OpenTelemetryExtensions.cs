@@ -31,25 +31,24 @@ internal static class OpenTelemetryExtensions
                 {
                     tracing
                         .AddAspNetCoreInstrumentation(options =>
-                            options.Filter = context => !HealthCheckExtensions.IsHealthCheckPath(context.Request.Path))
+                            options.Filter = context => !HealthCheckExtensions.IsHealthCheckPath(context.Request.Path)
+                        )
                         .AddHttpClientInstrumentation()
-                        .AddSqlClientInstrumentation(options => { options.RecordException = true; })
+                        .AddSqlClientInstrumentation(options =>
+                        {
+                            options.RecordException = true;
+                        })
                         .AddSource("Wolverine");
                 })
                 .WithMetrics(metrics =>
                 {
-                    metrics
-                        .AddAspNetCoreInstrumentation()
-                        .AddHttpClientInstrumentation()
-                        .AddMeter("Wolverine*");
+                    metrics.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddMeter("Wolverine*");
                 })
-                .WithLogging(
-                    configureBuilder: null,
-                    configureOptions: options =>
-                    {
-                        options.IncludeFormattedMessage = true;
-                        options.IncludeScopes = true;
-                    });
+                .WithLogging(configureBuilder: null, configureOptions: options =>
+                {
+                    options.IncludeFormattedMessage = true;
+                    options.IncludeScopes = true;
+                });
 
             if (!string.IsNullOrWhiteSpace(configuration[OtlpEndpointKey]))
             {

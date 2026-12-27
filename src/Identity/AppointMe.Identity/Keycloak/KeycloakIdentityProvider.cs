@@ -14,8 +14,12 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
     private const string RequiredActionVerifyEmail = "VERIFY_EMAIL";
     private const string RequiredActionUpdatePassword = "UPDATE_PASSWORD";
 
-    public async Task<bool> TryCreateUserWithPasswordSetup(string email, PersonName? name, string redirectUri,
-        CancellationToken cancellationToken)
+    public async Task<bool> TryCreateUserWithPasswordSetup(
+        string email,
+        PersonName? name,
+        string redirectUri,
+        CancellationToken cancellationToken
+    )
     {
         var options = adminOptions.Value;
         using var httpClient = CreateHttpClient(options);
@@ -24,16 +28,20 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
         ApiResponse<object?> response;
         try
         {
-            response = await usersApi.PostUsersWithHttpInfoAsync(options.Realm, new UserRepresentation
-            {
-                Username = email,
-                Email = email,
-                FirstName = name?.FirstName,
-                LastName = name?.LastName,
-                EmailVerified = false,
-                Enabled = true,
-                RequiredActions = [RequiredActionVerifyEmail, RequiredActionUpdatePassword]
-            }, cancellationToken);
+            response = await usersApi.PostUsersWithHttpInfoAsync(
+                options.Realm,
+                new UserRepresentation
+                {
+                    Username = email,
+                    Email = email,
+                    FirstName = name?.FirstName,
+                    LastName = name?.LastName,
+                    EmailVerified = false,
+                    Enabled = true,
+                    RequiredActions = [RequiredActionVerifyEmail, RequiredActionUpdatePassword],
+                },
+                cancellationToken
+            );
         }
         catch (ApiException ex) when (ex.ErrorCode == 409)
         {
@@ -60,10 +68,14 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
         using var httpClient = CreateHttpClient(options);
         using var usersApi = ApiClientFactory.Create<UsersApi>(httpClient);
 
-        var users = await usersApi.GetUsersAsync(options.Realm, email: email, exact: true,
-            cancellationToken: cancellationToken);
+        var users = await usersApi.GetUsersAsync(
+            options.Realm,
+            email: email,
+            exact: true,
+            cancellationToken: cancellationToken
+        );
         var user = users.FirstOrDefault()
-                   ?? throw new InvalidOperationException($"No Keycloak user found for email '{email}'.");
+            ?? throw new InvalidOperationException($"No Keycloak user found for email '{email}'.");
 
         await usersApi.PutUsersSendVerifyEmailByUserIdAsync(
             options.Realm,
@@ -77,13 +89,15 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
 
     private static AuthenticationHttpClient CreateHttpClient(KeycloakAdminOptions options)
     {
-        return AuthenticationHttpClientFactory.Create(new ClientCredentialsFlow
-        {
-            KeycloakUrl = options.BaseUrl,
-            Realm = options.Realm,
-            ClientId = options.ClientId,
-            ClientSecret = options.ClientSecret
-        });
+        return AuthenticationHttpClientFactory.Create(
+            new ClientCredentialsFlow
+            {
+                KeycloakUrl = options.BaseUrl,
+                Realm = options.Realm,
+                ClientId = options.ClientId,
+                ClientSecret = options.ClientSecret,
+            }
+        );
     }
 }
 
@@ -94,8 +108,7 @@ file static class ApiResponseExtensions
         public string ExtractUserIdFromLocation()
         {
             var location = response.Headers["Location"].FirstOrDefault();
-            return location?.Split('/').LastOrDefault()
-                   ?? throw new InvalidOperationException("Failed to get user id");
+            return location?.Split('/').LastOrDefault() ?? throw new InvalidOperationException("Failed to get user id");
         }
     }
 }

@@ -446,6 +446,16 @@ fi
 
 fi
 
+# --- format the generated solution -----------------------------------------
+# The generated README asks for this before the first commit, because the new name
+# changes line lengths. The build and the tests below run on the formatted code.
+echo "== formatting generated solution =="
+if (cd "$GEN_DIR" && dotnet tool restore && dotnet csharpier format . && dotnet csharpier check .); then
+  pass "generated solution can be formatted"
+else
+  fail "generated solution can't be formatted"
+fi
+
 # --- build and test the generated solution ---------------------------------
 # Restore is split from build (`dotnet restore` then `dotnet build --no-restore`),
 # the same split devtest.yml already uses for the main solution (its own

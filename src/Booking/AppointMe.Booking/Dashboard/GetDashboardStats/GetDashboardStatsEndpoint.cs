@@ -8,7 +8,10 @@ internal sealed class GetDashboardStatsEndpoint : IEndpoint
     }
 
     private static async Task<GetDashboardStatsResponse> GetDashboardStats(
-        [AsParameters] GetDashboardStatsRequest request, IMessageBus bus, CancellationToken cancellationToken)
+        [AsParameters] GetDashboardStatsRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         return await bus.InvokeAsync<GetDashboardStatsResponse>(request.ToQuery(), cancellationToken);
     }

@@ -11,14 +11,14 @@ public static class HandlerChainExtensions
         {
             return chain.Handlers.Any(handler =>
                 HasParameter(handler.Method.GetParameters())
-                || HasParameter(handler.HandlerType.GetConstructors()
-                    .SelectMany(constructor => constructor.GetParameters()))
+                || HasParameter(
+                    handler.HandlerType.GetConstructors().SelectMany(constructor => constructor.GetParameters())
+                )
             );
 
             bool HasParameter(IEnumerable<ParameterInfo> parameters)
             {
-                return parameters.Any(parameterInfo =>
-                    parameterInfo.ParameterType == typeof(T));
+                return parameters.Any(parameterInfo => parameterInfo.ParameterType == typeof(T));
             }
         }
     }

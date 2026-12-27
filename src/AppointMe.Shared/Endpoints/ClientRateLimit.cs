@@ -15,7 +15,10 @@ public sealed record ClientRateLimit(int Permits, TimeSpan Window)
     /// </summary>
     public static RateLimitPartition<string> Partition(HttpContext context) =>
         context.GetEndpoint() is { } endpoint && endpoint.Metadata.GetMetadata<ClientRateLimit>() is { } limit
-            ? RateLimitPartitions.FixedWindow($"{endpoint.DisplayName} {RateLimitPartitions.ClientKey(context)}",
-                limit.Permits, limit.Window)
+            ? RateLimitPartitions.FixedWindow(
+                $"{endpoint.DisplayName} {RateLimitPartitions.ClientKey(context)}",
+                limit.Permits,
+                limit.Window
+            )
             : RateLimitPartition.GetNoLimiter(string.Empty);
 }

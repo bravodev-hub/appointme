@@ -25,7 +25,9 @@ public class PrincipalBehaviorTests
     [Fact]
     public async Task should_refuse_a_caller_without_access_to_the_company()
     {
-        await Assert.ThrowsAsync<AccessDeniedException>(() => Load(new ResolvedCompany(Company), new AnonymousPrincipal()));
+        await Assert.ThrowsAsync<AccessDeniedException>(() =>
+            Load(new ResolvedCompany(Company), new AnonymousPrincipal())
+        );
     }
 
     [Fact]
@@ -41,12 +43,19 @@ public class PrincipalBehaviorTests
     }
 
     private static Task<Principal> Load(CompanyResolution company, Principal caller) =>
-        PrincipalBehavior.LoadAsync(company, new AnonymousIdentity(), new StubPrincipalResolver(caller),
-            CancellationToken.None);
+        PrincipalBehavior.LoadAsync(
+            company,
+            new AnonymousIdentity(),
+            new StubPrincipalResolver(caller),
+            CancellationToken.None
+        );
 
     private sealed class StubPrincipalResolver(Principal caller) : IPrincipalResolver
     {
-        public ValueTask<Principal> Resolve(CompanyResolution company, Identity identity,
-            CancellationToken cancellationToken) => ValueTask.FromResult(caller);
+        public ValueTask<Principal> Resolve(
+            CompanyResolution company,
+            Identity identity,
+            CancellationToken cancellationToken
+        ) => ValueTask.FromResult(caller);
     }
 }

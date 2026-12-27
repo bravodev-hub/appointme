@@ -6,10 +6,7 @@ namespace AppointMe.Api.Hangfire;
 
 internal sealed class HangfireRecurringJobScheduler(IRecurringJobManager manager) : IRecurringJobScheduler
 {
-    public void AddOrUpdate<TJob>(
-        string jobId,
-        Expression<Func<TJob, Task>> methodCall,
-        string cronExpression)
+    public void AddOrUpdate<TJob>(string jobId, Expression<Func<TJob, Task>> methodCall, string cronExpression)
     {
         manager.AddOrUpdate(jobId, methodCall, cronExpression);
     }

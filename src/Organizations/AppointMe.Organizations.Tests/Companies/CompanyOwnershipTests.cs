@@ -6,15 +6,16 @@ namespace AppointMe.Organizations.Tests.Companies;
 
 public class CompanyOwnershipTests
 {
-    private static Company CompanyWithPrimaryOwner(EmployeeId primaryOwnerId) => new()
-    {
-        Id = new CompanyId(Guid.NewGuid()),
-        Name = new CompanyName("Acme"),
-        TimeZone = TimeZoneInfo.Utc,
-        RegisteredBy = new UserId(Guid.NewGuid()),
-        RegistrationDate = DateTimeOffset.UnixEpoch,
-        PrimaryOwnerEmployeeId = primaryOwnerId,
-    };
+    private static Company CompanyWithPrimaryOwner(EmployeeId primaryOwnerId) =>
+        new()
+        {
+            Id = new CompanyId(Guid.NewGuid()),
+            Name = new CompanyName("Acme"),
+            TimeZone = TimeZoneInfo.Utc,
+            RegisteredBy = new UserId(Guid.NewGuid()),
+            RegistrationDate = DateTimeOffset.UnixEpoch,
+            PrimaryOwnerEmployeeId = primaryOwnerId,
+        };
 
     [Fact]
     public void should_lock_owner_role_for_the_primary_owner()

@@ -6,8 +6,10 @@ namespace AppointMe.Booking.Tests.Appointments.ScheduleAppointment;
 
 public class ScheduleAppointmentTests
 {
-    private static readonly DateTimeOffset Anchor =
-        DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo);
+    private static readonly DateTimeOffset Anchor = DateTimeOffset.Parse(
+        "5 Oct 2025 12:00Z",
+        DateTimeFormatInfo.InvariantInfo
+    );
 
     [Fact]
     public void should_schedule_appointment_with_initial_state_and_raise_event()
@@ -48,7 +50,14 @@ public class ScheduleAppointmentTests
         var attendeeId = new AttendeeId(NewId());
         var period = DateTimeOffsetPeriod.Create(Anchor, Anchor.AddHours(1));
 
-        var appointment = Appointment.Schedule(companyId, providerId, attendeeId, period, notes: null, scheduledAt: Anchor);
+        var appointment = Appointment.Schedule(
+            companyId,
+            providerId,
+            attendeeId,
+            period,
+            notes: null,
+            scheduledAt: Anchor
+        );
 
         Assert.Null(appointment.Notes);
 

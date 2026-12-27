@@ -15,5 +15,4 @@ public class KeycloakAdminOptions
 
     [Required]
     public required string ClientSecret { get; init; }
-
 }

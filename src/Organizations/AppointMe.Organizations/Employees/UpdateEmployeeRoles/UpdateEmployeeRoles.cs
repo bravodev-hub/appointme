@@ -7,8 +7,12 @@ public static class UpdateEmployeeRoles
 {
     extension(Employee employee)
     {
-        public void UpdateRoles(IReadOnlySet<Role> roles, IReadOnlySet<Role> lockedRoles, bool canManageSystemRoles,
-            UserId? changedBy)
+        public void UpdateRoles(
+            IReadOnlySet<Role> roles,
+            IReadOnlySet<Role> lockedRoles,
+            bool canManageSystemRoles,
+            UserId? changedBy
+        )
         {
             if (changedBy == employee.UserId && !canManageSystemRoles)
             {
@@ -24,12 +28,14 @@ public static class UpdateEmployeeRoles
             if (removed.Length > 0)
             {
                 throw new ValidationException(
-                    $"The {string.Join(", ", removed.Select(role => role.Name))} role cannot be removed from this member.");
+                    $"The {string.Join(", ", removed.Select(role => role.Name))} role cannot be removed from this member."
+                );
             }
 
             if (!canManageSystemRoles)
             {
-                var changedSystemRoles = roles.Concat(employee.Roles)
+                var changedSystemRoles = roles
+                    .Concat(employee.Roles)
                     .Where(role => role is SystemRole)
                     .Where(role => roles.Contains(role) != employee.Roles.Contains(role))
                     .ToArray();
@@ -37,17 +43,21 @@ public static class UpdateEmployeeRoles
                 {
                     throw new ValidationException(
                         $"The {string.Join(", ", changedSystemRoles.Select(role => role.Name))} role can only be assigned or removed by an owner.",
-                        code: EmployeeErrorCodes.SystemRoleNotAssignable);
+                        code: EmployeeErrorCodes.SystemRoleNotAssignable
+                    );
                 }
             }
 
             employee.Roles = [.. roles];
-            employee.Raise(new EmployeeRolesUpdated(
-                employee.Id.Value,
-                employee.CompanyId.Value,
-                employee.Name.FirstName,
-                employee.Name.LastName,
-                [.. employee.Roles]));
+            employee.Raise(
+                new EmployeeRolesUpdated(
+                    employee.Id.Value,
+                    employee.CompanyId.Value,
+                    employee.Name.FirstName,
+                    employee.Name.LastName,
+                    [.. employee.Roles]
+                )
+            );
         }
     }
 }

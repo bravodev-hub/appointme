@@ -32,7 +32,8 @@ public static class HostBuilderExtensions
             {
                 options.PersistMessagesWithSqlServer(
                     configuration.GetConnectionString("AppointMeSql")
-                    ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found"));
+                        ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found")
+                );
 
                 options.Durability.DurabilityAgentEnabled = !isCodegen;
 
@@ -81,10 +82,14 @@ public static class HostBuilderExtensions
                 // the collisions that remain when several nodes share the queue, and two events that start
                 // the same saga at once: the second one can't insert it, but finds it on the retry.
                 options.LocalQueueFor<AttendeeProjected>().Sequential();
-                options.OnException<SagaConcurrencyException>()
+                options
+                    .OnException<SagaConcurrencyException>()
                     .Or<SqlException>(exception => exception.Number == DuplicateKey)
-                    .RetryWithCooldown(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(250),
-                        TimeSpan.FromSeconds(1));
+                    .RetryWithCooldown(
+                        TimeSpan.FromMilliseconds(50),
+                        TimeSpan.FromMilliseconds(250),
+                        TimeSpan.FromSeconds(1)
+                    );
 
                 switch (transport)
                 {
@@ -93,13 +98,15 @@ public static class HostBuilderExtensions
                         break;
                     case "AzureServiceBus":
                         var serviceBusConnection = configuration.GetConnectionString("AppointMeMessaging")
-                                                   ?? throw new InvalidOperationException(
-                                                       "Connection string 'AppointMeMessaging' is required when Wolverine:Transport=AzureServiceBus.");
+                            ?? throw new InvalidOperationException(
+                                "Connection string 'AppointMeMessaging' is required when Wolverine:Transport=AzureServiceBus."
+                            );
                         options.UseAzureServiceBus(serviceBusConnection).AutoProvision();
                         break;
                     default:
                         throw new InvalidOperationException(
-                            $"Unknown Wolverine:Transport '{transport}'. Expected 'SqlDurable' or 'AzureServiceBus'.");
+                            $"Unknown Wolverine:Transport '{transport}'. Expected 'SqlDurable' or 'AzureServiceBus'."
+                        );
                 }
             });
         }

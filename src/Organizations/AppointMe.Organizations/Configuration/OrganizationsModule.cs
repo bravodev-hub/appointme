@@ -28,19 +28,26 @@ public static class OrganizationsModule
         public IServiceCollection AddOrganizationsModule()
         {
             return services
-                .AddDbContext<OrganizationsDbContext>((serviceProvider, options) =>
-                {
-                    options.UseSqlServer(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
-                        builder =>
-                        {
-                            builder.MigrationsHistoryTable("__EFMigrationsHistory",
-                                OrganizationsDbContext.DefaultSchema);
-                        });
-                })
+                .AddDbContext<OrganizationsDbContext>(
+                    (serviceProvider, options) =>
+                    {
+                        options.UseSqlServer(
+                            serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
+                            builder =>
+                            {
+                                builder.MigrationsHistoryTable(
+                                    "__EFMigrationsHistory",
+                                    OrganizationsDbContext.DefaultSchema
+                                );
+                            }
+                        );
+                    }
+                )
                 .AddDatabaseMigration<OrganizationsDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)
-                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
-                    new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
+                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider => new SqlConnectionFactory(
+                    serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql
+                ))
                 .AddScoped<TeamRepository>()
                 .AddScoped<MemberPrincipalFactory>()
                 .AddScoped<IPrincipalResolver, PrincipalResolver>()

@@ -14,7 +14,8 @@ internal sealed class DatabaseMigrationOptions
 
     public IReadOnlyList<Type> ContextTypes => _ordered;
 
-    public void Register<TContext>() where TContext : DbContext
+    public void Register<TContext>()
+        where TContext : DbContext
     {
         if (_seen.Add(typeof(TContext)))
         {
@@ -26,7 +27,8 @@ internal sealed class DatabaseMigrationOptions
 internal sealed partial class DatabaseMigrator(
     IServiceScopeFactory scopeFactory,
     IOptions<DatabaseMigrationOptions> options,
-    ILogger<DatabaseMigrator> logger)
+    ILogger<DatabaseMigrator> logger
+)
 {
     public async Task Migrate(CancellationToken cancellationToken)
     {
@@ -38,8 +40,11 @@ internal sealed partial class DatabaseMigrator(
         }
     }
 
-    private async Task MigrateContext(IServiceProvider serviceProvider, Type contextType,
-        CancellationToken cancellationToken)
+    private async Task MigrateContext(
+        IServiceProvider serviceProvider,
+        Type contextType,
+        CancellationToken cancellationToken
+    )
     {
         var context = (DbContext)serviceProvider.GetRequiredService(contextType);
 
@@ -61,10 +66,14 @@ public static class DatabaseMigrationsExtensions
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddDatabaseMigration<TContext>() where TContext : DbContext
+        public IServiceCollection AddDatabaseMigration<TContext>()
+            where TContext : DbContext
         {
             services.TryAddSingleton<DatabaseMigrator>();
-            services.Configure<DatabaseMigrationOptions>(options => { options.Register<TContext>(); });
+            services.Configure<DatabaseMigrationOptions>(options =>
+            {
+                options.Register<TContext>();
+            });
 
             return services;
         }

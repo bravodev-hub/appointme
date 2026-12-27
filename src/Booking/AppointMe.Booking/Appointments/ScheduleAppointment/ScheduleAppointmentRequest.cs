@@ -21,7 +21,7 @@ public static class ScheduleAppointmentRequestExtensions
                 AttendeeId = request.AttendeeId,
                 Start = request.Start,
                 End = request.End,
-                Notes = request.Notes
+                Notes = request.Notes,
             };
         }
     }

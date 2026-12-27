@@ -10,12 +10,15 @@ public static class StatsBucketing
         {
             StatsBucket.Week => date.AddDays(-(((int)date.DayOfWeek + 6) % 7)),
             StatsBucket.Month => new DateOnly(date.Year, date.Month, 1),
-            _ => date
+            _ => date,
         };
     }
 
-    public static IEnumerable<DateOnly> EnumerateBucketStarts(DateTimeOffsetPeriod period, StatsBucket bucket,
-        TimeZoneInfo timeZone)
+    public static IEnumerable<DateOnly> EnumerateBucketStarts(
+        DateTimeOffsetPeriod period,
+        StatsBucket bucket,
+        TimeZoneInfo timeZone
+    )
     {
         var first = BucketStartFor(period.Start, bucket, timeZone);
         var last = BucketStartFor(period.End.AddTicks(-1), bucket, timeZone);
@@ -41,10 +44,11 @@ public static class StatsBucketing
         return count;
     }
 
-    private static DateOnly Advance(DateOnly bucketStart, StatsBucket bucket) => bucket switch
-    {
-        StatsBucket.Week => bucketStart.AddDays(7),
-        StatsBucket.Month => bucketStart.AddMonths(1),
-        _ => bucketStart.AddDays(1)
-    };
+    private static DateOnly Advance(DateOnly bucketStart, StatsBucket bucket) =>
+        bucket switch
+        {
+            StatsBucket.Week => bucketStart.AddDays(7),
+            StatsBucket.Month => bucketStart.AddMonths(1),
+            _ => bucketStart.AddDays(1),
+        };
 }

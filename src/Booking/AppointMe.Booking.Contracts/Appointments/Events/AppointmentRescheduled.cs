@@ -7,4 +7,5 @@ public sealed record AppointmentRescheduled(
     Guid CompanyId,
     Guid ProviderId,
     DateTimeOffset Start,
-    DateTimeOffset End) : IDomainEvent;
+    DateTimeOffset End
+) : IDomainEvent;

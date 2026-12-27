@@ -12,20 +12,24 @@ public sealed class RolePermissionOverridesCache(OrganizationsDbContext dbContex
         LocalCacheExpiration = TimeSpan.FromMinutes(5),
     };
 
-    public ValueTask<IReadOnlyList<RolePermissionOverride>> GetAsync(CompanyId companyId,
-        CancellationToken cancellationToken)
+    public ValueTask<IReadOnlyList<RolePermissionOverride>> GetAsync(
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         return cache.GetOrCreateAsync(
             KeyFor(companyId),
             (dbContext, companyId),
-            static async (state, ct) => (IReadOnlyList<RolePermissionOverride>)await state.dbContext
-                .RolePermissionOverrides
-                .IgnoreQueryFilters()
-                .AsNoTracking()
-                .Where(permissionOverride => permissionOverride.CompanyId == state.companyId)
-                .ToListAsync(ct),
+            static async (state, ct) =>
+                (IReadOnlyList<RolePermissionOverride>)
+                    await state
+                        .dbContext.RolePermissionOverrides.IgnoreQueryFilters()
+                        .AsNoTracking()
+                        .Where(permissionOverride => permissionOverride.CompanyId == state.companyId)
+                        .ToListAsync(ct),
             Options,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken
+        );
     }
 
     public ValueTask InvalidateAsync(CompanyId companyId, CancellationToken cancellationToken = default)

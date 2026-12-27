@@ -7,10 +7,14 @@ namespace AppointMe.Crm.Customers.SeedDemoCustomers;
 public sealed partial class SeedDemoCustomersCommandHandler(
     CrmDbContext dbContext,
     SeedDemoCustomers seeder,
-    ILogger<SeedDemoCustomersCommandHandler> logger)
+    ILogger<SeedDemoCustomersCommandHandler> logger
+)
 {
-    public async Task HandleAsync(SeedDemoCustomersCommand command, CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        SeedDemoCustomersCommand command,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         if (await dbContext.Customers.AnyAsync(cancellationToken))
         {

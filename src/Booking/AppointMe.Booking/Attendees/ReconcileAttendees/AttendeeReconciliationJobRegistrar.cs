@@ -9,9 +9,6 @@ internal sealed class AttendeeReconciliationJobRegistrar : IRecurringJobRegistra
 
     public void Register(IRecurringJobScheduler scheduler)
     {
-        scheduler.AddOrUpdate<AttendeeReconciliationJob>(
-            JobId,
-            job => job.Run(CancellationToken.None),
-            CronExpression);
+        scheduler.AddOrUpdate<AttendeeReconciliationJob>(JobId, job => job.Run(CancellationToken.None), CronExpression);
     }
 }

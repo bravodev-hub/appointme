@@ -4,7 +4,10 @@ using AppointMe.Organizations.Contracts.Employees.Events;
 
 namespace AppointMe.Booking.ServiceProviders.ReconcileServiceProviders;
 
-public sealed class EmployeeRolesUpdatedEventHandler(BookingDbContext dbContext, ServiceProviderSynchronizer synchronizer)
+public sealed class EmployeeRolesUpdatedEventHandler(
+    BookingDbContext dbContext,
+    ServiceProviderSynchronizer synchronizer
+)
 {
     public async Task HandleAsync(EmployeeRolesUpdated @event, CancellationToken cancellationToken)
     {
@@ -13,7 +16,8 @@ public sealed class EmployeeRolesUpdatedEventHandler(BookingDbContext dbContext,
             CompanyId: new CompanyId(@event.CompanyId),
             FirstName: @event.FirstName,
             LastName: @event.LastName,
-            Roles: @event.Roles);
+            Roles: @event.Roles
+        );
 
         await synchronizer.Apply(new ServiceProviderId(snapshot.EmployeeId), snapshot, cancellationToken);
 

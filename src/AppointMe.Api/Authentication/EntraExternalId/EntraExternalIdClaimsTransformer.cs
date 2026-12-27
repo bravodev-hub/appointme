@@ -40,8 +40,8 @@ public sealed class EntraExternalIdClaimsTransformer : IClaimsTransformation
         }
 
         var name = identity.FindFirst("name")?.Value
-                   ?? identity.ComposeName()
-                   ?? identity.FindFirst("preferred_username")?.Value;
+            ?? identity.ComposeName()
+            ?? identity.FindFirst("preferred_username")?.Value;
 
         if (name is not null)
         {

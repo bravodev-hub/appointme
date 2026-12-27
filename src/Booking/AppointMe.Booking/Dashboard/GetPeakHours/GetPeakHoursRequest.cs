@@ -16,7 +16,7 @@ public static class GetPeakHoursRequestExtensions
             return new GetPeakHoursQuery
             {
                 Period = DateTimeOffsetPeriod.Create(request.From, request.To),
-                TimeZone = request.TimeZone
+                TimeZone = request.TimeZone,
             };
         }
     }

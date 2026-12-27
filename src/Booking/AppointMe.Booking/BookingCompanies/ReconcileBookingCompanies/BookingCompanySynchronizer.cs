@@ -11,6 +11,7 @@ public sealed class BookingCompanySynchronizer(BookingDbContext dbContext)
             id: new CompanyId(snapshot.CompanyId),
             name: snapshot.Name,
             timeZone: TimeZoneInfo.Create(snapshot.TimeZone),
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken
+        );
     }
 }

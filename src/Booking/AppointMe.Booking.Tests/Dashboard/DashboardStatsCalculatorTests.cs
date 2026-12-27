@@ -12,14 +12,16 @@ public class DashboardStatsCalculatorTests
     private static DateTimeOffsetPeriod Period(string startUtc, string endUtc) =>
         DateTimeOffsetPeriod.Create(
             DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime(),
-            DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime());
+            DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
+        );
 
     private static DashboardAppointmentRow NewRow(
         string startUtc,
         int durationMinutes = 30,
         AppointmentStatus status = AppointmentStatus.Scheduled,
         Guid? providerId = null,
-        bool hasPrior = false)
+        bool hasPrior = false
+    )
     {
         var start = DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime();
         return new DashboardAppointmentRow
@@ -29,12 +31,17 @@ public class DashboardStatsCalculatorTests
             Status = status,
             ProviderId = providerId ?? NewId(),
             AttendeeId = NewId(),
-            HasPriorAppointment = hasPrior
+            HasPriorAppointment = hasPrior,
         };
     }
 
     private static ServiceProviderDto NewProvider(string firstName = "Isla", string? lastName = "Morgan") =>
-        new() { Id = NewId(), FirstName = firstName, LastName = lastName };
+        new()
+        {
+            Id = NewId(),
+            FirstName = firstName,
+            LastName = lastName,
+        };
 
     [Fact]
     public void should_count_scheduled_appointments_and_exclude_cancelled()
@@ -44,12 +51,18 @@ public class DashboardStatsCalculatorTests
         {
             NewRow("2026-05-04T09:00Z"),
             NewRow("2026-05-04T10:00Z"),
-            NewRow("2026-05-04T11:00Z", status: AppointmentStatus.Cancelled)
+            NewRow("2026-05-04T11:00Z", status: AppointmentStatus.Cancelled),
         };
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, compareRows: null, providers: [NewProvider()],
-            period, comparePeriod: null, StatsBucket.Day, Utc);
+            rows,
+            compareRows: null,
+            providers: [NewProvider()],
+            period,
+            comparePeriod: null,
+            StatsBucket.Day,
+            Utc
+        );
 
         Assert.Equal(2, result.Appointments);
         Assert.Equal(1, Assert.Single(result.TrendBuckets).Cancellations);
@@ -61,14 +74,17 @@ public class DashboardStatsCalculatorTests
     {
         // 22:30Z is 23:30 BST (same day); 23:30Z is 00:30 BST next day.
         var period = Period("2026-05-03T23:00Z", "2026-05-05T23:00Z"); // May 4–5 in London
-        var rows = new[]
-        {
-            NewRow("2026-05-04T22:30Z"),
-            NewRow("2026-05-04T23:30Z")
-        };
+        var rows = new[] { NewRow("2026-05-04T22:30Z"), NewRow("2026-05-04T23:30Z") };
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, null, [NewProvider()], period, null, StatsBucket.Day, London);
+            rows,
+            null,
+            [NewProvider()],
+            period,
+            null,
+            StatsBucket.Day,
+            London
+        );
 
         Assert.Equal(2, result.TrendBuckets.Count);
         Assert.Equal(new DateOnly(2026, 5, 4), result.TrendBuckets[0].BucketStart);
@@ -84,7 +100,14 @@ public class DashboardStatsCalculatorTests
         var rows = new[] { NewRow("2026-05-10T10:00Z") }; // Sunday of week starting Mon May 4
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, null, [NewProvider()], period, null, StatsBucket.Week, Utc);
+            rows,
+            null,
+            [NewProvider()],
+            period,
+            null,
+            StatsBucket.Week,
+            Utc
+        );
 
         Assert.Equal(2, result.TrendBuckets.Count);
         Assert.Equal(new DateOnly(2026, 5, 4), result.TrendBuckets[0].BucketStart);
@@ -100,7 +123,14 @@ public class DashboardStatsCalculatorTests
         var rows = new[] { NewRow("2026-05-06T10:00Z") };
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, null, [NewProvider()], period, null, StatsBucket.Day, Utc);
+            rows,
+            null,
+            [NewProvider()],
+            period,
+            null,
+            StatsBucket.Day,
+            Utc
+        );
 
         Assert.Equal(7, result.TrendBuckets.Count);
         Assert.Equal(1, result.TrendBuckets.Sum(bucket => bucket.Appointments));
@@ -118,11 +148,18 @@ public class DashboardStatsCalculatorTests
             NewRow("2026-05-04T11:00Z", hasPrior: true),
             NewRow("2026-05-04T12:00Z", hasPrior: false),
             // Cancelled rows must not count toward the rate:
-            NewRow("2026-05-04T13:00Z", status: AppointmentStatus.Cancelled, hasPrior: true)
+            NewRow("2026-05-04T13:00Z", status: AppointmentStatus.Cancelled, hasPrior: true),
         };
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, null, [NewProvider()], period, null, StatsBucket.Day, Utc);
+            rows,
+            null,
+            [NewProvider()],
+            period,
+            null,
+            StatsBucket.Day,
+            Utc
+        );
 
         Assert.Equal(3, result.ReturningAppointments);
         Assert.Equal(75.0, result.ReturningClientRatePercent);
@@ -133,8 +170,7 @@ public class DashboardStatsCalculatorTests
     {
         var period = Period("2026-05-04T00:00Z", "2026-05-05T00:00Z");
 
-        var result = DashboardStatsCalculator.Calculate(
-            [], null, providers: [], period, null, StatsBucket.Day, Utc);
+        var result = DashboardStatsCalculator.Calculate([], null, providers: [], period, null, StatsBucket.Day, Utc);
 
         Assert.Equal(0, result.Appointments);
         Assert.Equal(0, result.CapacityMinutes);
@@ -151,7 +187,14 @@ public class DashboardStatsCalculatorTests
         var rows = new[] { NewRow("2026-05-04T09:00Z", durationMinutes: 60) };
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, null, [NewProvider()], period, null, StatsBucket.Day, Utc);
+            rows,
+            null,
+            [NewProvider()],
+            period,
+            null,
+            StatsBucket.Day,
+            Utc
+        );
 
         Assert.Equal(6 * 8 * 60, result.CapacityMinutes);
         Assert.Equal(60, result.BookedMinutes);
@@ -166,8 +209,7 @@ public class DashboardStatsCalculatorTests
         var idle = NewProvider("Mira", "Solé");
         var rows = new[] { NewRow("2026-05-04T09:00Z", providerId: busy.Id) };
 
-        var result = DashboardStatsCalculator.Calculate(
-            rows, null, [idle, busy], period, null, StatsBucket.Day, Utc);
+        var result = DashboardStatsCalculator.Calculate(rows, null, [idle, busy], period, null, StatsBucket.Day, Utc);
 
         Assert.Equal(2, result.StaffLoad.Count);
         Assert.Equal("Rafael Costa", result.StaffLoad[0].Name);
@@ -186,7 +228,14 @@ public class DashboardStatsCalculatorTests
         var compareRows = new[] { NewRow("2026-05-03T09:00Z") };
 
         var result = DashboardStatsCalculator.Calculate(
-            rows, compareRows, [NewProvider()], period, comparePeriod, StatsBucket.Day, Utc);
+            rows,
+            compareRows,
+            [NewProvider()],
+            period,
+            comparePeriod,
+            StatsBucket.Day,
+            Utc
+        );
 
         Assert.Equal(2, result.Appointments);
         Assert.Equal(1, result.CompareAppointments);

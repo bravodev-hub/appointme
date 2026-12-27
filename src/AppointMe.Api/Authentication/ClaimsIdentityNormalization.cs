@@ -42,7 +42,7 @@ internal static class ClaimsIdentityNormalization
                 (not null, not null) => $"{given} {family}",
                 (not null, null) => given,
                 (null, not null) => family,
-                _ => null
+                _ => null,
             };
         }
     }

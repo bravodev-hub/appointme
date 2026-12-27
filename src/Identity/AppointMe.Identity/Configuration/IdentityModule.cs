@@ -23,19 +23,26 @@ public static class IdentityModule
         public IServiceCollection AddIdentityModule(IConfiguration configuration)
         {
             services
-                .AddDbContext<IdentityDbContext>((serviceProvider, options) =>
-                {
-                    options.UseSqlServer(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
-                        builder =>
-                        {
-                            builder.MigrationsHistoryTable("__EFMigrationsHistory",
-                                IdentityDbContext.DefaultSchema);
-                        });
-                })
+                .AddDbContext<IdentityDbContext>(
+                    (serviceProvider, options) =>
+                    {
+                        options.UseSqlServer(
+                            serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
+                            builder =>
+                            {
+                                builder.MigrationsHistoryTable(
+                                    "__EFMigrationsHistory",
+                                    IdentityDbContext.DefaultSchema
+                                );
+                            }
+                        );
+                    }
+                )
                 .AddDatabaseMigration<IdentityDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)
-                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
-                    new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
+                .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider => new SqlConnectionFactory(
+                    serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql
+                ))
                 .AddPermissions(ModuleAssembly.Instance)
                 .AddErrorCodes(ModuleAssembly.Instance)
                 .Configure<RateLimiterOptions>(SignupRateLimit.AddPolicy)
@@ -52,7 +59,8 @@ public static class IdentityModule
                     break;
                 default:
                     throw new InvalidOperationException(
-                        $"Unknown Authentication:Provider '{provider}'. Expected 'Keycloak' or 'EntraExternalId'.");
+                        $"Unknown Authentication:Provider '{provider}'. Expected 'Keycloak' or 'EntraExternalId'."
+                    );
             }
 
             return services;

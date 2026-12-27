@@ -7,8 +7,12 @@ public static class RegisterCompany
 {
     extension(Company)
     {
-        public static Company Register(CompanyName name, TimeZoneInfo timeZone, UserId registeredBy,
-            DateTimeOffset registrationDate)
+        public static Company Register(
+            CompanyName name,
+            TimeZoneInfo timeZone,
+            UserId registeredBy,
+            DateTimeOffset registrationDate
+        )
         {
             var company = new Company
             {
@@ -20,12 +24,14 @@ public static class RegisterCompany
                 PrimaryOwnerEmployeeId = null,
             };
 
-            company.Raise(new CompanyRegistered(
-                company.Id.Value,
-                company.Name.Value,
-                company.TimeZone.Id,
-                company.RegisteredBy.Value
-            ));
+            company.Raise(
+                new CompanyRegistered(
+                    company.Id.Value,
+                    company.Name.Value,
+                    company.TimeZone.Id,
+                    company.RegisteredBy.Value
+                )
+            );
             return company;
         }
     }

@@ -15,32 +15,29 @@ public static class PermissionsServiceCollectionExtensions
                 services.AddSingleton(permission);
             }
 
-            return services.Scan(scan => scan
-                .FromAssemblies(assembly)
-                .AddClasses(classes => classes.AssignableTo<IDefaultGrantPolicy>(), publicOnly: false)
-                .AsImplementedInterfaces()
-                .WithSingletonLifetime());
+            return services.Scan(scan =>
+                scan.FromAssemblies(assembly)
+                    .AddClasses(classes => classes.AssignableTo<IDefaultGrantPolicy>(), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithSingletonLifetime()
+            );
         }
     }
 
     private static IEnumerable<Permission> ScanPermissions(Assembly assembly)
     {
-        return assembly
-            .GetTypes()
-            .Where(IsPermissionContainer)
-            .SelectMany(GetPermissionsFromType);
+        return assembly.GetTypes().Where(IsPermissionContainer).SelectMany(GetPermissionsFromType);
     }
 
     private static bool IsPermissionContainer(Type type)
     {
         return type is { IsAbstract: true, IsSealed: true }
-               && type.Name.EndsWith("Permissions", StringComparison.Ordinal);
+            && type.Name.EndsWith("Permissions", StringComparison.Ordinal);
     }
 
     private static IEnumerable<Permission> GetPermissionsFromType(Type type)
     {
-        return type
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
+        return type.GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(fieldInfo => typeof(Permission).IsAssignableFrom(fieldInfo.FieldType))
             .Select(fieldInfo => (Permission)fieldInfo.GetValue(null)!);
     }

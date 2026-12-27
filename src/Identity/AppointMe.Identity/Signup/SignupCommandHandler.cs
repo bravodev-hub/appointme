@@ -3,10 +3,7 @@ using Microsoft.Extensions.Options;
 
 namespace AppointMe.Identity.Signup;
 
-public sealed class SignupCommandHandler(
-    IIdentityProvider identityProvider,
-    IOptions<FrontendOptions> frontendOptions
-)
+public sealed class SignupCommandHandler(IIdentityProvider identityProvider, IOptions<FrontendOptions> frontendOptions)
 {
     public async Task HandleAsync(SignupCommand command, CancellationToken cancellationToken)
     {
@@ -15,7 +12,7 @@ public sealed class SignupCommandHandler(
 
         var redirectUri = new UriBuilder(frontendOptions.Value.InvitationUrl)
         {
-            Query = "returnUrl=/onboarding"
+            Query = "returnUrl=/onboarding",
         }.Uri.ToString();
 
         var created = await identityProvider.TryCreateUserWithPasswordSetup(
@@ -27,8 +24,7 @@ public sealed class SignupCommandHandler(
 
         if (!created)
         {
-            throw new ConflictException("This email is already registered.",
-                code: SignupErrorCodes.EmailAlreadyExists);
+            throw new ConflictException("This email is already registered.", code: SignupErrorCodes.EmailAlreadyExists);
         }
     }
 }

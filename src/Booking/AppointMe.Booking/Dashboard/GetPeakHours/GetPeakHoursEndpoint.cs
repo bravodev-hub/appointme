@@ -8,7 +8,10 @@ internal sealed class GetPeakHoursEndpoint : IEndpoint
     }
 
     private static async Task<GetPeakHoursResponse> GetPeakHours(
-        [AsParameters] GetPeakHoursRequest request, IMessageBus bus, CancellationToken cancellationToken)
+        [AsParameters] GetPeakHoursRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         return await bus.InvokeAsync<GetPeakHoursResponse>(request.ToQuery(), cancellationToken);
     }

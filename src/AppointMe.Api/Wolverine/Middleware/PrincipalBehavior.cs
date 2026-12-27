@@ -6,8 +6,12 @@ using Identity = AppointMe.Shared.Authentication.Identity;
 
 public static class PrincipalBehavior
 {
-    public static async Task<Principal> LoadAsync(CompanyResolution company, Identity identity,
-        IPrincipalResolver principalResolver, CancellationToken cancellationToken)
+    public static async Task<Principal> LoadAsync(
+        CompanyResolution company,
+        Identity identity,
+        IPrincipalResolver principalResolver,
+        CancellationToken cancellationToken
+    )
     {
         var principal = await principalResolver.Resolve(company, identity, cancellationToken);
 

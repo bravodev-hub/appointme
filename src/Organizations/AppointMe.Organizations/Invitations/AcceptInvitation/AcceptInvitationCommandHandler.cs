@@ -7,16 +7,22 @@ namespace AppointMe.Organizations.Invitations.AcceptInvitation;
 
 public sealed class AcceptInvitationCommandHandler(OrganizationsDbContext dbContext, TimeProvider timeProvider)
 {
-    public async Task HandleAsync(AcceptInvitationCommand command, Identity identity,
-        CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        AcceptInvitationCommand command,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         if (identity is not UserIdentity currentUser)
         {
             throw new AccessDeniedException("Only authenticated users can accept invitations.");
         }
 
-        var invitation = await dbContext.Invitations.LoadForRecipientAsync(new EmployeeInvitationId(command.Id),
-            currentUser.Email, cancellationToken);
+        var invitation = await dbContext.Invitations.LoadForRecipientAsync(
+            new EmployeeInvitationId(command.Id),
+            currentUser.Email,
+            cancellationToken
+        );
 
         var now = timeProvider.GetUtcNow();
 

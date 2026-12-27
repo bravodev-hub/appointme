@@ -12,8 +12,7 @@ public class PrincipalPolicy : IHandlerPolicy
     {
         foreach (var chain in chains)
         {
-            chain.Middleware.Add(new MethodCall(typeof(PrincipalBehavior),
-                nameof(PrincipalBehavior.LoadAsync)));
+            chain.Middleware.Add(new MethodCall(typeof(PrincipalBehavior), nameof(PrincipalBehavior.LoadAsync)));
         }
     }
 }

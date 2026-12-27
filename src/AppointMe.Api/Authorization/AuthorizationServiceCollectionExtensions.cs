@@ -13,13 +13,15 @@ public static class AuthorizationServiceCollectionExtensions
 
         services
             .AddAuthorizationBuilder()
-            .AddPolicy(HangfireDashboardPolicy.Name, policy => policy
-                .RequireAuthenticatedUser()
-                .AddRequirements(new SuperAdminRequirement()))
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .AddRequirements(new RegisteredUserRequirement())
-                .Build());
+            .AddPolicy(HangfireDashboardPolicy.Name, policy =>
+                policy.RequireAuthenticatedUser().AddRequirements(new SuperAdminRequirement())
+            )
+            .SetFallbackPolicy(
+                new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .AddRequirements(new RegisteredUserRequirement())
+                    .Build()
+            );
 
         return services;
     }

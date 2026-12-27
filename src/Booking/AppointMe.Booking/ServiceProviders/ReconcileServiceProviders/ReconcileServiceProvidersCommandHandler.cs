@@ -11,19 +11,20 @@ public sealed partial class ReconcileServiceProvidersCommandHandler(
     ILogger<ReconcileServiceProvidersCommandHandler> logger
 )
 {
-    public async Task HandleAsync(ReconcileServiceProvidersCommand _, CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        ReconcileServiceProvidersCommand _,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         var snapshots = await employeeSource.GetAllByCompany(companyId, cancellationToken);
 
-        var locals = await dbContext.ServiceProviders
-            .IgnoreQueryFilters()
+        var locals = await dbContext
+            .ServiceProviders.IgnoreQueryFilters()
             .Where(provider => provider.CompanyId == companyId)
             .ToListAsync(cancellationToken);
 
-        var pairs = locals.FullJoin(snapshots,
-            local => local.Id.Value,
-            snapshot => snapshot.EmployeeId);
+        var pairs = locals.FullJoin(snapshots, local => local.Id.Value, snapshot => snapshot.EmployeeId);
 
         foreach (var (existing, snapshot) in pairs)
         {

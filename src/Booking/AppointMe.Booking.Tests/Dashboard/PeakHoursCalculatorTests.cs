@@ -12,10 +12,13 @@ public class PeakHoursCalculatorTests
     // 28 days: Mon Apr 13 → Mon May 11 (exclusive), i.e. exactly 4 weeks.
     private static readonly DateTimeOffsetPeriod FourWeeks = DateTimeOffsetPeriod.Create(
         DateTimeOffset.Parse("2026-04-13T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime(),
-        DateTimeOffset.Parse("2026-05-11T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime());
+        DateTimeOffset.Parse("2026-05-11T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
+    );
 
-    private static DashboardAppointmentRow NewRow(string startUtc,
-        AppointmentStatus status = AppointmentStatus.Scheduled)
+    private static DashboardAppointmentRow NewRow(
+        string startUtc,
+        AppointmentStatus status = AppointmentStatus.Scheduled
+    )
     {
         var start = DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime();
         return new DashboardAppointmentRow
@@ -25,7 +28,7 @@ public class PeakHoursCalculatorTests
             Status = status,
             ProviderId = NewId(),
             AttendeeId = NewId(),
-            HasPriorAppointment = false
+            HasPriorAppointment = false,
         };
     }
 
@@ -45,10 +48,14 @@ public class PeakHoursCalculatorTests
         // 8 appointments on Mondays at 10:00 UTC across 4 weeks → average 2.0.
         var rows = new[]
         {
-            NewRow("2026-04-13T10:00Z"), NewRow("2026-04-13T10:30Z"),
-            NewRow("2026-04-20T10:00Z"), NewRow("2026-04-20T10:30Z"),
-            NewRow("2026-04-27T10:00Z"), NewRow("2026-04-27T10:30Z"),
-            NewRow("2026-05-04T10:00Z"), NewRow("2026-05-04T10:30Z")
+            NewRow("2026-04-13T10:00Z"),
+            NewRow("2026-04-13T10:30Z"),
+            NewRow("2026-04-20T10:00Z"),
+            NewRow("2026-04-20T10:30Z"),
+            NewRow("2026-04-27T10:00Z"),
+            NewRow("2026-04-27T10:30Z"),
+            NewRow("2026-05-04T10:00Z"),
+            NewRow("2026-05-04T10:30Z"),
         };
 
         var result = PeakHoursCalculator.Calculate(rows, FourWeeks, Utc);

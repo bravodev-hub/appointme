@@ -18,12 +18,14 @@ public static class DashboardStatsCalculator
         DateTimeOffsetPeriod period,
         DateTimeOffsetPeriod? comparePeriod,
         StatsBucket bucket,
-        TimeZoneInfo timeZone)
+        TimeZoneInfo timeZone
+    )
     {
         var current = CalculateKpis(rows, providers.Count, period, timeZone);
-        var compare = compareRows is not null && comparePeriod is not null
-            ? CalculateKpis(compareRows, providers.Count, comparePeriod, timeZone)
-            : null;
+        var compare =
+            compareRows is not null && comparePeriod is not null
+                ? CalculateKpis(compareRows, providers.Count, comparePeriod, timeZone)
+                : null;
 
         return new GetDashboardStatsResponse
         {
@@ -38,10 +40,11 @@ public static class DashboardStatsCalculator
             ReturningClientRatePercent = current.ReturningClientRatePercent,
             CompareReturningClientRatePercent = compare?.ReturningClientRatePercent,
             TrendBuckets = BuildTrendBuckets(rows, period, bucket, timeZone),
-            CompareTrendBuckets = compareRows is not null && comparePeriod is not null
-                ? BuildTrendBuckets(compareRows, comparePeriod, bucket, timeZone)
-                : [],
-            StaffLoad = BuildStaffLoad(rows, providers, current.CapacityPerProviderMinutes)
+            CompareTrendBuckets =
+                compareRows is not null && comparePeriod is not null
+                    ? BuildTrendBuckets(compareRows, comparePeriod, bucket, timeZone)
+                    : [],
+            StaffLoad = BuildStaffLoad(rows, providers, current.CapacityPerProviderMinutes),
         };
     }
 
@@ -52,10 +55,15 @@ public static class DashboardStatsCalculator
         long CapacityPerProviderMinutes,
         double? UtilizationPercent,
         int ReturningAppointments,
-        double? ReturningClientRatePercent);
+        double? ReturningClientRatePercent
+    );
 
-    private static KpiSnapshot CalculateKpis(IReadOnlyList<DashboardAppointmentRow> rows, int providerCount,
-        DateTimeOffsetPeriod period, TimeZoneInfo timeZone)
+    private static KpiSnapshot CalculateKpis(
+        IReadOnlyList<DashboardAppointmentRow> rows,
+        int providerCount,
+        DateTimeOffsetPeriod period,
+        TimeZoneInfo timeZone
+    )
     {
         var scheduled = rows.Where(row => row.Status == AppointmentStatus.Scheduled).ToList();
         var bookedMinutes = (long)scheduled.Sum(row => (row.End - row.Start).TotalMinutes);
@@ -69,28 +77,26 @@ public static class DashboardStatsCalculator
             BookedMinutes: bookedMinutes,
             CapacityMinutes: capacityMinutes,
             CapacityPerProviderMinutes: capacityPerProviderMinutes,
-            UtilizationPercent: capacityMinutes == 0
-                ? null
-                : Math.Round(bookedMinutes * 100.0 / capacityMinutes, 1),
+            UtilizationPercent: capacityMinutes == 0 ? null : Math.Round(bookedMinutes * 100.0 / capacityMinutes, 1),
             ReturningAppointments: returning,
-            ReturningClientRatePercent: scheduled.Count == 0
-                ? null
-                : Math.Round(returning * 100.0 / scheduled.Count, 1));
+            ReturningClientRatePercent: scheduled.Count == 0 ? null : Math.Round(returning * 100.0 / scheduled.Count, 1)
+        );
     }
 
     private static IReadOnlyList<TrendBucketDto> BuildTrendBuckets(
         IReadOnlyList<DashboardAppointmentRow> rows,
         DateTimeOffsetPeriod period,
         StatsBucket bucket,
-        TimeZoneInfo timeZone)
+        TimeZoneInfo timeZone
+    )
     {
-        var rowsByBucket = rows
-            .GroupBy(row => StatsBucketing.BucketStartFor(row.Start, bucket, timeZone))
+        var rowsByBucket = rows.GroupBy(row => StatsBucketing.BucketStartFor(row.Start, bucket, timeZone))
             .ToDictionary(group => group.Key, group => group.ToList());
 
         return
         [
-            .. StatsBucketing.EnumerateBucketStarts(period, bucket, timeZone)
+            .. StatsBucketing
+                .EnumerateBucketStarts(period, bucket, timeZone)
                 .Select(bucketStart =>
                 {
                     var bucketRows = rowsByBucket.GetValueOrDefault(bucketStart, []);
@@ -98,19 +104,19 @@ public static class DashboardStatsCalculator
                     {
                         BucketStart = bucketStart,
                         Appointments = bucketRows.Count(row => row.Status == AppointmentStatus.Scheduled),
-                        Cancellations = bucketRows.Count(row => row.Status == AppointmentStatus.Cancelled)
+                        Cancellations = bucketRows.Count(row => row.Status == AppointmentStatus.Cancelled),
                     };
-                })
+                }),
         ];
     }
 
     private static IReadOnlyList<StaffLoadDto> BuildStaffLoad(
         IReadOnlyList<DashboardAppointmentRow> rows,
         IReadOnlyList<ServiceProviderDto> providers,
-        long capacityPerProviderMinutes)
+        long capacityPerProviderMinutes
+    )
     {
-        var scheduledByProvider = rows
-            .Where(row => row.Status == AppointmentStatus.Scheduled)
+        var scheduledByProvider = rows.Where(row => row.Status == AppointmentStatus.Scheduled)
             .GroupBy(row => row.ProviderId)
             .ToDictionary(group => group.Key, group => group.ToList());
 
@@ -126,11 +132,11 @@ public static class DashboardStatsCalculator
                         Name = provider.Enrich().FullName ?? string.Empty,
                         Bookings = providerRows.Count,
                         BookedMinutes = (long)providerRows.Sum(row => (row.End - row.Start).TotalMinutes),
-                        CapacityMinutes = capacityPerProviderMinutes
+                        CapacityMinutes = capacityPerProviderMinutes,
                     };
                 })
                 .OrderByDescending(staff => staff.Bookings)
-                .ThenBy(staff => staff.Name, StringComparer.Ordinal)
+                .ThenBy(staff => staff.Name, StringComparer.Ordinal),
         ];
     }
 }

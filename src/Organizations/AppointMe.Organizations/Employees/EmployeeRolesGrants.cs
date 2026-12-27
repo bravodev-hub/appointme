@@ -6,18 +6,20 @@ public static class EmployeeRolesGrants
 {
     public static readonly IReadOnlyCollection<RolePermissionGrant> DefaultGrants =
     [
-        new(Role.Owner,
+        new(
+            Role.Owner,
             EmployeePermissions.View,
             EmployeePermissions.Invite,
             EmployeePermissions.Remove,
             EmployeePermissions.UpdateRoles,
             EmployeePermissions.ManageOwners
         ),
-        new(Role.Manager,
+        new(
+            Role.Manager,
             EmployeePermissions.View,
             EmployeePermissions.Invite,
             EmployeePermissions.Remove,
             EmployeePermissions.UpdateRoles
-        )
+        ),
     ];
 }

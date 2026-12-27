@@ -5,8 +5,13 @@ namespace AppointMe.Organizations.Settings.Permissions.ResetPermissions;
 
 public sealed class ResetPermissionsCommandHandler(OrganizationsDbContext dbContext)
 {
-    public async Task HandleAsync(ResetPermissionsCommand command, CompanyId companyId,
-        Principal principal, Identity identity, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        ResetPermissionsCommand command,
+        CompanyId companyId,
+        Principal principal,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(PermissionPermissions.Manage);
 

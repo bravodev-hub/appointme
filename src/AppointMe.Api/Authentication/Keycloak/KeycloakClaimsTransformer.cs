@@ -28,8 +28,7 @@ public sealed class KeycloakClaimsTransformer : IClaimsTransformation
             return;
         }
 
-        var name = identity.FindFirst("name")?.Value
-                   ?? identity.ComposeName();
+        var name = identity.FindFirst("name")?.Value ?? identity.ComposeName();
 
         if (name is not null)
         {

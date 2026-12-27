@@ -15,8 +15,9 @@ public abstract class behaves_like_resolving_permissions : Specification
                 new RolePermissionGrant(Role.Owner, Read, Write, Delete),
                 new RolePermissionGrant(Role.Manager, Read),
                 new RolePermissionGrant(Role.Receptionist, Administer)
-            )
-        ]);
+            ),
+        ]
+    );
 
     protected IReadOnlySet<Permission> Result { get; private set; } = null!;
 

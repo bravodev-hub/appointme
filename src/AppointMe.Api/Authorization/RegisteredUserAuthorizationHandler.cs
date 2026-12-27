@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace AppointMe.Api.Authorization;
 
-public sealed class RegisteredUserAuthorizationHandler(
-    HttpIdentityResolver httpIdentityResolver
-) : AuthorizationHandler<RegisteredUserRequirement>
+public sealed class RegisteredUserAuthorizationHandler(HttpIdentityResolver httpIdentityResolver)
+    : AuthorizationHandler<RegisteredUserRequirement>
 {
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
-        RegisteredUserRequirement requirement)
+    protected override async Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        RegisteredUserRequirement requirement
+    )
     {
         var identity = await httpIdentityResolver.Resolve(CancellationToken.None);
 

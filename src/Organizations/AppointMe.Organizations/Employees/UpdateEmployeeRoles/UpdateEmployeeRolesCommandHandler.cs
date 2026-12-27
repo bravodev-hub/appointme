@@ -7,8 +7,13 @@ namespace AppointMe.Organizations.Employees.UpdateEmployeeRoles;
 
 public sealed class UpdateEmployeeRolesCommandHandler(OrganizationsDbContext dbContext)
 {
-    public async Task HandleAsync(UpdateEmployeeRolesCommand command, CompanyId companyId, Principal principal,
-        Identity identity, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        UpdateEmployeeRolesCommand command,
+        CompanyId companyId,
+        Principal principal,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(EmployeePermissions.UpdateRoles);
 
@@ -19,7 +24,8 @@ public sealed class UpdateEmployeeRolesCommandHandler(OrganizationsDbContext dbC
             command.Roles.ToHashSet(),
             company.LockedRolesFor(employee.Id).ToHashSet(),
             canManageSystemRoles: principal.HasPermission(EmployeePermissions.ManageOwners),
-            changedBy: identity.UserId);
+            changedBy: identity.UserId
+        );
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }

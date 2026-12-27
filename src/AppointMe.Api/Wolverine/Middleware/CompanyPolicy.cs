@@ -12,13 +12,11 @@ public class CompanyPolicy : IHandlerPolicy
     {
         foreach (var chain in chains)
         {
-            chain.Middleware.Add(new MethodCall(typeof(CompanyBehavior),
-                nameof(CompanyBehavior.Resolve)));
+            chain.Middleware.Add(new MethodCall(typeof(CompanyBehavior), nameof(CompanyBehavior.Resolve)));
 
             if (chain.Uses<CompanyId>())
             {
-                chain.Middleware.Add(new MethodCall(typeof(CompanyBehavior),
-                    nameof(CompanyBehavior.Require)));
+                chain.Middleware.Add(new MethodCall(typeof(CompanyBehavior), nameof(CompanyBehavior.Require)));
             }
         }
     }

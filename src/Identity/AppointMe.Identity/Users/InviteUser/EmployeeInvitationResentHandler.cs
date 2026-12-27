@@ -6,13 +6,15 @@ namespace AppointMe.Identity.Users.InviteUser;
 
 public sealed class EmployeeInvitationResentHandler(
     IIdentityProvider identityProvider,
-    IOptions<FrontendOptions> frontendOptions)
+    IOptions<FrontendOptions> frontendOptions
+)
 {
     public async Task HandleAsync(EmployeeInvitationResent @event, CancellationToken cancellationToken)
     {
         await identityProvider.ResendInvitationEmail(
             @event.Email,
             redirectUri: frontendOptions.Value.InvitationUrl,
-            cancellationToken);
+            cancellationToken
+        );
     }
 }

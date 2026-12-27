@@ -19,17 +19,21 @@ internal static class DevCertificate
         int exitCode;
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(dotnet, "dev-certs https --check --trust")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-            })!;
+            using var process = Process.Start(
+                new ProcessStartInfo(dotnet, "dev-certs https --check --trust")
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                }
+            )!;
             process.WaitForExit();
             exitCode = process.ExitCode;
         }
         catch (Win32Exception exception)
         {
-            Console.Error.WriteLine($"warning: could not verify the HTTPS development certificate ({exception.Message}).");
+            Console.Error.WriteLine(
+                $"warning: could not verify the HTTPS development certificate ({exception.Message})."
+            );
             return;
         }
 
@@ -43,22 +47,24 @@ internal static class DevCertificate
         if (OperatingSystem.IsLinux())
         {
             Console.Error.WriteLine(
-                $"warning: the HTTPS development certificate is missing or not trusted. Run '{TrustCommand}' if HTTPS fails.");
+                $"warning: the HTTPS development certificate is missing or not trusted. Run '{TrustCommand}' if HTTPS fails."
+            );
             return;
         }
 
         Console.Error.WriteLine(
             $"""
-             error: the ASP.NET Core HTTPS development certificate is missing or not trusted.
-             The API, the frontend and Keycloak all serve HTTPS locally and need it. Run once:
+            error: the ASP.NET Core HTTPS development certificate is missing or not trusted.
+            The API, the frontend and Keycloak all serve HTTPS locally and need it. Run once:
 
-                 {TrustCommand}
+                {TrustCommand}
 
-             If a certificate exists but is still reported untrusted (e.g. created by an older SDK):
+            If a certificate exists but is still reported untrusted (e.g. created by an older SDK):
 
-                 dotnet dev-certs https --clean
-                 {TrustCommand}
-             """);
+                dotnet dev-certs https --clean
+                {TrustCommand}
+            """
+        );
         Environment.Exit(1);
     }
 }

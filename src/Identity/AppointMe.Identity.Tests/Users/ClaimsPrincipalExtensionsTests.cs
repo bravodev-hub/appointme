@@ -13,7 +13,8 @@ public class ClaimsPrincipalExtensionsTests
         var principal = PrincipalFrom(
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "Jane Doe"),
-            (ClaimTypes.Email, "jane@example.com"));
+            (ClaimTypes.Email, "jane@example.com")
+        );
 
         var authenticatedUser = principal.ToAuthenticatedUser();
 
@@ -25,9 +26,7 @@ public class ClaimsPrincipalExtensionsTests
     [Fact]
     public void should_throw_access_denied_when_subject_claim_is_missing()
     {
-        var principal = PrincipalFrom(
-            (ClaimTypes.Name, "Jane Doe"),
-            (ClaimTypes.Email, "jane@example.com"));
+        var principal = PrincipalFrom((ClaimTypes.Name, "Jane Doe"), (ClaimTypes.Email, "jane@example.com"));
 
         var exception = Assert.Throws<AccessDeniedException>(principal.ToAuthenticatedUser);
         Assert.Contains("subject", exception.Message, StringComparison.OrdinalIgnoreCase);
@@ -38,7 +37,8 @@ public class ClaimsPrincipalExtensionsTests
     {
         var principal = PrincipalFrom(
             (ClaimTypes.NameIdentifier, "kc-user-id"),
-            (ClaimTypes.Email, "jane@example.com"));
+            (ClaimTypes.Email, "jane@example.com")
+        );
 
         var exception = Assert.Throws<AccessDeniedException>(principal.ToAuthenticatedUser);
         Assert.Contains("name", exception.Message, StringComparison.OrdinalIgnoreCase);
@@ -47,9 +47,7 @@ public class ClaimsPrincipalExtensionsTests
     [Fact]
     public void should_throw_access_denied_when_email_claim_is_missing()
     {
-        var principal = PrincipalFrom(
-            (ClaimTypes.NameIdentifier, "kc-user-id"),
-            (ClaimTypes.Name, "Jane Doe"));
+        var principal = PrincipalFrom((ClaimTypes.NameIdentifier, "kc-user-id"), (ClaimTypes.Name, "Jane Doe"));
 
         var exception = Assert.Throws<AccessDeniedException>(principal.ToAuthenticatedUser);
         Assert.Contains("email", exception.Message, StringComparison.OrdinalIgnoreCase);
@@ -62,7 +60,8 @@ public class ClaimsPrincipalExtensionsTests
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "Jane Doe"),
             (ClaimTypes.Email, "jane@example.com"),
-            ("email_verified", "true"));
+            ("email_verified", "true")
+        );
 
         Assert.True(principal.ToAuthenticatedUser().IsEmailVerified);
     }
@@ -74,7 +73,8 @@ public class ClaimsPrincipalExtensionsTests
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "Jane Doe"),
             (ClaimTypes.Email, "jane@example.com"),
-            ("email_verified", "false"));
+            ("email_verified", "false")
+        );
 
         Assert.False(principal.ToAuthenticatedUser().IsEmailVerified);
     }
@@ -85,7 +85,8 @@ public class ClaimsPrincipalExtensionsTests
         var principal = PrincipalFrom(
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "Jane Doe"),
-            (ClaimTypes.Email, "jane@example.com"));
+            (ClaimTypes.Email, "jane@example.com")
+        );
 
         Assert.False(principal.ToAuthenticatedUser().IsEmailVerified);
     }
@@ -96,7 +97,8 @@ public class ClaimsPrincipalExtensionsTests
         var principal = PrincipalFrom(
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "Jane Doe"),
-            (ClaimTypes.Email, "not-an-email"));
+            (ClaimTypes.Email, "not-an-email")
+        );
 
         Assert.Throws<ValidationException>(principal.ToAuthenticatedUser);
     }
@@ -107,7 +109,8 @@ public class ClaimsPrincipalExtensionsTests
         var principal = PrincipalFrom(
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "   "),
-            (ClaimTypes.Email, "jane@example.com"));
+            (ClaimTypes.Email, "jane@example.com")
+        );
 
         Assert.Throws<ValidationException>(principal.ToAuthenticatedUser);
     }
@@ -115,13 +118,14 @@ public class ClaimsPrincipalExtensionsTests
     [Fact]
     public void should_pick_first_subject_claim_when_multiple_are_present()
     {
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.NameIdentifier, "primary-subject"),
-            new Claim(ClaimTypes.NameIdentifier, "shadow-subject"),
-            new Claim(ClaimTypes.Name, "Jane Doe"),
-            new Claim(ClaimTypes.Email, "jane@example.com")
-        ]));
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity([
+                new Claim(ClaimTypes.NameIdentifier, "primary-subject"),
+                new Claim(ClaimTypes.NameIdentifier, "shadow-subject"),
+                new Claim(ClaimTypes.Name, "Jane Doe"),
+                new Claim(ClaimTypes.Email, "jane@example.com"),
+            ])
+        );
 
         var authenticatedUser = principal.ToAuthenticatedUser();
 
@@ -134,7 +138,8 @@ public class ClaimsPrincipalExtensionsTests
         var principal = PrincipalFrom(
             (ClaimTypes.NameIdentifier, "kc-user-id"),
             (ClaimTypes.Name, "Jane Doe"),
-            (ClaimTypes.Email, "  JANE@Example.COM  "));
+            (ClaimTypes.Email, "  JANE@Example.COM  ")
+        );
 
         var authenticatedUser = principal.ToAuthenticatedUser();
 

@@ -15,24 +15,18 @@ public sealed class RolePermissionOverrideTypeConfiguration : IEntityTypeConfigu
             permissionOverride.PermissionCode,
         });
 
-        builder.Property(permissionOverride => permissionOverride.CompanyId)
+        builder
+            .Property(permissionOverride => permissionOverride.CompanyId)
             .HasConversion(id => id.Value, value => new CompanyId(value))
             .HasColumnType("uniqueidentifier")
             .IsRequired();
 
-        builder.Property(permissionOverride => permissionOverride.PermissionCode)
-            .HasMaxLength(100)
-            .IsRequired();
+        builder.Property(permissionOverride => permissionOverride.PermissionCode).HasMaxLength(100).IsRequired();
 
-        builder.Property(permissionOverride => permissionOverride.Role)
-            .HasMaxLength(Role.MaxLength)
-            .IsRequired();
+        builder.Property(permissionOverride => permissionOverride.Role).HasMaxLength(Role.MaxLength).IsRequired();
 
-        builder.Property(permissionOverride => permissionOverride.IsGranted)
-            .IsRequired();
+        builder.Property(permissionOverride => permissionOverride.IsGranted).IsRequired();
 
-        builder.Property<byte[]>("Version")
-            .IsRowVersion()
-            .IsRequired();
+        builder.Property<byte[]>("Version").IsRowVersion().IsRequired();
     }
 }

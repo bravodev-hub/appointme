@@ -4,19 +4,22 @@ using AppointMe.Booking.ServiceProviders;
 
 namespace AppointMe.Booking.Appointments.ScheduleAppointment;
 
-public sealed class ScheduleAppointmentCommandHandler(
-    BookingDbContext dbContext,
-    TimeProvider timeProvider
-)
+public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext, TimeProvider timeProvider)
 {
-    public async Task<ScheduleAppointmentResponse> HandleAsync(ScheduleAppointmentCommand command,
-        CompanyId companyId, Principal principal, CancellationToken cancellationToken)
+    public async Task<ScheduleAppointmentResponse> HandleAsync(
+        ScheduleAppointmentCommand command,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(AppointmentPermissions.Schedule);
 
         var providerId = new ServiceProviderId(command.ProviderId);
-        var providerExists = await dbContext.ServiceProviders
-            .AnyAsync(provider => provider.Id == providerId, cancellationToken);
+        var providerExists = await dbContext.ServiceProviders.AnyAsync(
+            provider => provider.Id == providerId,
+            cancellationToken
+        );
 
         if (!providerExists)
         {
@@ -24,8 +27,10 @@ public sealed class ScheduleAppointmentCommandHandler(
         }
 
         var attendeeId = new AttendeeId(command.AttendeeId);
-        var attendeeExists = await dbContext.Attendees
-            .AnyAsync(attendee => attendee.Id == attendeeId, cancellationToken);
+        var attendeeExists = await dbContext.Attendees.AnyAsync(
+            attendee => attendee.Id == attendeeId,
+            cancellationToken
+        );
 
         if (!attendeeExists)
         {
@@ -38,7 +43,8 @@ public sealed class ScheduleAppointmentCommandHandler(
             attendeeId: attendeeId,
             period: DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration),
             notes: LongString.CreateOrNull(command.Notes),
-            scheduledAt: timeProvider.GetUtcNow());
+            scheduledAt: timeProvider.GetUtcNow()
+        );
 
         await dbContext.Appointments.AddAsync(appointment, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);

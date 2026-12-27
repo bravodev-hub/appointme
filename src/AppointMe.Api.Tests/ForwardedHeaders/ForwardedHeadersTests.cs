@@ -47,7 +47,8 @@ public class ForwardedHeadersTests
         var middleware = new ForwardedHeadersMiddleware(
             _ => Task.CompletedTask,
             NullLoggerFactory.Instance,
-            services.GetRequiredService<IOptions<ForwardedHeadersOptions>>());
+            services.GetRequiredService<IOptions<ForwardedHeadersOptions>>()
+        );
 
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = IPAddress.Parse("10.0.0.5");

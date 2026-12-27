@@ -19,15 +19,17 @@ internal sealed partial class KeycloakDemoUserAuthenticator(
     {
         var tokenEndpoint = $"{providerOptions.Authority.TrimEnd('/')}/protocol/openid-connect/token";
 
-        using var content = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "password",
-            ["client_id"] = demoOptions.Value.ClientId,
-            ["client_secret"] = demoOptions.Value.ClientSecret,
-            ["username"] = email,
-            ["password"] = password,
-            ["scope"] = "openid profile email"
-        });
+        using var content = new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["grant_type"] = "password",
+                ["client_id"] = demoOptions.Value.ClientId,
+                ["client_secret"] = demoOptions.Value.ClientSecret,
+                ["username"] = email,
+                ["password"] = password,
+                ["scope"] = "openid profile email",
+            }
+        );
 
         using var response = await httpClient.PostAsync(tokenEndpoint, content, cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);

@@ -12,13 +12,16 @@ public static class UpdateCustomer
             customer.DateOfBirth = dateOfBirth;
             customer.Gender = gender;
             customer.Email = email;
-            customer.Raise(new CustomerUpdated(
-                customer.Id.Value,
-                customer.CompanyId.Value,
-                name.FirstName,
-                name.LastName,
-                dateOfBirth?.Value,
-                email?.Value));
+            customer.Raise(
+                new CustomerUpdated(
+                    customer.Id.Value,
+                    customer.CompanyId.Value,
+                    name.FirstName,
+                    name.LastName,
+                    dateOfBirth?.Value,
+                    email?.Value
+                )
+            );
         }
     }
 }

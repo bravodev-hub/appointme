@@ -6,17 +6,25 @@ namespace AppointMe.Booking.Appointments.RescheduleAppointment;
 
 public sealed class RescheduleAppointmentCommandHandler(BookingDbContext dbContext)
 {
-    public async Task HandleAsync(RescheduleAppointmentCommand command, CompanyId companyId,
-        Principal principal, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        RescheduleAppointmentCommand command,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(AppointmentPermissions.Reschedule);
 
-        var appointment = await dbContext.Appointments
-            .LoadAsync(new AppointmentId(command.AppointmentId), cancellationToken);
+        var appointment = await dbContext.Appointments.LoadAsync(
+            new AppointmentId(command.AppointmentId),
+            cancellationToken
+        );
 
         var providerId = new ServiceProviderId(command.ProviderId);
-        var providerExists = await dbContext.ServiceProviders
-            .AnyAsync(provider => provider.Id == providerId, cancellationToken);
+        var providerExists = await dbContext.ServiceProviders.AnyAsync(
+            provider => provider.Id == providerId,
+            cancellationToken
+        );
 
         if (!providerExists)
         {

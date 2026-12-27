@@ -6,10 +6,15 @@ namespace AppointMe.Booking.Dashboard.GetDashboardStats;
 
 public sealed class GetDashboardStatsQueryHandler(
     DashboardRepository repository,
-    ServiceProvidersRepository providersRepository)
+    ServiceProvidersRepository providersRepository
+)
 {
-    public async Task<GetDashboardStatsResponse> HandleAsync(GetDashboardStatsQuery query,
-        CompanyId companyId, Principal principal, CancellationToken cancellationToken)
+    public async Task<GetDashboardStatsResponse> HandleAsync(
+        GetDashboardStatsQuery query,
+        CompanyId companyId,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(AppointmentPermissions.ViewStatistics);
 
@@ -21,6 +26,13 @@ public sealed class GetDashboardStatsQueryHandler(
         var providers = await providersRepository.GetAll(companyId, cancellationToken);
 
         return DashboardStatsCalculator.Calculate(
-            rows, compareRows, providers, query.Period, query.ComparePeriod, query.Bucket, timeZone);
+            rows,
+            compareRows,
+            providers,
+            query.Period,
+            query.ComparePeriod,
+            query.Bucket,
+            timeZone
+        );
     }
 }

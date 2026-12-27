@@ -64,6 +64,20 @@ Then `docker compose up` brings up SQL Server, Keycloak and Mailpit on the same
 ports Aspire uses; run `dotnet run --project src/AppointMe.Api --launch-profile https`, and in
 `src/AppointMe.Frontend`, `npm ci` followed by `npm run dev`.
 
+### Formatting
+
+The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on
+unformatted code. Your project's name changes the length of some lines, so format
+everything once before your first commit:
+
+```bash
+dotnet tool restore
+dotnet csharpier format .
+```
+
+After that, let the CSharpier plugin for Rider, Visual Studio or VS Code format on
+save, or run the second command before committing.
+
 The frontend is linted and formatted by [Vite+](https://viteplus.dev) (Oxlint +
 Oxfmt), and CI fails on unformatted code (`npm run check`). Point your editor at
 Oxc — the Oxc plugin from the JetBrains Marketplace, or VS Code's

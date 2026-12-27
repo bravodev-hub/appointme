@@ -10,11 +10,15 @@ public class CreateAttendeeTests
     public void should_create_active_attendee_with_supplied_state()
     {
         var timeProvider = new FakeTimeProvider(
-            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo));
+            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo)
+        );
         var id = new AttendeeId(NewId());
         var companyId = new CompanyId(NewId());
         var name = PersonName.Create("Jane", "Doe");
-        var dateOfBirth = DateOfBirth.Create(DateOnly.Parse("1990-05-12", DateTimeFormatInfo.InvariantInfo), timeProvider);
+        var dateOfBirth = DateOfBirth.Create(
+            DateOnly.Parse("1990-05-12", DateTimeFormatInfo.InvariantInfo),
+            timeProvider
+        );
         var email = Email.Create("jane.doe@example.com");
 
         var attendee = Attendee.Create(id, companyId, name, dateOfBirth, email);

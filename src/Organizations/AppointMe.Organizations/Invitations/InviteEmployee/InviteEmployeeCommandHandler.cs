@@ -5,8 +5,13 @@ namespace AppointMe.Organizations.Invitations.InviteEmployee;
 
 public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContext, TimeProvider timeProvider)
 {
-    public async Task<InviteEmployeeResponse> HandleAsync(InviteEmployeeCommand command, CompanyId companyId,
-        Principal principal, Identity identity, CancellationToken cancellationToken)
+    public async Task<InviteEmployeeResponse> HandleAsync(
+        InviteEmployeeCommand command,
+        CompanyId companyId,
+        Principal principal,
+        Identity identity,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(EmployeePermissions.Invite);
 
@@ -17,24 +22,33 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
 
         var email = Email.Create(command.Email);
 
-        var isExistingEmployee = await dbContext.Employees
-            .AnyAsync(employee => employee.CompanyId == companyId && employee.Email == email, cancellationToken);
+        var isExistingEmployee = await dbContext.Employees.AnyAsync(
+            employee => employee.CompanyId == companyId && employee.Email == email,
+            cancellationToken
+        );
 
         if (isExistingEmployee)
         {
-            throw new ConflictException("An employee with this email already exists in this company.",
-                code: InvitationErrorCodes.EmployeeAlreadyExists);
+            throw new ConflictException(
+                "An employee with this email already exists in this company.",
+                code: InvitationErrorCodes.EmployeeAlreadyExists
+            );
         }
 
-        var hasPendingInvitation = await dbContext.Invitations
-            .AnyAsync(invitation => invitation.CompanyId == companyId
-                                    && invitation.Email == email
-                                    && invitation.Status == InvitationStatus.Pending, cancellationToken);
+        var hasPendingInvitation = await dbContext.Invitations.AnyAsync(
+            invitation =>
+                invitation.CompanyId == companyId
+                && invitation.Email == email
+                && invitation.Status == InvitationStatus.Pending,
+            cancellationToken
+        );
 
         if (hasPendingInvitation)
         {
-            throw new ConflictException("A pending invitation already exists for this email.",
-                code: InvitationErrorCodes.InvitationAlreadyExists);
+            throw new ConflictException(
+                "A pending invitation already exists for this email.",
+                code: InvitationErrorCodes.InvitationAlreadyExists
+            );
         }
 
         var now = timeProvider.GetUtcNow();

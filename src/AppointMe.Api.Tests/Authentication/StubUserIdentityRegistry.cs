@@ -11,6 +11,8 @@ public sealed class StubUserIdentityRegistry : IUserIdentityRegistry
     public Task<UserIdentity> GetOrRegister(AuthenticatedUser authenticatedUser, CancellationToken cancellationToken)
     {
         Lookups++;
-        return Task.FromResult(new UserIdentity(new UserId(Guid.NewGuid()), authenticatedUser.Name, authenticatedUser.Email));
+        return Task.FromResult(
+            new UserIdentity(new UserId(Guid.NewGuid()), authenticatedUser.Name, authenticatedUser.Email)
+        );
     }
 }

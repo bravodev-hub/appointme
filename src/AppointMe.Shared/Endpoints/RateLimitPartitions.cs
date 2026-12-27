@@ -12,9 +12,13 @@ public static class RateLimitPartitions
 {
     /// <summary>One budget per signed-in user. A request without a user is limited by its client IP.</summary>
     public static RateLimitPartition<string> PerUser(HttpContext context, int permits, TimeSpan window) =>
-        FixedWindow(context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value is { Length: > 0 } userId
-            ? $"user:{userId}"
-            : ClientKey(context), permits, window);
+        FixedWindow(
+            context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value is { Length: > 0 } userId
+                ? $"user:{userId}"
+                : ClientKey(context),
+            permits,
+            window
+        );
 
     /// <summary>One budget shared by every caller.</summary>
     public static RateLimitPartition<string> AllClients(int permits, TimeSpan window) =>
@@ -29,6 +33,6 @@ public static class RateLimitPartitions
         {
             PermitLimit = permits,
             Window = window,
-            QueueLimit = 0
+            QueueLimit = 0,
         });
 }

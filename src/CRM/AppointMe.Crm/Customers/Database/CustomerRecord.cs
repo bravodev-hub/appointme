@@ -28,7 +28,7 @@ internal static class CustomerRecordExtensions
                 DateOfBirth = record.DateOfBirth,
                 Gender = Gender.ParseOrNull(record.Gender),
                 Email = record.Email,
-                RegistrationDate = record.RegistrationDate
+                RegistrationDate = record.RegistrationDate,
             };
         }
     }

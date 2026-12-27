@@ -10,7 +10,8 @@ public sealed class AppointmentTypeConfiguration : IEntityTypeConfiguration<Appo
 {
     private static readonly ValueConverter<DateTimeOffset, DateTime> UtcDateTimeOffsetConverter = new(
         value => value.UtcDateTime,
-        value => new DateTimeOffset(value, TimeSpan.Zero));
+        value => new DateTimeOffset(value, TimeSpan.Zero)
+    );
 
     public void Configure(EntityTypeBuilder<Appointment> builder)
     {
@@ -18,64 +19,72 @@ public sealed class AppointmentTypeConfiguration : IEntityTypeConfiguration<Appo
 
         builder.HasKey(appointment => appointment.Id);
 
-        builder.Property(appointment => appointment.Id)
+        builder
+            .Property(appointment => appointment.Id)
             .HasConversion(id => id.Value, value => new AppointmentId(value))
             .HasColumnType("uniqueidentifier")
             .ValueGeneratedNever();
 
-        builder.Property(appointment => appointment.CompanyId)
+        builder
+            .Property(appointment => appointment.CompanyId)
             .HasConversion(id => id.Value, value => new CompanyId(value))
             .HasColumnType("uniqueidentifier")
             .IsRequired();
 
-        builder.HasOne<BookingCompany>()
+        builder
+            .HasOne<BookingCompany>()
             .WithMany()
             .HasForeignKey(appointment => appointment.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.ComplexProperty(appointment => appointment.Period, timePeriod =>
-        {
-            timePeriod.Property(period => period.Start)
-                .HasConversion(UtcDateTimeOffsetConverter)
-                .HasColumnType("datetime2(0)")
-                .HasColumnName("Start")
-                .IsRequired();
+        builder.ComplexProperty(
+            appointment => appointment.Period,
+            timePeriod =>
+            {
+                timePeriod
+                    .Property(period => period.Start)
+                    .HasConversion(UtcDateTimeOffsetConverter)
+                    .HasColumnType("datetime2(0)")
+                    .HasColumnName("Start")
+                    .IsRequired();
 
-            timePeriod.Property(period => period.End)
-                .HasConversion(UtcDateTimeOffsetConverter)
-                .HasColumnType("datetime2(0)")
-                .HasColumnName("End")
-                .IsRequired();
-        });
+                timePeriod
+                    .Property(period => period.End)
+                    .HasConversion(UtcDateTimeOffsetConverter)
+                    .HasColumnType("datetime2(0)")
+                    .HasColumnName("End")
+                    .IsRequired();
+            }
+        );
 
-        builder.Property(appointment => appointment.ProviderId)
+        builder
+            .Property(appointment => appointment.ProviderId)
             .HasConversion(id => id.Value, value => new ServiceProviderId(value))
             .HasColumnType("uniqueidentifier")
             .IsRequired();
 
-        builder.Property(appointment => appointment.AttendeeId)
+        builder
+            .Property(appointment => appointment.AttendeeId)
             .HasConversion(id => id.Value, value => new AttendeeId(value))
             .HasColumnType("uniqueidentifier")
             .IsRequired();
 
-        builder.Property(appointment => appointment.Notes)
+        builder
+            .Property(appointment => appointment.Notes)
             .HasConversion(
                 notes => notes != null ? notes.Value : null,
-                value => value != null ? new LongString(value) : null)
+                value => value != null ? new LongString(value) : null
+            )
             .HasMaxLength(LongString.MaxLength);
 
-        builder.Property(appointment => appointment.Status)
-            .HasConversion<string>()
-            .HasMaxLength(50)
-            .IsRequired();
+        builder.Property(appointment => appointment.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
 
-        builder.Property(appointment => appointment.ScheduledAt)
+        builder
+            .Property(appointment => appointment.ScheduledAt)
             .HasConversion(UtcDateTimeOffsetConverter)
             .HasColumnType("datetime2")
             .IsRequired();
 
-        builder.Property<byte[]>("Version")
-            .IsRowVersion()
-            .IsRequired();
+        builder.Property<byte[]>("Version").IsRowVersion().IsRequired();
     }
 }

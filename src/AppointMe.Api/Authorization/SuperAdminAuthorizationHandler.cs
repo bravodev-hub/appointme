@@ -10,7 +10,8 @@ public sealed class SuperAdminAuthorizationHandler(
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        SuperAdminRequirement requirement)
+        SuperAdminRequirement requirement
+    )
     {
         var identity = await httpIdentityResolver.Resolve(CancellationToken.None);
 

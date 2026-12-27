@@ -9,9 +9,7 @@ internal static class DemoModeExtensions
     {
         public IServiceCollection AddDemoMode(IConfiguration configuration)
         {
-            services.AddOptions<DemoOptions>()
-                .BindConfiguration("Demo")
-                .ValidateOnStart();
+            services.AddOptions<DemoOptions>().BindConfiguration("Demo").ValidateOnStart();
 
             services.AddEndpoints(ApiAssembly.Instance);
 
@@ -19,7 +17,8 @@ internal static class DemoModeExtensions
             switch (provider)
             {
                 case "Keycloak":
-                    services.AddOptions<KeycloakDemoOptions>()
+                    services
+                        .AddOptions<KeycloakDemoOptions>()
                         .BindConfiguration("Demo:Keycloak")
                         .ValidateDataAnnotations();
                     services.AddHttpClient<IDemoUserAuthenticator, KeycloakDemoUserAuthenticator>();

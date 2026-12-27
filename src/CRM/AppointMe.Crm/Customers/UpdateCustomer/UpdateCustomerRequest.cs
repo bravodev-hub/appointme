@@ -13,14 +13,15 @@ public static class UpdateCustomerRequestExtensions
 {
     extension(UpdateCustomerRequest request)
     {
-        public UpdateCustomerCommand ToCommand(Guid id) => new()
-        {
-            CustomerId = id,
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            DateOfBirth = request.DateOfBirth,
-            Gender = request.Gender,
-            Email = request.Email
-        };
+        public UpdateCustomerCommand ToCommand(Guid id) =>
+            new()
+            {
+                CustomerId = id,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                DateOfBirth = request.DateOfBirth,
+                Gender = request.Gender,
+                Email = request.Email,
+            };
     }
 }

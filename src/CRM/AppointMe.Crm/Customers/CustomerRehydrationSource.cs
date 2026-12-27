@@ -8,10 +8,13 @@ namespace AppointMe.Crm.Customers;
 internal sealed class CustomerRehydrationSource(CrmDbContext dbContext) : ICustomerRehydrationSource
 {
     public async Task<PagedResult<CustomerSnapshot>> GetByCompanyAsync(
-        Guid companyId, PaginationFilter pagination, CancellationToken cancellationToken)
+        Guid companyId,
+        PaginationFilter pagination,
+        CancellationToken cancellationToken
+    )
     {
-        var customers = dbContext.Customers
-            .IgnoreQueryFilters([CustomerFilters.CompanyId])
+        var customers = dbContext
+            .Customers.IgnoreQueryFilters([CustomerFilters.CompanyId])
             .AsNoTracking()
             .Where(customer => customer.CompanyId == new CompanyId(companyId));
 
@@ -27,7 +30,8 @@ internal sealed class CustomerRehydrationSource(CrmDbContext dbContext) : ICusto
                 customer.Name.FirstName,
                 customer.Name.LastName,
                 customer.DateOfBirth != null ? customer.DateOfBirth.Value : null,
-                customer.Email != null ? customer.Email.Value : null))
+                customer.Email != null ? customer.Email.Value : null
+            ))
             .ToListAsync(cancellationToken);
 
         return items.ToPagedResult(pagination, totalCount);

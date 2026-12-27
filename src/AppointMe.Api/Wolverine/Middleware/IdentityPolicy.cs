@@ -12,8 +12,7 @@ public class IdentityPolicy : IHandlerPolicy
     {
         foreach (var chain in chains)
         {
-            chain.Middleware.Add(
-                new MethodCall(typeof(IdentityBehavior), nameof(IdentityBehavior.LoadAsync)));
+            chain.Middleware.Add(new MethodCall(typeof(IdentityBehavior), nameof(IdentityBehavior.LoadAsync)));
         }
     }
 }

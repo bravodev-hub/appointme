@@ -9,17 +9,14 @@ public sealed class ExtSqlBuilder : SqlBuilder
 
     public ExtSqlBuilder AddPagination(PaginationFilter pagination)
     {
-        AddClause("pagination",
+        AddClause(
+            "pagination",
             "OFFSET @Offset ROWS FETCH NEXT @Limit ROWS ONLY",
             new { pagination.Offset, pagination.Limit },
             " "
         );
 
-        AddClause("totalcount",
-            $",COUNT(*) OVER () AS [{TotalCountFieldName}]",
-            null,
-            " "
-        );
+        AddClause("totalcount", $",COUNT(*) OVER () AS [{TotalCountFieldName}]", null, " ");
 
         return this;
     }

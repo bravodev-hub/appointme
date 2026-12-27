@@ -7,8 +7,7 @@ namespace AppointMe.Organizations.Employees.Database;
 
 public sealed class TeamRepository(IDbConnectionFactory connectionFactory)
 {
-    private const string TeamSqlTemplate =
-        """
+    private const string TeamSqlTemplate = """
         SELECT TeamMembers.[Id],
                TeamMembers.[FirstName],
                TeamMembers.[LastName],
@@ -50,8 +49,11 @@ public sealed class TeamRepository(IDbConnectionFactory connectionFactory)
         /**pagination**/
         """;
 
-    public async Task<PagedResult<TeamMemberDto>> GetTeam(GetTeamFilter filter, CompanyId companyId,
-        CancellationToken cancellationToken)
+    public async Task<PagedResult<TeamMemberDto>> GetTeam(
+        GetTeamFilter filter,
+        CompanyId companyId,
+        CancellationToken cancellationToken
+    )
     {
         var parameters = new DynamicParameters();
         parameters.Add("@CompanyId", companyId.Value);
@@ -63,8 +65,11 @@ public sealed class TeamRepository(IDbConnectionFactory connectionFactory)
         var template = builder.AddTemplate(TeamSqlTemplate, parameters);
 
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var (records, totalCount) = await connection
-            .QueryWithPaginationAsync<TeamMemberRecord>(template.RawSql, template.Parameters, cancellationToken);
+        var (records, totalCount) = await connection.QueryWithPaginationAsync<TeamMemberRecord>(
+            template.RawSql,
+            template.Parameters,
+            cancellationToken
+        );
 
         return records.Select(record => record.ToDto()).ToPagedResult(filter.Pagination, totalCount);
     }

@@ -8,9 +8,9 @@ namespace AppointMe.Organizations.Authorization;
 public sealed class OrganizationsDefaultGrantPolicy : IDefaultGrantPolicy
 {
     public IReadOnlyCollection<RolePermissionGrant> DefaultGrants =>
-    [
-        ..EmployeeRolesGrants.DefaultGrants,
-        ..InvitationRolesGrants.DefaultGrants,
-        ..PermissionRolesGrants.DefaultGrants,
-    ];
+        [
+            .. EmployeeRolesGrants.DefaultGrants,
+            .. InvitationRolesGrants.DefaultGrants,
+            .. PermissionRolesGrants.DefaultGrants,
+        ];
 }

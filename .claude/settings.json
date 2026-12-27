@@ -1,5 +1,19 @@
 {
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && dotnet tool restore && dotnet csharpier format .",
+            "timeout": 60,
+            "statusMessage": "Formatting C#"
+          }
+        ]
+      }
+    ]
   }
 }

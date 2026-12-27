@@ -13,7 +13,8 @@ public class RegisterUserTests
         var name = PersonName.Create("Jane", "Doe");
         var email = Email.Create("jane.doe@example.com");
         var timeProvider = new FakeTimeProvider(
-            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo));
+            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo)
+        );
         var registrationDate = timeProvider.GetUtcNow();
 
         var user = User.Register(identityProviderUserId, name, email, registrationDate);

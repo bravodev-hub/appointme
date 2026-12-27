@@ -4,18 +4,19 @@ using AppointMe.Shared.Authentication;
 
 namespace AppointMe.Identity.Users;
 
-public sealed class UserIdentityRegistry(
-    IdentityDbContext dbContext,
-    TimeProvider timeProvider
-) : IUserIdentityRegistry
+public sealed class UserIdentityRegistry(IdentityDbContext dbContext, TimeProvider timeProvider) : IUserIdentityRegistry
 {
-    public async Task<UserIdentity> GetOrRegister(AuthenticatedUser authenticatedUser,
-        CancellationToken cancellationToken)
+    public async Task<UserIdentity> GetOrRegister(
+        AuthenticatedUser authenticatedUser,
+        CancellationToken cancellationToken
+    )
     {
-        var user = await dbContext.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(user => user.IdentityProviderUserId == authenticatedUser.IdentityProviderUserId,
-                cancellationToken);
+        var user = await dbContext
+            .Users.AsNoTracking()
+            .FirstOrDefaultAsync(
+                user => user.IdentityProviderUserId == authenticatedUser.IdentityProviderUserId,
+                cancellationToken
+            );
 
         user ??= await RegisterUser(authenticatedUser, cancellationToken);
 
@@ -28,7 +29,8 @@ public sealed class UserIdentityRegistry(
             identityProviderUserId: authenticatedUser.IdentityProviderUserId,
             name: authenticatedUser.Name,
             email: authenticatedUser.Email,
-            registrationDate: timeProvider.GetUtcNow());
+            registrationDate: timeProvider.GetUtcNow()
+        );
 
         dbContext.Users.Add(user);
         await dbContext.SaveChangesAsync(cancellationToken);

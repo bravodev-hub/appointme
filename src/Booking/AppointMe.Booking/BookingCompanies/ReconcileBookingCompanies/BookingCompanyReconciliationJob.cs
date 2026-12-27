@@ -4,7 +4,8 @@ namespace AppointMe.Booking.BookingCompanies.ReconcileBookingCompanies;
 
 public sealed partial class BookingCompanyReconciliationJob(
     IMessageBus bus,
-    ILogger<BookingCompanyReconciliationJob> logger)
+    ILogger<BookingCompanyReconciliationJob> logger
+)
 {
     public async Task Run(CancellationToken cancellationToken)
     {

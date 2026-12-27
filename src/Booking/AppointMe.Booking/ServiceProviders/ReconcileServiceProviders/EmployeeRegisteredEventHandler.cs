@@ -13,7 +13,8 @@ public sealed class EmployeeRegisteredEventHandler(BookingDbContext dbContext, S
             CompanyId: new CompanyId(@event.CompanyId),
             FirstName: @event.FirstName,
             LastName: @event.LastName,
-            Roles: @event.Roles);
+            Roles: @event.Roles
+        );
 
         await synchronizer.Apply(new ServiceProviderId(snapshot.EmployeeId), snapshot, cancellationToken);
 

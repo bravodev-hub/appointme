@@ -7,9 +7,7 @@ namespace AppointMe.Api.Hangfire;
 public sealed class HangfireDashboardAccess(IOptions<DemoOptions> demoOptions, IHostEnvironment environment)
 {
     private readonly string? _publicDemoEmail =
-        demoOptions.Value is { Enabled: true, User: { } user } && !environment.IsDevelopment()
-            ? user.Email
-            : null;
+        demoOptions.Value is { Enabled: true, User: { } user } && !environment.IsDevelopment() ? user.Email : null;
 
     public bool IsReadOnly(ClaimsPrincipal user)
     {

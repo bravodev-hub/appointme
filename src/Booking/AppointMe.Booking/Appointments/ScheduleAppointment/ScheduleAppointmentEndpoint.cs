@@ -11,7 +11,10 @@ internal sealed class ScheduleAppointmentEndpoint : IEndpoint
     }
 
     private static async Task<Created<ScheduleAppointmentResponse>> ScheduleAppointment(
-        [FromBody] ScheduleAppointmentRequest request, IMessageBus bus, CancellationToken cancellationToken)
+        [FromBody] ScheduleAppointmentRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         var result = await bus.InvokeAsync<ScheduleAppointmentResponse>(request.ToCommand(), cancellationToken);
         return TypedResults.Created($"/appointments/{result.Id}", result);

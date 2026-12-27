@@ -9,13 +9,15 @@ internal sealed class GetTeamEndpoint : IEndpoint
         builder.MapGet("/team", GetTeam).WithName(nameof(GetTeam));
     }
 
-    private static async Task<GetTeamResponse> GetTeam([AsParameters] GetTeamRequest request,
-        IMessageBus bus, CancellationToken cancellationToken)
+    private static async Task<GetTeamResponse> GetTeam(
+        [AsParameters] GetTeamRequest request,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
-        return await bus.InvokeAsync<GetTeamResponse>(new GetTeamQuery
-        {
-            Search = request.Search,
-            Pagination = request.ToPaginationFilter()
-        }, cancellationToken);
+        return await bus.InvokeAsync<GetTeamResponse>(
+            new GetTeamQuery { Search = request.Search, Pagination = request.ToPaginationFilter() },
+            cancellationToken
+        );
     }
 }

@@ -6,8 +6,13 @@ public static class CreateAttendee
 {
     extension(Attendee)
     {
-        public static Attendee Create(AttendeeId id, CompanyId companyId, PersonName name, DateOfBirth? dateOfBirth,
-            Email? email)
+        public static Attendee Create(
+            AttendeeId id,
+            CompanyId companyId,
+            PersonName name,
+            DateOfBirth? dateOfBirth,
+            Email? email
+        )
         {
             var attendee = new Attendee
             {
@@ -16,7 +21,7 @@ public static class CreateAttendee
                 Name = name,
                 DateOfBirth = dateOfBirth,
                 Email = email,
-                IsDeleted = false
+                IsDeleted = false,
             };
             attendee.Raise(new AttendeeProjected(id.Value, companyId.Value));
             return attendee;

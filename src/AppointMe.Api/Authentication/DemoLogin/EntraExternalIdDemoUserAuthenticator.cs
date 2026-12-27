@@ -25,7 +25,7 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
     // The native-auth API uses snake_case fields (continuation_token, challenge_type, id_token).
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
     public async Task<string?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken)
@@ -35,24 +35,32 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
         var baseUrl = BuildNativeAuthBaseUrl(entra.Authority);
 
         // 1) initiate — start the sign-in flow for the username.
-        var initiate = await PostFormAsync<NativeAuthResponse>(baseUrl + "initiate", new Dictionary<string, string>
-        {
-            ["client_id"] = clientId,
-            ["challenge_type"] = ChallengeTypes,
-            ["username"] = email
-        }, cancellationToken);
+        var initiate = await PostFormAsync<NativeAuthResponse>(
+            baseUrl + "initiate",
+            new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["challenge_type"] = ChallengeTypes,
+                ["username"] = email,
+            },
+            cancellationToken
+        );
         if (initiate?.ContinuationToken is not { } initiateToken)
         {
             return null;
         }
 
         // 2) challenge — Entra selects the authentication method; we require "password".
-        var challenge = await PostFormAsync<NativeAuthResponse>(baseUrl + "challenge", new Dictionary<string, string>
-        {
-            ["client_id"] = clientId,
-            ["challenge_type"] = ChallengeTypes,
-            ["continuation_token"] = initiateToken
-        }, cancellationToken);
+        var challenge = await PostFormAsync<NativeAuthResponse>(
+            baseUrl + "challenge",
+            new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["challenge_type"] = ChallengeTypes,
+                ["continuation_token"] = initiateToken,
+            },
+            cancellationToken
+        );
         if (challenge is null)
         {
             return null;
@@ -65,20 +73,27 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
         }
 
         // 3) token — submit the password and obtain the tokens.
-        var token = await PostFormAsync<TokenResponse>(baseUrl + "token", new Dictionary<string, string>
-        {
-            ["client_id"] = clientId,
-            ["continuation_token"] = challenge.ContinuationToken ?? initiateToken,
-            ["grant_type"] = "password",
-            ["password"] = password,
-            ["scope"] = "openid profile email"
-        }, cancellationToken);
+        var token = await PostFormAsync<TokenResponse>(
+            baseUrl + "token",
+            new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["continuation_token"] = challenge.ContinuationToken ?? initiateToken,
+                ["grant_type"] = "password",
+                ["password"] = password,
+                ["scope"] = "openid profile email",
+            },
+            cancellationToken
+        );
 
         return token?.IdToken;
     }
 
     private async Task<TResponse?> PostFormAsync<TResponse>(
-        string url, Dictionary<string, string> form, CancellationToken cancellationToken)
+        string url,
+        Dictionary<string, string> form,
+        CancellationToken cancellationToken
+    )
         where TResponse : class
     {
         using var content = new FormUrlEncodedContent(form);
@@ -116,9 +131,11 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
     /// <summary>The <c>token</c> response; only the id_token is needed to build the session.</summary>
     private sealed record TokenResponse(string? IdToken);
 
-    [LoggerMessage(LogLevel.Warning,
-        "Entra demo login: expected a 'password' challenge but got '{ChallengeType}'. " +
-        "Native authentication (email + password) may be disabled for this app registration.")]
+    [LoggerMessage(
+        LogLevel.Warning,
+        "Entra demo login: expected a 'password' challenge but got '{ChallengeType}'. "
+            + "Native authentication (email + password) may be disabled for this app registration."
+    )]
     private partial void LogUnexpectedChallenge(string? challengeType);
 
     [LoggerMessage(LogLevel.Warning, "Entra native auth call to {Url} failed: {Status} {Body}")]

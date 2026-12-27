@@ -7,17 +7,21 @@ namespace AppointMe.Api.OpenApi;
 
 public class RoleSchemaTransformer : IOpenApiSchemaTransformer
 {
-    public async Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context,
-        CancellationToken cancellationToken)
+    public async Task TransformAsync(
+        OpenApiSchema schema,
+        OpenApiSchemaTransformerContext context,
+        CancellationToken cancellationToken
+    )
     {
         var type = context.JsonTypeInfo.Type;
 
         if (typeof(Role).IsAssignableFrom(type))
         {
             schema.Type = JsonSchemaType.String;
-            schema.Enum = [.. Role.BuiltIn
-                .Where(type.IsInstanceOfType)
-                .Select(JsonNode (role) => JsonValue.Create(role.Name))];
+            schema.Enum =
+            [
+                .. Role.BuiltIn.Where(type.IsInstanceOfType).Select(JsonNode (role) => JsonValue.Create(role.Name)),
+            ];
             return;
         }
 
@@ -37,8 +41,9 @@ public class RoleSchemaTransformer : IOpenApiSchemaTransformer
 
         return type.GetInterfaces()
             .Append(type)
-            .FirstOrDefault(candidate => candidate.IsGenericType
-                                         && candidate.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            .FirstOrDefault(candidate =>
+                candidate.IsGenericType && candidate.GetGenericTypeDefinition() == typeof(IEnumerable<>)
+            )
             ?.GenericTypeArguments[0];
     }
 }

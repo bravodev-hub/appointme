@@ -8,8 +8,11 @@ internal sealed partial class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         LogUnhandledException(exception);
 
@@ -22,8 +25,8 @@ internal sealed partial class GlobalExceptionHandler(
             {
                 Title = "Internal Server Error",
                 Detail = "Unexpected error occurred.",
-                Status = StatusCodes.Status500InternalServerError
-            }
+                Status = StatusCodes.Status500InternalServerError,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

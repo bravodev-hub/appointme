@@ -76,6 +76,11 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      - name: Check C# formatting
+        run: |
+          dotnet tool restore
+          dotnet csharpier check .
+
       - name: Restore
         run: dotnet restore AppointMe.slnx
 

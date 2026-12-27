@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.ServiceProviders;
 
 public sealed record ServiceProvider : AggregateRoot

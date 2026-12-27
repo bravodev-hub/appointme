@@ -80,6 +80,8 @@ Both produce an identical running app — same images, ports, credentials, and s
 
 ### Editor setup
 
+The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on unformatted code. Install its plugin ("CSharpier" for Rider and Visual Studio, "CSharpier - Code formatter" for VS Code) and let it format on save; in Rider that is *Settings → Tools → CSharpier → Run on Save*. The plugin uses the version pinned in `.config/dotnet-tools.json`. Without an editor, `dotnet tool restore` once and then `dotnet csharpier format .` does the same.
+
 The frontend is linted and formatted by [Vite+](https://viteplus.dev) (Oxlint + Oxfmt), and CI fails on unformatted code (`npm run check`). The rules live in the `lint` and `fmt` blocks of `src/AppointMe.Frontend/vite.config.ts` — there is no `.prettierrc` or `eslint.config.js`, so an editor still set up for Prettier or ESLint falls back to its own style. Whatever your editor, `npm run format` in `src/AppointMe.Frontend` fixes formatting before you commit.
 
 **Rider / WebStorm / IntelliJ IDEA**

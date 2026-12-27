@@ -5,8 +5,11 @@ namespace AppointMe.Crm.Customers.DeleteCustomer;
 
 public sealed class DeleteCustomerCommandHandler(CrmDbContext dbContext)
 {
-    public async Task HandleAsync(DeleteCustomerCommand command, Principal principal,
-        CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        DeleteCustomerCommand command,
+        Principal principal,
+        CancellationToken cancellationToken
+    )
     {
         principal.Require(CustomerPermissions.Delete);
 

@@ -1,4 +1,3 @@
-
 namespace AppointMe.Crm.Customers.DeleteCustomer;
 
 internal sealed class DeleteCustomerEndpoint : IEndpoint

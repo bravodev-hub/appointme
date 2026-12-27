@@ -6,7 +6,8 @@ namespace AppointMe.Identity.Users.InviteUser;
 
 public sealed class EmployeeInvitedHandler(
     IIdentityProvider identityProvider,
-    IOptions<FrontendOptions> frontendOptions)
+    IOptions<FrontendOptions> frontendOptions
+)
 {
     public async Task HandleAsync(EmployeeInvited @event, CancellationToken cancellationToken)
     {
@@ -14,6 +15,7 @@ public sealed class EmployeeInvitedHandler(
             email: @event.Email,
             name: null,
             redirectUri: frontendOptions.Value.InvitationUrl,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken
+        );
     }
 }

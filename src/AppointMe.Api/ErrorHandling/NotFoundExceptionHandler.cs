@@ -9,8 +9,11 @@ internal sealed partial class NotFoundExceptionHandler(
     ILogger<NotFoundExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
-        CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         if (exception is not NotFoundException notFoundException)
         {
@@ -28,8 +31,8 @@ internal sealed partial class NotFoundExceptionHandler(
             {
                 Title = "Resource Not Found",
                 Detail = notFoundException.UserMessage,
-                Status = StatusCodes.Status404NotFound
-            }
+                Status = StatusCodes.Status404NotFound,
+            },
         };
 
         return await problemDetailsService.TryWriteAsync(context);

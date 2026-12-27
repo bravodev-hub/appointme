@@ -14,14 +14,25 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
     private const string DemoAuthenticationType = "DemoLogin";
 
     private static readonly string[] RelevantClaimTypes =
-        ["sub", "oid", "name", "given_name", "family_name", "email", "email_verified", "emails", "preferred_username"];
+    [
+        "sub",
+        "oid",
+        "name",
+        "given_name",
+        "family_name",
+        "email",
+        "email_verified",
+        "emails",
+        "preferred_username",
+    ];
 
     private static readonly string[] NameClaimTypes = ["name", "given_name", "family_name", "preferred_username"];
     private static readonly string[] EmailClaimTypes = ["email", "emails"];
 
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/login/demo", DemoLogin)
+        builder
+            .MapGet("/login/demo", DemoLogin)
             .AllowAnonymous()
             .RequireClientRateLimit(permits: 600, TimeSpan.FromHours(1))
             .WithName(nameof(DemoLogin))
@@ -34,7 +45,8 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
         IOptions<FrontendOptions> frontendOptions,
         IDemoUserAuthenticator authenticator,
         ILogger<DemoLoginEndpoint> logger,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (!demoOptions.Value.Enabled || demoOptions.Value.User is not { } demoUser)
         {
@@ -59,7 +71,9 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
         // Logout sends the id_token as id_token_hint, as for an OIDC sign-in; without it the identity provider
         // refuses the end-session request.
         var properties = new AuthenticationProperties();
-        properties.StoreTokens([new AuthenticationToken { Name = OpenIdConnectParameterNames.IdToken, Value = idToken }]);
+        properties.StoreTokens([
+            new AuthenticationToken { Name = OpenIdConnectParameterNames.IdToken, Value = idToken },
+        ]);
         await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, properties);
 
         return TypedResults.Redirect(frontendOptions.Value.BaseUrl.ToString());

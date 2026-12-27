@@ -29,26 +29,26 @@ internal static class RateLimitingExtensions
         var message = "Too many requests. Try again later.";
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
         {
-            context.HttpContext.Response.Headers.RetryAfter =
-                ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+            context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(
+                CultureInfo.InvariantCulture
+            );
             var minutes = (int)Math.Ceiling(retryAfter.TotalMinutes);
-            message = minutes <= 1
-                ? "Too many requests. Try again in a minute."
-                : $"Too many requests. Try again in {minutes} minutes.";
+            message =
+                minutes <= 1
+                    ? "Too many requests. Try again in a minute."
+                    : $"Too many requests. Try again in {minutes} minutes.";
         }
 
         var problemDetails = new ProblemDetails
         {
             Title = "Too Many Requests",
             Detail = message,
-            Status = StatusCodes.Status429TooManyRequests
+            Status = StatusCodes.Status429TooManyRequests,
         };
 
         var problemDetailsService = context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
-        await problemDetailsService.WriteAsync(new ProblemDetailsContext
-        {
-            HttpContext = context.HttpContext,
-            ProblemDetails = problemDetails
-        });
+        await problemDetailsService.WriteAsync(
+            new ProblemDetailsContext { HttpContext = context.HttpContext, ProblemDetails = problemDetails }
+        );
     }
 }

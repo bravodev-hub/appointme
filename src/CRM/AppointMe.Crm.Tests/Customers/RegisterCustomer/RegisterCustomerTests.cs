@@ -14,8 +14,13 @@ public class RegisterCustomerTests
         var companyId = new CompanyId(Guid.NewGuid());
         var name = PersonName.Create("John", "Doe");
         var email = Email.Create("john@example.com");
-        var timeProvider = new FakeTimeProvider(DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo));
-        var dateOfBirth = DateOfBirth.Create(DateOnly.Parse("2000-01-10", DateTimeFormatInfo.InvariantInfo), timeProvider);
+        var timeProvider = new FakeTimeProvider(
+            DateTimeOffset.Parse("5 Oct 2025 12:00Z", DateTimeFormatInfo.InvariantInfo)
+        );
+        var dateOfBirth = DateOfBirth.Create(
+            DateOnly.Parse("2000-01-10", DateTimeFormatInfo.InvariantInfo),
+            timeProvider
+        );
         const Gender gender = Gender.Female;
         var registrationDate = timeProvider.GetUtcNow();
 

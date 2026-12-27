@@ -21,7 +21,7 @@ public static class RegisterCustomerRequestExtensions
                 LastName = request.LastName,
                 DateOfBirth = request.DateOfBirth,
                 Gender = request.Gender,
-                Email = request.Email
+                Email = request.Email,
             };
         }
     }

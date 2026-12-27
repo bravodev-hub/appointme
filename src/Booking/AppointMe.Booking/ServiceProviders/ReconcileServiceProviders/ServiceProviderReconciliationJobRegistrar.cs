@@ -12,6 +12,7 @@ internal sealed class ServiceProviderReconciliationJobRegistrar : IRecurringJobR
         scheduler.AddOrUpdate<ServiceProviderReconciliationJob>(
             JobId,
             job => job.Run(CancellationToken.None),
-            CronExpression);
+            CronExpression
+        );
     }
 }

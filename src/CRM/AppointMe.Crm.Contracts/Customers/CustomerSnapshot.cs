@@ -6,4 +6,5 @@ public sealed record CustomerSnapshot(
     string FirstName,
     string? LastName,
     DateOnly? DateOfBirth,
-    string? Email);
+    string? Email
+);

@@ -1,4 +1,3 @@
-
 namespace AppointMe.Booking.Attendees.Database;
 
 internal static class AttendeeQueries
@@ -7,8 +6,7 @@ internal static class AttendeeQueries
     {
         public async Task<Attendee> LoadAsync(AttendeeId id, CancellationToken cancellationToken)
         {
-            var attendee = await attendees
-                .SingleOrDefaultAsync(attendee => attendee.Id == id, cancellationToken);
+            var attendee = await attendees.SingleOrDefaultAsync(attendee => attendee.Id == id, cancellationToken);
 
             return attendee ?? throw new NotFoundException("attendee", id.Value);
         }

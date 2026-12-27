@@ -13,7 +13,7 @@ public sealed class GetCurrentUserAccessQueryHandler
         {
             CompanyId = memberPrincipal.CompanyId.Value,
             Roles = [.. memberPrincipal.Roles.Select(role => role.Name)],
-            Permissions = [.. memberPrincipal.Permissions.Select(permission => permission.Code)]
+            Permissions = [.. memberPrincipal.Permissions.Select(permission => permission.Code)],
         };
     }
 }

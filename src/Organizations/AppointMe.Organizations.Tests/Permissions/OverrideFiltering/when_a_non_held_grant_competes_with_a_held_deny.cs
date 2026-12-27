@@ -7,10 +7,10 @@ public class when_a_non_held_grant_competes_with_a_held_deny : behaves_like_reso
     protected override IReadOnlySet<Role> Roles => new HashSet<Role> { Role.Manager };
 
     protected override IEnumerable<RolePermissionOverride> Overrides =>
-    [
-        Create.Override.WithRole(Role.Owner).WithPermission(Write).Build(), // Owner not held
-        Create.Override.WithRole(Role.Manager).WithPermission(Write).Denied().Build() // Manager held, denies
-    ];
+        [
+            Create.Override.WithRole(Role.Owner).WithPermission(Write).Build(), // Owner not held
+            Create.Override.WithRole(Role.Manager).WithPermission(Write).Denied().Build(), // Manager held, denies
+        ];
 
     protected override IOverrideConflictPolicy Policy => new GrantWinsPolicy();
 

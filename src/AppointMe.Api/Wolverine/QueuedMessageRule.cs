@@ -17,8 +17,9 @@ public sealed class QueuedMessageRule : IEnvelopeRule
         }
 
         throw new InvalidOperationException(
-            $"{envelope.MessageType} can't be queued, because the queue doesn't keep its user. Run it with InvokeAsync, " +
-            "or raise an event. Code without a user sends it with AsSystem.");
+            $"{envelope.MessageType} can't be queued, because the queue doesn't keep its user. Run it with InvokeAsync, "
+                + "or raise an event. Code without a user sends it with AsSystem."
+        );
     }
 
     // The nodes of a cluster send each other commands, and reply to them.

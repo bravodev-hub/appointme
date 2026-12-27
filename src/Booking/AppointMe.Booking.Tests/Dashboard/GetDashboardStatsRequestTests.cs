@@ -18,7 +18,8 @@ public class GetDashboardStatsRequestTests
     public void should_reject_a_daily_trend_longer_than_the_bucket_limit()
     {
         var error = Assert.Throws<ValidationException>(() =>
-            Request(LeapYearStart, LeapYearStart.AddYears(2), "day").ToQuery());
+            Request(LeapYearStart, LeapYearStart.AddYears(2), "day").ToQuery()
+        );
 
         Assert.Equal("The period can't be longer than 400 days.", error.Message);
     }
@@ -41,17 +42,18 @@ public class GetDashboardStatsRequestTests
             CompareFrom = LeapYearStart.AddYears(-2),
             CompareTo = LeapYearStart,
             Bucket = "day",
-            TimeZone = "Europe/London"
+            TimeZone = "Europe/London",
         };
 
         Assert.Throws<ValidationException>(request.ToQuery);
     }
 
-    private static GetDashboardStatsRequest Request(DateTimeOffset from, DateTimeOffset to, string bucket) => new()
-    {
-        From = from,
-        To = to,
-        Bucket = bucket,
-        TimeZone = "Europe/London"
-    };
+    private static GetDashboardStatsRequest Request(DateTimeOffset from, DateTimeOffset to, string bucket) =>
+        new()
+        {
+            From = from,
+            To = to,
+            Bucket = bucket,
+            TimeZone = "Europe/London",
+        };
 }

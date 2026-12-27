@@ -18,10 +18,10 @@ internal sealed class LogoutEndpoint : IEndpoint
     private static async Task<Ok<LogoutResponse>> Logout(HttpContext context, IOptions<FrontendOptions> frontendOptions)
     {
         await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        await context.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme, new AuthenticationProperties
-        {
-            RedirectUri = frontendOptions.Value.BaseUrl.ToString()
-        });
+        await context.SignOutAsync(
+            OpenIdConnectDefaults.AuthenticationScheme,
+            new AuthenticationProperties { RedirectUri = frontendOptions.Value.BaseUrl.ToString() }
+        );
 
         // The OIDC handler redirects to the end-session endpoint; the SPA navigates there instead.
         var endSessionUrl = context.Response.Headers.Location.ToString();
