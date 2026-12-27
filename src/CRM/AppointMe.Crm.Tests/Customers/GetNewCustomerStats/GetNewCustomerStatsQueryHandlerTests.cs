@@ -1,8 +1,8 @@
 using System.Globalization;
 using AppointMe.Crm.Customers.GetNewCustomerStats;
+using AppointMe.Shared.Authorization.Permissions;
 using AppointMe.Shared.Authorization.Principals;
 using AppointMe.Shared.Companies;
-using AppointMe.Shared.Domain.Errors;
 
 namespace AppointMe.Crm.Tests.Customers.GetNewCustomerStats;
 
@@ -22,7 +22,7 @@ public class GetNewCustomerStatsQueryHandlerTests
             TimeZone = "Europe/London"
         };
 
-        await Assert.ThrowsAsync<AccessDeniedException>(() => handler.HandleAsync(
+        await Assert.ThrowsAsync<MissingPermissionException>(() => handler.HandleAsync(
             query, new CompanyId(NewId()), new AnonymousPrincipal(), CancellationToken.None));
     }
 }

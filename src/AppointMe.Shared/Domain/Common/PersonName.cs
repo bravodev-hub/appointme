@@ -40,19 +40,19 @@ public static class PersonNameFactory
         {
             if (string.IsNullOrWhiteSpace(firstName))
             {
-                throw new ValidationException($"{nameof(firstName)} must not be empty.");
+                throw new ValidationException("First name must not be empty.");
             }
 
             if (firstName.Length > PersonName.FirstNameMaxLength)
             {
                 throw new ValidationException(
-                    $"{nameof(firstName)} must be {PersonName.FirstNameMaxLength} chars at max.");
+                    $"First name must be {PersonName.FirstNameMaxLength} characters at max.");
             }
 
             if (lastName?.Length > PersonName.LastNameMaxLength)
             {
                 throw new ValidationException(
-                    $"{nameof(lastName)} must be {PersonName.LastNameMaxLength} chars at max.");
+                    $"Last name must be {PersonName.LastNameMaxLength} characters at max.");
             }
 
             return new PersonName(firstName.Capitalize(), lastName?.Capitalize());

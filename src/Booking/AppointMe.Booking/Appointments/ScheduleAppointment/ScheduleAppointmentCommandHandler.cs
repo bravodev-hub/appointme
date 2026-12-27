@@ -20,7 +20,7 @@ public sealed class ScheduleAppointmentCommandHandler(
 
         if (!providerExists)
         {
-            throw new ValidationException("Service provider not found.");
+            throw new ValidationException("This service provider no longer exists.");
         }
 
         var attendeeId = new AttendeeId(command.AttendeeId);
@@ -29,7 +29,7 @@ public sealed class ScheduleAppointmentCommandHandler(
 
         if (!attendeeExists)
         {
-            throw new ValidationException("Attendee not found.");
+            throw new ValidationException("This customer no longer exists.");
         }
 
         var appointment = Appointment.Schedule(

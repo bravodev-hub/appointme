@@ -24,7 +24,7 @@ public class PrincipalAuthorizationExtensionsTests
     {
         var principal = PrincipalWith(Read);
 
-        var error = Assert.Throws<AccessDeniedException>(() => principal.Require(Read, Write));
+        var error = Assert.Throws<MissingPermissionException>(() => principal.Require(Read, Write));
 
         Assert.Contains(Write.Code, error.Message);
     }
@@ -34,7 +34,7 @@ public class PrincipalAuthorizationExtensionsTests
     {
         var principal = PrincipalWith();
 
-        var error = Assert.Throws<AccessDeniedException>(() => principal.Require(Read, Write));
+        var error = Assert.Throws<MissingPermissionException>(() => principal.Require(Read, Write));
 
         Assert.Contains(Read.Code, error.Message);
         Assert.Contains(Write.Code, error.Message);

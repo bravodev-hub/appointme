@@ -16,8 +16,7 @@ public static class PrincipalAuthorizationExtensions
 
             if (!permissions.All(principal.HasPermission))
             {
-                throw new AccessDeniedException(
-                    $"The following permissions are required: {string.Join(", ", permissions.Select(permission => permission.Code))}.");
+                throw new MissingPermissionException(permissions);
             }
         }
 
@@ -25,7 +24,7 @@ public static class PrincipalAuthorizationExtensions
         {
             if (!principal.HasAccessTo(companyId))
             {
-                throw new AccessDeniedException("The caller does not have access to this company.");
+                throw new AccessDeniedException("You don't have access to this company.");
             }
         }
     }

@@ -63,7 +63,7 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
         var users = await usersApi.GetUsersAsync(options.Realm, email: email, exact: true,
             cancellationToken: cancellationToken);
         var user = users.FirstOrDefault()
-                   ?? throw new NotFoundException($"No Keycloak user found for email '{email}'.");
+                   ?? throw new InvalidOperationException($"No Keycloak user found for email '{email}'.");
 
         await usersApi.PutUsersSendVerifyEmailByUserIdAsync(
             options.Realm,

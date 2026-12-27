@@ -27,7 +27,7 @@ internal sealed partial class AccessDeniedExceptionHandler(
             ProblemDetails = new ProblemDetails
             {
                 Title = "Access denied",
-                Detail = accessDeniedException.Message,
+                Detail = accessDeniedException.UserMessage,
                 Status = StatusCodes.Status403Forbidden
             }
         };

@@ -10,7 +10,7 @@ internal static class AttendeeQueries
             var attendee = await attendees
                 .SingleOrDefaultAsync(attendee => attendee.Id == id, cancellationToken);
 
-            return attendee ?? throw new NotFoundException($"Attendee with id='{id.Value}' not found");
+            return attendee ?? throw new NotFoundException("attendee", id.Value);
         }
     }
 }

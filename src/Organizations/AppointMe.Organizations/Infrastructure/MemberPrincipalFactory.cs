@@ -17,7 +17,7 @@ public class MemberPrincipalFactory(
 
         if (roles is null || roles.Count == 0)
         {
-            throw new AccessDeniedException("User is not authorized to access requested company.");
+            throw new AccessDeniedException("You don't have access to this company.");
         }
 
         var permissionOverrides = await permissionOverridesCache.GetAsync(companyId, cancellationToken);

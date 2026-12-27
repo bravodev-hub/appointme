@@ -10,7 +10,7 @@ internal static class ServiceProviderQueries
             var serviceProvider = await serviceProviders
                 .SingleOrDefaultAsync(serviceProvider => serviceProvider.Id == id, cancellationToken);
 
-            return serviceProvider ?? throw new NotFoundException($"Service provider with id='{id.Value}' not found");
+            return serviceProvider ?? throw new NotFoundException("service provider", id.Value);
         }
     }
 }

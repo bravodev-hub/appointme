@@ -44,7 +44,7 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
         CancellationToken cancellationToken)
     {
         return await GetById(customerId, companyId, cancellationToken) ??
-               throw new NotFoundException($"Customer with id='{customerId.Value}' was not found");
+               throw new NotFoundException("customer", customerId.Value);
     }
 
     public async Task<PagedResult<CustomerDto>> GetAll(string[] searchTokens, PaginationFilter pagination,

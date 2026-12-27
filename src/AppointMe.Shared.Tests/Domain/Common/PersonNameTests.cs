@@ -25,7 +25,7 @@ public class PersonNameTests
     {
         var error = Assert.Throws<ValidationException>(() => PersonName.Create("", null));
 
-        Assert.Equal("firstName must not be empty.", error.Message);
+        Assert.Equal("First name must not be empty.", error.Message);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class PersonNameTests
     {
         var error = Assert.Throws<ValidationException>(() => PersonName.Create(new string('A', 101), null));
 
-        Assert.Equal("firstName must be 100 chars at max.", error.Message);
+        Assert.Equal("First name must be 100 characters at max.", error.Message);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class PersonNameTests
     {
         var error = Assert.Throws<ValidationException>(() => PersonName.Create("John", new string('B', 101)));
 
-        Assert.Equal("lastName must be 100 chars at max.", error.Message);
+        Assert.Equal("Last name must be 100 characters at max.", error.Message);
     }
 
     [Theory]

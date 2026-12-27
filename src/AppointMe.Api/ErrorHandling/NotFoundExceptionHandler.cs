@@ -27,7 +27,7 @@ internal sealed partial class NotFoundExceptionHandler(
             ProblemDetails = new ProblemDetails
             {
                 Title = "Resource Not Found",
-                Detail = notFoundException.Message,
+                Detail = notFoundException.UserMessage,
                 Status = StatusCodes.Status404NotFound
             }
         };

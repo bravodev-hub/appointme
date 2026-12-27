@@ -26,7 +26,7 @@ internal sealed partial class ValidationExceptionHandler(
             ProblemDetails = new ApiProblem
             {
                 Title = "Validation Error",
-                Detail = validationException.Message,
+                Detail = validationException.UserMessage,
                 Status = StatusCodes.Status400BadRequest,
                 Code = validationException.Code
             }

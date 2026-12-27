@@ -10,7 +10,7 @@ internal static class EmployeeInvitationQueries
             var invitation = await employeeInvitations.SingleOrDefaultAsync(invitation =>
                 invitation.Id == id && invitation.CompanyId == companyId, cancellationToken);
 
-            return invitation ?? throw new NotFoundException($"Employee invitation with id='{id.Value}' not found");
+            return invitation ?? throw new NotFoundException("invitation", id.Value);
         }
 
         public async Task<EmployeeInvitation> LoadForRecipientAsync(EmployeeInvitationId id, Email email,
@@ -21,7 +21,7 @@ internal static class EmployeeInvitationQueries
                 .SingleOrDefaultAsync(invitation => invitation.Id == id
                                                     && invitation.Email == email, cancellationToken);
 
-            return invitation ?? throw new NotFoundException($"Employee invitation with id='{id.Value}' not found");
+            return invitation ?? throw new NotFoundException("invitation", id.Value);
         }
     }
 }

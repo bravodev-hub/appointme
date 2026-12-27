@@ -1,3 +1,6 @@
 namespace AppointMe.Shared.Domain.Errors;
 
-public class NotFoundException(string message, ErrorCode? code = null) : DomainException(message, code);
+public class NotFoundException(string name, Guid id) : DomainException($"No {name} with id '{id}' was found.")
+{
+    public override string UserMessage { get; } = $"This {name} no longer exists.";
+}

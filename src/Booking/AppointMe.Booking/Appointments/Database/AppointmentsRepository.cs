@@ -46,7 +46,7 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
         CancellationToken cancellationToken)
     {
         return await GetById(appointmentId, companyId, cancellationToken)
-               ?? throw new NotFoundException($"Appointment with id='{appointmentId.Value}' was not found");
+               ?? throw new NotFoundException("appointment", appointmentId.Value);
     }
 
     public async Task<IReadOnlyList<AppointmentDto>> GetByDateRange(DateTimeOffsetPeriod range,

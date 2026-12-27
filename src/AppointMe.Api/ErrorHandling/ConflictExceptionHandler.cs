@@ -26,7 +26,7 @@ internal sealed partial class ConflictExceptionHandler(
             ProblemDetails = new ApiProblem
             {
                 Title = "Conflict",
-                Detail = conflictException.Message,
+                Detail = conflictException.UserMessage,
                 Status = StatusCodes.Status409Conflict,
                 Code = conflictException.Code
             }

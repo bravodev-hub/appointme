@@ -294,6 +294,8 @@ The same rule applies inside event handlers that build projections from cross-mo
 
 **Permission Auto-Discovery**: Permissions are auto-discovered by assembly scanning. Define permissions as `public static readonly Permission` fields on static classes ending with `Permissions`. Register via `.AddPermissions(assembly)` which also auto-discovers `IDefaultGrantPolicy` implementations via Scrutor.
 
+**Error messages**: The message of a `DomainException` is what the user reads, so write it for them, without ids, permission names or other internal words. An exception that needs such details in the log keeps them in `Message` and overrides `UserMessage`, which is what the API answers (`NotFoundException`, `MissingPermissionException`).
+
 **Error codes**: An error that a caller reacts to in particular gets an `ErrorCode`: `throw new ConflictException("…", code: InvitationErrorCodes.EmployeeAlreadyExists)`. Declare it as a `public static readonly ErrorCode` field on a static class ending with `ErrorCodes`, next to the feature that throws it. `.AddErrorCodes(assembly)` in the module's registration finds the codes and puts them on the `ErrorCode` list in the API contract, so a new code needs `/regenerate-api`.
 
 ### Naming Conventions

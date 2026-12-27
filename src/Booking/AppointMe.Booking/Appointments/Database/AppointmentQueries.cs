@@ -10,7 +10,7 @@ internal static class AppointmentQueries
             var appointment = await appointments
                 .SingleOrDefaultAsync(appointment => appointment.Id == id, cancellationToken);
 
-            return appointment ?? throw new NotFoundException($"Appointment with id='{id.Value}' not found");
+            return appointment ?? throw new NotFoundException("appointment", id.Value);
         }
     }
 }

@@ -10,7 +10,7 @@ internal static class CompanyPermissionPolicyQueries
                 .Include(policy => policy.Overrides)
                 .SingleOrDefaultAsync(policy => policy.CompanyId == companyId, cancellationToken);
 
-            return policy ?? throw new NotFoundException($"Company with id='{companyId.Value}' not found");
+            return policy ?? throw new NotFoundException("company", companyId.Value);
         }
     }
 }

@@ -10,7 +10,7 @@ internal static class CustomerQueries
             var customer = await customers
                 .SingleOrDefaultAsync(customer => customer.Id == id, cancellationToken);
 
-            return customer ?? throw new NotFoundException($"Customer with id='{id.Value}' not found");
+            return customer ?? throw new NotFoundException("customer", id.Value);
         }
     }
 }

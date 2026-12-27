@@ -8,7 +8,7 @@ internal static class CompanyQueries
         {
             var company = await companies.SingleOrDefaultAsync(company => company.Id == id, cancellationToken);
 
-            return company ?? throw new NotFoundException($"Company with id='{id.Value}' not found");
+            return company ?? throw new NotFoundException("company", id.Value);
         }
     }
 }

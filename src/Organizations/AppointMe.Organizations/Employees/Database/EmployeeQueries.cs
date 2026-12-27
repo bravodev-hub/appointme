@@ -9,7 +9,7 @@ internal static class EmployeeQueries
             var employee = await employees.SingleOrDefaultAsync(employee =>
                 employee.Id == id && employee.CompanyId == companyId, cancellationToken);
 
-            return employee ?? throw new NotFoundException($"Employee with id='{id.Value}' not found");
+            return employee ?? throw new NotFoundException("employee", id.Value);
         }
     }
 }

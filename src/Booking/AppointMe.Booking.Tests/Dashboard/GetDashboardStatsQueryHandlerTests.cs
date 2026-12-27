@@ -1,5 +1,6 @@
 using System.Globalization;
 using AppointMe.Booking.Dashboard.GetDashboardStats;
+using AppointMe.Shared.Authorization.Permissions;
 using AppointMe.Shared.Authorization.Principals;
 
 namespace AppointMe.Booking.Tests.Dashboard;
@@ -22,7 +23,7 @@ public class GetDashboardStatsQueryHandlerTests
             TimeZone = "Europe/London"
         };
 
-        await Assert.ThrowsAsync<AccessDeniedException>(() => handler.HandleAsync(
+        await Assert.ThrowsAsync<MissingPermissionException>(() => handler.HandleAsync(
             query, new CompanyId(NewId()), new AnonymousPrincipal(), CancellationToken.None));
     }
 }
