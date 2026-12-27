@@ -554,8 +554,8 @@ if [[ ! -d "$GEN_DIR/src" ]]; then
 else
   (
     cd "$GEN_DIR/src/$NAME.Frontend"
-    npm ci --ignore-scripts && npm run check && npm run build
-  ) && pass "generated frontend passes vp check and builds" || fail "generated frontend failed"
+    npm ci --ignore-scripts && npm run check && npm test && npm run build
+  ) && pass "generated frontend passes vp check and its tests, and builds" || fail "generated frontend failed"
 fi
 
 # --- assertions: overlay README --------------------------------------------

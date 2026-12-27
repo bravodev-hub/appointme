@@ -1,29 +1,12 @@
-const getGmtOffsetLabel = (timeZone: string, date = new Date()): string => {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        hour12: false,
-        timeZoneName: 'shortOffset',
-    }).formatToParts(date);
+import { Temporal } from 'temporal-polyfill';
 
-    const offsetPart = parts.find(p => p.type === 'timeZoneName')?.value;
+/** Shows a time zone with its current offset: "(GMT+05:30) Asia/Kolkata". */
+export const formatTimeZoneLabel = (timeZone: string): string =>
+    `(GMT${Temporal.Now.zonedDateTimeISO(timeZone).offset}) ${timeZone}`;
 
-    // Example values: "GMT+1", "GMT-5"
-    if (!offsetPart || offsetPart === 'GMT') {
-        return '(GMT+00:00)';
-    }
-
-    const match = offsetPart.match(/GMT([+-]\d+)/);
-    if (!match) {
-        return '(GMT+00:00)';
-    }
-
-    const hours = Number(match[1]);
-    const sign = hours >= 0 ? '+' : '-';
-    const absHours = Math.abs(hours).toString().padStart(2, '0');
-
-    return `(GMT${sign}${absHours}:00)`;
-};
-
-export const formatTimeZoneLabel = (timeZone: string): string => {
-    return `${getGmtOffsetLabel(timeZone)} ${timeZone}`;
-};
+/** The time zones that the browser knows, from west to east, then by name. */
+export const listTimeZones = (): string[] =>
+    Intl.supportedValuesOf('timeZone')
+        .map(id => ({ id, offset: Temporal.Now.zonedDateTimeISO(id).offsetNanoseconds }))
+        .sort((a, b) => a.offset - b.offset || a.id.localeCompare(b.id))
+        .map(({ id }) => id);

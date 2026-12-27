@@ -23,6 +23,7 @@ npm install
 npm run dev          # Development server (port 5173)
 npm run build        # Production build (vp build)
 npm run check        # Format check + lint + type-check in one pass (vp check) — what CI runs
+npm test             # Unit tests (vp test)
 npm run lint         # Oxlint + type-check (vp lint)
 npm run format       # Oxfmt (vp fmt)
 npm run generate:api # Build the API (writes obj/openapi.json), then regenerate the client (see /regenerate-api skill)

@@ -1,4 +1,4 @@
-import { formatTimeZoneLabel } from '../format';
+import { formatTimeZoneLabel, listTimeZones } from '../format';
 import {
     Card,
     CardContent,
@@ -31,46 +31,9 @@ const onboardingFormSchema = z.object({
 
 type OnboardingFormValues = z.infer<typeof onboardingFormSchema>;
 
-function getOffsetMinutes(timeZone: string, date = new Date()): number {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        hour12: false,
-        timeZoneName: 'shortOffset',
-    }).formatToParts(date);
-
-    const offsetPart = parts.find(p => p.type === 'timeZoneName')?.value;
-
-    // Examples: "GMT+1", "GMT-5", "GMT"
-    if (!offsetPart || offsetPart === 'GMT') {
-        return 0;
-    }
-
-    const match = offsetPart.match(/GMT([+-]\d+)/);
-    if (!match) {
-        return 0;
-    }
-
-    return Number(match[1]) * 60;
-}
 export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const navigate = useNavigate();
-    const timeZones = useMemo(
-        () =>
-            Intl.supportedValuesOf('timeZone')
-                .map(tz => ({
-                    id: tz,
-                    offset: getOffsetMinutes(tz),
-                }))
-                .sort((a, b) => {
-                    if (a.offset !== b.offset) {
-                        return a.offset - b.offset;
-                    }
-
-                    return a.id.localeCompare(b.id);
-                })
-                .map(x => x.id),
-        [],
-    );
+    const timeZones = useMemo(() => listTimeZones(), []);
     const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     const { control, formState, handleSubmit, setError } = useForm<OnboardingFormValues>({

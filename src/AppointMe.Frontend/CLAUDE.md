@@ -10,12 +10,15 @@ The frontend toolchain is [Vite+](https://viteplus.dev) (`vp`), installed projec
 npm run dev               # vp dev — Vite dev server on https://localhost:5173 (mkcert auto-HTTPS)
 npm run build             # vp build — production bundle only, no type-check
 npm run check             # vp check — format check + Oxlint + type-check in one pass; what CI runs
+npm test                  # vp test — unit tests, once; `npm test -- --watch` reruns them on changes. CI runs them too
 npm run lint              # vp lint — Oxlint + type-check
 npm run format            # vp fmt — Oxfmt; `npx vp check --fix` also applies lint autofixes
 npm run generate:api      # Build AppointMe.Api (writes its obj/openapi.json), then regenerate the API client
 ```
 
 **Type-checking** runs inside `vp lint` / `vp check` via tsgolint (TypeScript 7), enabled by `lint.options.typeCheck` in `vite.config.ts`. It follows the root `tsconfig.json` references, so it covers app and config sources. Type-check only: `npx vp check --no-fmt --no-lint`. The `typescript` package (also 7) stays installed for editor tooling; `npx tsc -b` still works but no script runs it.
+
+**Tests** sit next to the code they test (`timezone.test.ts`), import from `vite-plus/test`, and are named like the backend's: `should …`. They cover plain functions and run in Node, without a browser. To test logic that is inside a component or hook, move it to a plain function in its own file (`format-date-range.ts`).
 
 Lint and format config both live in `vite.config.ts` (`lint` and `fmt` blocks) — there is no `eslint.config.js` or `.prettierrc`.
 

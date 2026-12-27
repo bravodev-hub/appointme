@@ -118,6 +118,10 @@ jobs:
         working-directory: src/AppointMe.Frontend
         run: npm run check
 
+      - name: Frontend tests
+        working-directory: src/AppointMe.Frontend
+        run: npm test
+
       - name: Frontend build
         working-directory: src/AppointMe.Frontend
         run: npm run build

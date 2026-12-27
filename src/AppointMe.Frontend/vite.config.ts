@@ -89,7 +89,8 @@ export default defineConfig(({ mode }) => {
                 },
             ],
         },
-        plugins: lazyPlugins(() => [svgr(), react(), tailwindcss(), mkcert()]),
+        // mkcert installs a local certificate authority, which a test run doesn't need.
+        plugins: lazyPlugins(() => [svgr(), react(), tailwindcss(), mode !== 'test' && mkcert()]),
         resolve: {
             alias: {
                 '@': path.resolve(import.meta.dirname, './src'),
