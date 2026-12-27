@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace AppointMe.Identity.Users.InviteUser;
 
-public sealed class EmployeeInvitationResentHandler(
+public sealed class EmployeeInvitationResentEventHandler(
     IIdentityProvider identityProvider,
     IOptions<FrontendOptions> frontendOptions
 )

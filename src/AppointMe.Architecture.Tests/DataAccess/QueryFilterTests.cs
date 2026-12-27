@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace AppointMe.Architecture.Tests.DataAccess;
@@ -9,26 +8,13 @@ public class QueryFilterTests
     private const string CompanyFilterName = "CompanyId";
 
     private static IEnumerable<IEntityType> EntitiesWithACompany =>
-        Solution
-            .ModuleTypes.Where(type => type.IsAssignableTo(typeof(DbContext)))
-            .SelectMany(type => ModelOf(type).GetEntityTypes())
+        DbContexts
+            .Types.SelectMany(type => ModelOf(type).GetEntityTypes())
             .Where(entity => entity.FindProperty(CompanyPropertyName) is not null);
 
-    // The model needs only the options. What else a DbContext takes is used when a query runs.
     private static IModel ModelOf(Type dbContextType)
     {
-        var optionsBuilder = (DbContextOptionsBuilder)
-            Activator.CreateInstance(typeof(DbContextOptionsBuilder<>).MakeGenericType(dbContextType))!;
-        var options = optionsBuilder.UseSqlServer().Options;
-
-        var arguments = dbContextType
-            .GetConstructors()
-            .Single()
-            .GetParameters()
-            .Select(parameter => parameter.ParameterType.IsInstanceOfType(options) ? options : null)
-            .ToArray();
-
-        using var dbContext = (DbContext)Activator.CreateInstance(dbContextType, arguments)!;
+        using var dbContext = DbContexts.Create(dbContextType);
         return dbContext.Model;
     }
 

@@ -1,3 +1,6 @@
+using System.Reflection;
+using Wolverine.Attributes;
+
 namespace AppointMe.Architecture.Tests.Modules;
 
 public class ModuleTests
@@ -13,5 +16,18 @@ public class ModuleTests
         );
 
         Rule.HasNoViolations(violations, "A module may use another module only through its Contracts project:");
+    }
+
+    [Fact]
+    public void should_be_registered_with_Wolverine()
+    {
+        var violations = Solution
+            .Modules.Where(module => module.GetCustomAttribute<WolverineModuleAttribute>() is null)
+            .Select(module => module.ShortName);
+
+        Rule.HasNoViolations(
+            violations,
+            "A module declares `[assembly: WolverineModule]`, or Wolverine doesn't look for its handlers:"
+        );
     }
 }

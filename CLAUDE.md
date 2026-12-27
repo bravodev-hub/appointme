@@ -64,8 +64,8 @@ dotnet test src/AppointMe.Architecture.Tests   # Architecture rules only
 
 `src/AppointMe.Architecture.Tests` turns the conventions in this file into failing tests: module
 boundaries, endpoint and handler shape, where Dapper may be used and that its repositories take the
-company, the company filter of entities, value-object construction, event naming,
-permission declarations and the rate-limit choice of anonymous endpoints. A failure lists every offending type and says what the rule wants.
+company, the company filter of entities, missing migrations, value-object construction, event naming,
+permission declarations, the permission check of handlers and the rate-limit choice of anonymous endpoints. A failure lists every offending type and says what the rule wants.
 Fix the code; do not add an exception to the test. Modules are found by convention (an assembly
 with a matching `.Contracts` assembly), so a new module is covered without editing a rule.
 `Solution.cs` holds that discovery; structural checks use reflection and dependency checks use
@@ -250,6 +250,7 @@ Slice rules:
 .AddCompaniesModule()
 .AddCrmModule()
 ```
+Next to it, the module declares `[assembly: WolverineModule]`. Without it, Wolverine doesn't look for the module's handlers.
 
 **Domain Events**: Aggregate roots inherit from `AggregateRoot` and raise `IDomainEvent` events. Wolverine handles async messaging. The transport is chosen by `Wolverine:Transport` (`AppointMe.Api/Wolverine/WolverineHostBuilderExtensions.cs`):
 
@@ -260,7 +261,7 @@ Slice rules:
 
 **Which company**: A request says which company it is for, or that it needs none. If it says neither, its command or query is refused with a 403 before the handler runs, whatever the handler takes. The `X-Company-Id` header names the company. An endpoint that needs none declares `.WithoutCompany()`, and the header is then ignored. What a handler sends, events included, is for the same company, unless the sender names another one. The company is read from the message that a handler runs for: a behavior passes it on as a parameter, and the query filters of a `DbContext` take it from `IMessageContext`. Outside a handler there is no company, so an endpoint that queries a `DbContext` itself is refused; it sends a query instead.
 
-**Who may act for the company**: When there is a company, every handler checks that the caller is a member of it, or is the system. The check doesn't depend on what the handler takes. What a member may do is still up to the handler: `principal.Require(permission)`.
+**Who may act for the company**: When there is a company, every handler checks that the caller is a member of it, or is the system. The check doesn't depend on what the handler takes. What a member may do is still up to the handler: `principal.Require(permission)`. An architecture test fails a handler behind an endpoint that needs a company when it doesn't check.
 
 **Work without a user**: A job, a hosted service, and a handler or saga that receives only events have no user, so they send messages as the system. They call `bus.InvokeAsSystem(companyId, message)`, or `bus.InvokeAsSystemWithoutCompany(message)` when the work needs no company. A saga returns `message.AsSystem(companyId)`. Each message says it for itself: a plain `InvokeAsync` inside a handler that runs as the system isn't sent as the system. An event that an aggregate raises is sent as the system too. A message is handled by one node. For something that every node has to do, such as clearing a cache in memory, an event handler calls `bus.BroadcastAsSystem(companyId, message)`; a node can miss it, so give the cache a short lifetime too. Architecture tests check who sends as the system, and keep endpoints from sending events.
 

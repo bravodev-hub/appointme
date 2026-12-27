@@ -1,5 +1,8 @@
 using System.Reflection;
+using AppointMe.Shared.Authorization.Principals;
 using AppointMe.Shared.Domain;
+using AppointMe.Shared.Endpoints;
+using Wolverine;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
@@ -37,10 +40,82 @@ public class HandlerTests
             .. type.IsArray ? TypesIn(type.GetElementType()!) : [],
         ];
 
+    private static IEnumerable<Type> EndpointsThatSendAMessage =>
+        Solution
+            .Types.Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type))
+            .Where(type => DependencyNames(type).Contains(typeof(IMessageBus).FullName));
+
+    private static IEnumerable<string> DependencyNames(Type type) =>
+        type.Dependencies.Select(dependency => dependency.Target.FullName);
+
+    /// <summary>The endpoint creates the message itself, or a type of its slice does, such as the request.</summary>
+    private static IEnumerable<Type> HandlersBehind(Type endpoint)
+    {
+        var used = DependencyNames(endpoint).ToHashSet();
+        var usedBySlice = Solution
+            .Types.Where(type => type.Namespace == endpoint.Namespace && used.Contains(type.FullName!))
+            .SelectMany(DependencyNames);
+        var messages = used.Concat(usedBySlice).ToHashSet();
+
+        return Handlers.Where(handler =>
+            HandlerMethods(handler).Any(method => messages.Contains(method.GetParameters()[0].ParameterType.FullName!))
+        );
+    }
+
+    private static bool ChecksWhatTheCallerMayDo(Type handler) =>
+        handler.Calls(typeof(PrincipalAuthorizationExtensions), nameof(PrincipalAuthorizationExtensions.Require))
+        || DependencyNames(handler).Contains(typeof(MemberPrincipal).FullName);
+
     [Fact]
     public void should_find_handlers()
     {
         Assert.NotEmpty(Handlers);
+    }
+
+    [Fact]
+    public void should_find_the_handler_behind_every_endpoint()
+    {
+        var violations = EndpointsThatSendAMessage
+            .Where(endpoint => !HandlersBehind(endpoint).Any())
+            .Select(endpoint => endpoint.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "The permission rule can't check an endpoint without knowing its handler. The endpoint, or a request in its "
+                + "slice, creates the command or query:"
+        );
+    }
+
+    [Fact]
+    public void should_check_a_permission_behind_an_endpoint_that_needs_a_company()
+    {
+        var violations = EndpointsThatSendAMessage
+            .Where(endpoint =>
+                !endpoint.Calls(typeof(WithoutCompanyExtensions), nameof(WithoutCompanyExtensions.WithoutCompany))
+            )
+            .SelectMany(HandlersBehind)
+            .Where(handler => !ChecksWhatTheCallerMayDo(handler))
+            .Select(handler => handler.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "Every member of the company can call this handler, whatever their role. It calls "
+                + "`principal.Require(permission)`, or reads the `MemberPrincipal` itself:"
+        );
+    }
+
+    [Fact]
+    public void should_have_the_EventHandler_suffix_when_handling_an_event()
+    {
+        var violations = Handlers
+            .Where(type => !type.HasNameEnding("EventHandler"))
+            .Where(type =>
+                HandlerMethods(type)
+                    .Any(method => method.GetParameters()[0].ParameterType.IsAssignableTo(typeof(IDomainEvent)))
+            )
+            .Select(type => type.FullName!);
+
+        Rule.HasNoViolations(violations, "The handler of an event is named after it, with the suffix EventHandler:");
     }
 
     [Fact]
