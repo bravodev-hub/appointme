@@ -25,12 +25,14 @@ public sealed class GetCurrentUserQueryHandler(OrganizationsDbContext dbContext,
             .Join(dbContext.Companies,
                 employee => employee.CompanyId,
                 company => company.Id,
-                (employee, company) => new CompanyMembership
-                {
-                    CompanyId = employee.CompanyId.Value,
-                    CompanyName = company.Name.Value,
-                    TimeZone = company.TimeZone.Id,
-                })
+                (_, company) => company)
+            .OrderBy(company => company.Name)
+            .Select(company => new CompanyMembership
+            {
+                CompanyId = company.Id.Value,
+                CompanyName = company.Name.Value,
+                TimeZone = company.TimeZone.Id,
+            })
             .ToArrayAsync(cancellationToken);
 
         var hasPendingInvitations = await dbContext
