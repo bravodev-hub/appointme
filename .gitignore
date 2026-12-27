@@ -380,9 +380,9 @@ terraform.rc
 # Wolverine codegen output
 src/AppointMe.Api/Internal/Generated/
 
-# Keycloak dev certificate exported for docker-compose (see docker/keycloak/export-dev-cert.sh)
-docker/keycloak/certs/*.crt
-docker/keycloak/certs/*.key
+# The exported dev certificate with its private key (see docker/export-dev-cert.sh)
+docker/**/*.crt
+docker/**/*.key
 
 # Cloudflare's wrangler cache, which holds the account id and name
 .wrangler/

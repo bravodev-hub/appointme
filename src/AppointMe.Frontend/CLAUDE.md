@@ -7,7 +7,7 @@ Guidance for Claude Code (claude.ai/code) when working with the AppointMe React/
 The frontend toolchain is [Vite+](https://viteplus.dev) (`vp`), installed project-locally — use the npm scripts or `npx vp …`; no global install is needed.
 
 ```bash
-npm run dev               # vp dev — Vite dev server on https://localhost:5173 (mkcert auto-HTTPS)
+npm run dev               # vp dev — Vite dev server on https://localhost:5173, with the .NET dev certificate
 npm run build             # vp build — production bundle only, no type-check
 npm run check             # vp check — format check + Oxlint + type-check in one pass; what CI runs
 npm test                  # vp test — unit tests, once; `npm test -- --watch` reruns them on changes. CI runs them too
@@ -205,7 +205,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 ## Tech Stack
 
 - **React 19** + **TypeScript 7** (strict, `noUnusedLocals`, `noUnusedParameters`).
-- **Vite+ 1.10** (Vite 8 + Oxlint + Oxfmt + bundled Vitest) with `@tailwindcss/vite`, `vite-plugin-svgr`, `vite-plugin-mkcert` (auto-HTTPS).
+- **Vite+ 1.10** (Vite 8 + Oxlint + Oxfmt + bundled Vitest) with `@tailwindcss/vite`, `vite-plugin-svgr`.
 - **Tailwind CSS 4** with `tw-animate-css`, **shadcn/ui** (`base-vega` style, vendored under `components/ui/`), Inter via `@fontsource-variable/inter`.
 - **TanStack Query 5** (suspense mode) + **orval** for OpenAPI codegen → axios mutator.
 - **React Router 8**.

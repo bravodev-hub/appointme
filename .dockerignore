@@ -31,8 +31,8 @@
 **/*.pfx
 **/*.DotSettings.user
 **/.DS_Store
-# The exported dev certificate with its private key (docker/keycloak/export-dev-cert.sh).
-docker/keycloak/certs
+# The exported dev certificate with its private key (docker/export-dev-cert.sh).
+docker/certs
 .superpowers
 artifacts
 LICENSE

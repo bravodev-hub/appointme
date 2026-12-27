@@ -134,10 +134,11 @@ What happens on startup, with no action from you:
 Compose runs only the backing services (SQL Server, Keycloak, Mailpit) — on the same ports, images, and credentials as Aspire. You run the API and frontend yourself.
 
 ```bash
-# 1. One-time: export the trusted dev cert that Keycloak serves on https://localhost:8082
-./docker/keycloak/export-dev-cert.sh
+# 1. One-time: export the trusted dev cert for Keycloak (https://localhost:8082) and the frontend.
+#    Run it again when you get a new dev cert (it expires after a year).
+./docker/export-dev-cert.sh
 #    (Windows / no bash — run the command the script wraps:)
-#    dotnet dev-certs https --format PEM --no-password -ep docker/keycloak/certs/keycloak.crt
+#    dotnet dev-certs https --format PEM --no-password -ep docker/certs/localhost.crt
 
 # 2. Start the backing services and wait for them to report healthy
 docker compose up -d
@@ -158,7 +159,7 @@ Then open **https://localhost:5173**. To stop the services, `docker compose stop
 What Compose does for you:
 
 - SQL Server, Keycloak, and Mailpit containers come up with health checks.
-- Keycloak serves HTTPS on `8082` using your trusted dev cert and imports the `appointme` realm.
+- Keycloak serves HTTPS on `8082` using the dev cert you exported and imports the `appointme` realm.
 - SQL Server and Keycloak data persist in named volumes across restarts.
 
 EF Core migrations are applied when **you** start the API in step 3 (same as Aspire — the API does this on startup, not Compose). Demo data is seeded when you create a company.

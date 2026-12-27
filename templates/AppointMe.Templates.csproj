@@ -70,18 +70,18 @@
          below and the second `sources` entry in .template.config/template.json that
          maps its contents onto the generated project's root. -->
     <None Include="..\**\*"
-          Exclude="..\**\bin\**;..\**\obj\**;..\**\node_modules\**;..\**\dist\**;..\.git\**;..\.vs\**;..\.idea\**;..\**\.DS_Store;..\**\.env;..\**\.env.*;..\artifacts\**;..\templates\**;..\.superpowers\**;..\CHANGELOG.md;..\.git-blame-ignore-revs;..\README.md;..\docs\superpowers\**;..\docs\images\**;..\src\AppointMe.Api\appsettings.Devtest.json;..\infra\cloudflare-worker\.wrangler\**;..\.claude\settings.json;..\**\.claude\**\*.local.json;..\**\.claude\**\*.lock;..\docker\keycloak\certs\**;..\**\*.DotSettings.user;..\.github\workflows\template.yml;..\LICENSE;..\src\AppointMe.Api\Dockerfile"
+          Exclude="..\**\bin\**;..\**\obj\**;..\**\node_modules\**;..\**\dist\**;..\.git\**;..\.vs\**;..\.idea\**;..\**\.DS_Store;..\**\.env;..\**\.env.*;..\artifacts\**;..\templates\**;..\.superpowers\**;..\CHANGELOG.md;..\.git-blame-ignore-revs;..\README.md;..\docs\superpowers\**;..\docs\images\**;..\src\AppointMe.Api\appsettings.Devtest.json;..\infra\cloudflare-worker\.wrangler\**;..\.claude\settings.json;..\**\.claude\**\*.local.json;..\**\.claude\**\*.lock;..\docker\certs\**;..\**\*.DotSettings.user;..\.github\workflows\template.yml;..\LICENSE;..\src\AppointMe.Api\Dockerfile"
           Pack="true"
           PackagePath="content\appointme\%(RecursiveDir)%(Filename)%(Extension)" />
 
-    <!-- docker/keycloak/certs/** above excludes the locally-generated dev TLS pair
-         (keycloak.crt / keycloak.key, written by export-dev-cert.sh - never repo
+    <!-- docker/certs/** above excludes the locally-generated dev TLS pair
+         (localhost.crt / localhost.key, written by export-dev-cert.sh - never repo
          content) wholesale, including the placeholder below; re-include just the
          placeholder so the (git-tracked, empty) directory still exists in a generated
          project before that script has been run. -->
-    <None Include="..\docker\keycloak\certs\.gitkeep"
+    <None Include="..\docker\certs\.gitkeep"
           Pack="true"
-          PackagePath="content\appointme\docker\keycloak\certs\.gitkeep" />
+          PackagePath="content\appointme\docker\certs\.gitkeep" />
 
     <!-- ..\**\.env.* above also matches the tracked, non-withheld dev-server default
          below (its own name starts with ".env."); re-include it individually so it

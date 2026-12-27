@@ -53,14 +53,22 @@ var appointmeApi = builder
     .WithHttpHealthCheck("/health", endpointName: "https")
     .WithExternalHttpEndpoints();
 
-// AddViteApp runs `npm install` first and gives the app a single endpoint named "http". vite-plugin-mkcert makes
-// the dev server serve TLS, and the Keycloak realm's redirect URIs and the API's Frontend:BaseUrl expect
+// AddViteApp runs `npm install` first and gives the app a single endpoint named "http". The dev server uses the
+// .NET dev certificate, and the Keycloak realm's redirect URIs and the API's Frontend:BaseUrl expect
 // https://localhost:5173, so that endpoint is pinned to 5173 and switched to https rather than adding a second one.
 // --no-save installs the locked versions without rewriting package-lock.json, so a launch never leaves lockfile
 // changes behind (npm install would otherwise rewrite it whenever the local npm differs from the one that wrote it).
+#pragma warning disable ASPIRECERTIFICATES001 // The certificate methods are for evaluation only
 builder
     .AddViteApp(name: "appointme-frontend", appDirectory: "../AppointMe.Frontend")
     .WithNpm(installArgs: ["--no-save"])
+    .WithHttpsDeveloperCertificate()
+    .WithHttpsCertificateConfiguration(context =>
+    {
+        context.EnvironmentVariables["HTTPS_CERTIFICATE"] = context.CertificatePath;
+        context.EnvironmentVariables["HTTPS_CERTIFICATE_KEY"] = context.KeyPath;
+        return Task.CompletedTask;
+    })
     .WithEndpoint("http", endpoint =>
     {
         endpoint.Port = 5173;
@@ -68,5 +76,6 @@ builder
     })
     .WithReference(appointmeApi)
     .WaitFor(appointmeApi);
+#pragma warning restore ASPIRECERTIFICATES001
 
 await builder.Build().RunAsync();

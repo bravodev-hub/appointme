@@ -1,7 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import mkcert from 'vite-plugin-mkcert';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig, loadEnv, lazyPlugins } from 'vite-plus';
 
@@ -89,8 +88,7 @@ export default defineConfig(({ mode }) => {
                 },
             ],
         },
-        // mkcert installs a local certificate authority, which a test run doesn't need.
-        plugins: lazyPlugins(() => [svgr(), react(), tailwindcss(), mode !== 'test' && mkcert()]),
+        plugins: lazyPlugins(() => [svgr(), react(), tailwindcss()]),
         resolve: {
             alias: {
                 '@': path.resolve(import.meta.dirname, './src'),
@@ -98,6 +96,7 @@ export default defineConfig(({ mode }) => {
         },
         server: {
             host: 'localhost',
+            https: { cert: env.HTTPS_CERTIFICATE, key: env.HTTPS_CERTIFICATE_KEY },
             proxy: {
                 '^/api': {
                     target: proxyTarget,

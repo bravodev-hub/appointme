@@ -50,14 +50,14 @@ The values above are already renamed for this project. They follow your
 skip the form entirely with https://localhost:5173/api/v1/login/demo (Development
 only, `Demo:Enabled` in `appsettings.Development.json`).
 
-Prefer to run the backing services yourself? First, one-time setup so Keycloak's
-HTTPS works outside Aspire — trust the ASP.NET Core dev certificate and export it
-for Keycloak to read (`docker/keycloak/export-dev-cert.sh` does both steps, or run
-them yourself):
+Prefer to run the backing services yourself? First, one-time setup so HTTPS works
+outside Aspire — trust the ASP.NET Core dev certificate and export it for Keycloak
+and the frontend to read (`docker/export-dev-cert.sh` does both steps, or
+run them yourself):
 
 ```bash
 dotnet dev-certs https --trust
-dotnet dev-certs https --format PEM --no-password -ep docker/keycloak/certs/keycloak.crt
+dotnet dev-certs https --format PEM --no-password -ep docker/certs/localhost.crt
 ```
 
 Then `docker compose up` brings up SQL Server, Keycloak and Mailpit on the same

@@ -12,12 +12,13 @@
 #
 # One-time setup before the first `docker compose up`: export the trusted
 # ASP.NET Core HTTPS dev certificate that Keycloak serves on https://localhost:8082
-# (so both the API and your browser trust it — exactly what Aspire does for you):
+# and the frontend on https://localhost:5173 (so both the API and your browser trust
+# them — exactly what Aspire does for you):
 #
 #   dotnet dev-certs https --trust
-#   dotnet dev-certs https --format PEM --no-password -ep docker/keycloak/certs/keycloak.crt
+#   dotnet dev-certs https --format PEM --no-password -ep docker/certs/localhost.crt
 #
-# That writes docker/keycloak/certs/keycloak.crt and keycloak.key (git-ignored).
+# That writes docker/certs/localhost.crt and localhost.key (git-ignored).
 
 name: appointme
 
@@ -48,15 +49,15 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HEALTH_ENABLED: "true"
       KC_HTTPS_PORT: "8443"
-      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/keycloak.crt
-      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/keycloak.key
+      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/localhost.crt
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/localhost.key
     ports:
       - "127.0.0.1:8082:8443"
     volumes:
       - keycloak-data:/opt/keycloak/data
       - ./src/AppointMe.Aspire/appointme-realm.json:/opt/keycloak/data/import/appointme-realm.json:ro
-      - ./docker/keycloak/certs/keycloak.crt:/opt/keycloak/certs/keycloak.crt:ro
-      - ./docker/keycloak/certs/keycloak.key:/opt/keycloak/certs/keycloak.key:ro
+      - ./docker/certs/localhost.crt:/opt/keycloak/certs/localhost.crt:ro
+      - ./docker/certs/localhost.key:/opt/keycloak/certs/localhost.key:ro
     healthcheck:
       # The image ships no curl/wget, so probe the HTTPS port with bash's /dev/tcp.
       # The port only accepts connections once the realm import has finished.

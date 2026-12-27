@@ -9,7 +9,7 @@ set -euo pipefail
 # `comm` collates using its OWN locale, independent of whatever collated its inputs.
 # If only the two `sort` calls were pinned to C and `comm` ran under the ambient
 # locale (e.g. en_US.UTF-8), the two collations can disagree on ordering - observed
-# concretely on this machine: docker/keycloak/certs/.gitkeep moves relative to
+# concretely on this machine: docker/certs/.gitkeep moves relative to
 # LICENSE/README.md between the two collations, so `comm` reports the same file as
 # simultaneously missing and extra. Pinning LC_ALL for the whole script means every
 # sort/comm/grep in this file (present or future) collates identically, so the two
@@ -104,11 +104,11 @@ assert_nupkg_present() {
 
 # local-only artifacts that must never ship (never repo content - see the Exclude
 # list in AppointMe.Templates.csproj)
-assert_nupkg_absent 'docker/keycloak/certs/keycloak\.crt'
-assert_nupkg_absent 'docker/keycloak/certs/keycloak\.key'
+assert_nupkg_absent 'docker/certs/localhost\.crt'
+assert_nupkg_absent 'docker/certs/localhost\.key'
 assert_nupkg_absent '\.claude/settings\.local\.json'
 assert_nupkg_absent '\.claude/scheduled_tasks\.lock'
-assert_nupkg_present 'docker/keycloak/certs/\.gitkeep'
+assert_nupkg_present 'docker/certs/\.gitkeep'
 
 # the two most sensitive withheld paths (live Entra tenant/client id + demo password;
 # Cloudflare account id + email) - asserted against the nupkg itself, not just
@@ -157,12 +157,12 @@ is_withheld() {
   # (content/appointme/templates/overlay/...) precisely so it CAN be remapped onto the
   # generated project's root at generation time -- it must not be withheld here.
   case "$path" in
-    docker/keycloak/certs/.gitkeep|src/AppointMe.Frontend/.env.development|templates/overlay/*)
+    docker/certs/.gitkeep|src/AppointMe.Frontend/.env.development|templates/overlay/*)
       return 1 ;;
   esac
   case "$path" in
     artifacts/*|templates/*|.superpowers/*|docs/superpowers/*|docs/images/*|\
-infra/cloudflare-worker/.wrangler/*|docker/keycloak/certs/*|\
+infra/cloudflare-worker/.wrangler/*|docker/certs/*|\
 CHANGELOG.md|.git-blame-ignore-revs|README.md|src/AppointMe.Api/appsettings.Devtest.json|\
 .claude/settings.json|*.DotSettings.user|.github/workflows/template.yml|\
 .claude/*.local.json|*/.claude/*.local.json|.claude/*.lock|*/.claude/*.lock|\
