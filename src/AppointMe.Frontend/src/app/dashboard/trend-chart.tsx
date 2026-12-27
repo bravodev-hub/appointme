@@ -3,6 +3,7 @@ import { DashboardPeriod, PERIOD_LABELS } from './use-dashboard-period';
 import { useGetNewCustomerStats } from '@/api/client';
 import { GetDashboardStatsResponse, TrendBucketDto } from '@/api/client.schemas';
 import { useCurrentCompany, usePermission } from '@/components/auth';
+import { ErrorWidget } from '@/components/error';
 import {
     Card,
     CardContent,
@@ -76,7 +77,11 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
     const canViewCustomerStats = usePermission('customers.statistics:view');
     const [series, setSeries] = useState<SeriesKey>(canViewAppointmentStats ? 'appointments' : 'newCustomers');
 
-    const { data: newCustomers } = useGetNewCustomerStats(
+    const {
+        data: newCustomers,
+        isLoadingError,
+        refetch,
+    } = useGetNewCustomerStats(
         {
             From: period.from,
             To: period.to,
@@ -92,7 +97,9 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
         return <Skeleton className='h-[300px] sm:h-[340px]' />;
     }
 
-    if (series === 'newCustomers' && canViewCustomerStats && !newCustomers) {
+    const hasFailed = series === 'newCustomers' && isLoadingError;
+
+    if (series === 'newCustomers' && canViewCustomerStats && !newCustomers && !hasFailed) {
         return <Skeleton className='h-[300px] sm:h-[340px]' />;
     }
 
@@ -151,7 +158,7 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
                         {SERIES_LABELS[series]} · {PERIOD_LABELS[period.preset].toLowerCase()}
                     </CardTitle>
                     <p className='text-muted-foreground mt-1 text-xs'>
-                        {formatValue(total, series)}
+                        {!hasFailed && formatValue(total, series)}
                         {period.compareEnabled && deltaPercent != null && (
                             <>
                                 {' '}
@@ -195,7 +202,9 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
                 )}
             </CardHeader>
             <CardContent className='px-2 sm:px-6'>
-                {data.every(entry => !entry.current && !entry.compare) ? (
+                {hasFailed ? (
+                    <ErrorWidget title='Failed to load new customers' onRetry={() => refetch()} />
+                ) : data.every(entry => !entry.current && !entry.compare) ? (
                     <Empty className='h-[200px] sm:h-[240px]'>
                         <EmptyHeader>
                             <EmptyTitle>Nothing to chart</EmptyTitle>

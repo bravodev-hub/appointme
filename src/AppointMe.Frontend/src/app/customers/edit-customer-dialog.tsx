@@ -1,5 +1,6 @@
 import { Gender } from '@/api/client.schemas';
 import { useGetCustomer, useUpdateCustomer } from '@/api/client.ts';
+import { ErrorWidget } from '@/components/error';
 import { SubmitButton } from '@/components/form';
 import { IModalProps } from '@/components/modal-dialog';
 import { Button, Input } from '@/components/ui';
@@ -40,7 +41,7 @@ interface EditCustomerDialogProps extends IModalProps<void> {
 }
 
 export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustomerDialogProps) => {
-    const { data: customer } = useGetCustomer(customerId);
+    const { data: customer, isLoadingError, refetch } = useGetCustomer(customerId);
     const { mutateAsync: updateCustomer } = useUpdateCustomer();
 
     const { control, formState, handleSubmit, reset } = useForm<EditCustomerFormValues>({
@@ -67,6 +68,19 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
         toast.add({ type: 'success', title: `${customer?.fullName} has been updated.` });
         resolve();
     };
+
+    if (isLoadingError) {
+        return (
+            <Dialog open={visible} onOpenChange={open => !open && resolve()}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit customer</DialogTitle>
+                    </DialogHeader>
+                    <ErrorWidget title='Failed to load the customer' onRetry={() => refetch()} />
+                </DialogContent>
+            </Dialog>
+        );
+    }
 
     return (
         <Dialog open={visible} onOpenChange={open => !open && resolve()}>

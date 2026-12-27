@@ -1,5 +1,6 @@
 import { useGetServiceProviders, useRescheduleAppointment } from '@/api/client';
 import { AppointmentDto } from '@/api/client.schemas';
+import { FieldLoadError } from '@/components/error';
 import { SubmitButton } from '@/components/form';
 import { parseInputDateTime, toDateInputValue, toTimeInputValue, useTimeZone } from '@/components/format';
 import { IModalProps } from '@/components/modal-dialog';
@@ -34,7 +35,7 @@ interface RescheduleAppointmentDialogProps extends IModalProps<boolean> {
 
 export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: RescheduleAppointmentDialogProps) => {
     const timeZone = useTimeZone();
-    const { data: providers } = useGetServiceProviders();
+    const { data: providers, isLoadingError, refetch } = useGetServiceProviders();
     const { mutateAsync: reschedule } = useRescheduleAppointment();
 
     const { control, formState, handleSubmit } = useForm<FormValues>({
@@ -96,6 +97,9 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    {isLoadingError && (
+                                        <FieldLoadError message='Failed to load providers.' onRetry={() => refetch()} />
+                                    )}
                                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}

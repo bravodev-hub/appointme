@@ -1,6 +1,7 @@
 import { EditCustomerDialog } from './edit-customer-dialog';
 import { useGetCustomer } from '@/api/client';
 import { Can } from '@/components/auth/can';
+import { ErrorWidget } from '@/components/error';
 import { FormattedDate } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
 import { Avatar, AvatarFallback, Button, Skeleton } from '@/components/ui';
@@ -19,8 +20,9 @@ export const CustomerProfile = () => {
     const modalDialog = useModalDialog();
     const {
         data: customer,
-        isLoading,
         error,
+        isLoadingError,
+        refetch,
     } = useGetCustomer(id!, {
         query: {
             enabled: !!id,
@@ -31,7 +33,11 @@ export const CustomerProfile = () => {
         return <Navigate to='/not-found' replace />;
     }
 
-    if (isLoading) {
+    if (isLoadingError) {
+        return <ErrorWidget title='Failed to load the customer' onRetry={() => refetch()} />;
+    }
+
+    if (!customer) {
         return (
             <div className='mx-auto w-full max-w-2xl space-y-6'>
                 <div className='flex items-center gap-4'>
@@ -48,10 +54,6 @@ export const CustomerProfile = () => {
                 </div>
             </div>
         );
-    }
-
-    if (!customer) {
-        return null;
     }
 
     return (

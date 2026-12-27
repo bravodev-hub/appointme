@@ -3,6 +3,7 @@ import { labelForPermission } from './permission-labels.ts';
 import { PermissionMatrix } from './permission-matrix.tsx';
 import { usePermissionEditor } from './use-permission-editor.ts';
 import { useGetPermissions, useResetPermissions, useUpdatePermissions } from '@/api/client.ts';
+import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
@@ -12,7 +13,7 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
 
 export const Permissions = () => {
-    const { data, isLoading } = useGetPermissions();
+    const { data, isLoading, isLoadingError, refetch } = useGetPermissions();
     const { mutateAsync: savePermissions, isPending: isSaving } = useUpdatePermissions();
     const { mutateAsync: resetPermissions, isPending: isResetting } = useResetPermissions();
     const editor = usePermissionEditor(data);
@@ -84,7 +85,7 @@ export const Permissions = () => {
                     <Button
                         variant='outline'
                         size='sm'
-                        disabled={isLoading || isSaving || isResetting}
+                        disabled={!data || isSaving || isResetting}
                         onClick={handleReset}
                     >
                         Reset to defaults
@@ -95,24 +96,30 @@ export const Permissions = () => {
                 </div>
             </div>
 
-            <InputGroup className='max-w-sm'>
-                <InputGroupAddon>
-                    <SearchIcon />
-                </InputGroupAddon>
-                <InputGroupInput
-                    id='permission-search'
-                    name='permission-search'
-                    type='search'
-                    aria-label='Search permissions'
-                    placeholder='Search permissions'
-                    value={search}
-                    onChange={({ target: { value } }) => setSearch(value)}
-                />
-            </InputGroup>
+            {isLoadingError ? (
+                <ErrorWidget title='Failed to load permissions' onRetry={() => refetch()} />
+            ) : (
+                <>
+                    <InputGroup className='max-w-sm'>
+                        <InputGroupAddon>
+                            <SearchIcon />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                            id='permission-search'
+                            name='permission-search'
+                            type='search'
+                            aria-label='Search permissions'
+                            placeholder='Search permissions'
+                            value={search}
+                            onChange={({ target: { value } }) => setSearch(value)}
+                        />
+                    </InputGroup>
 
-            <PermissionEditorProvider value={editor}>
-                <PermissionMatrix roles={data?.roles ?? []} groups={filteredGroups} isLoading={isLoading} />
-            </PermissionEditorProvider>
+                    <PermissionEditorProvider value={editor}>
+                        <PermissionMatrix roles={data?.roles ?? []} groups={filteredGroups} isLoading={isLoading} />
+                    </PermissionEditorProvider>
+                </>
+            )}
         </div>
     );
 };

@@ -1,6 +1,7 @@
 import { Columns } from './columns';
 import { useDeleteCustomer, useGetCustomers } from '@/api/client';
 import { Can } from '@/components/auth/can';
+import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import {
     Button,
@@ -61,6 +62,8 @@ export const Customers = () => {
         data: response,
         isLoading,
         isFetching,
+        isLoadingError,
+        refetch,
     } = useGetCustomers(
         {
             search: debouncedSearch,
@@ -128,13 +131,19 @@ export const Customers = () => {
                     )}
                 </div>
             </div>
-            <DataTable
-                table={table}
-                isLoading={isLoading}
-                isFetching={isFetching}
-                onRowClick={row => navigate(`/customers/${row.original.id}`)}
-            />
-            <DataTablePagination table={table} />
+            {isLoadingError ? (
+                <ErrorWidget title='Failed to load customers' onRetry={() => refetch()} />
+            ) : (
+                <>
+                    <DataTable
+                        table={table}
+                        isLoading={isLoading}
+                        isFetching={isFetching}
+                        onRowClick={row => navigate(`/customers/${row.original.id}`)}
+                    />
+                    <DataTablePagination table={table} />
+                </>
+            )}
         </div>
     );
 };

@@ -1,5 +1,6 @@
 import { useGetCustomers, useGetServiceProviders, useScheduleAppointment } from '@/api/client';
 import { CustomerDto } from '@/api/client.schemas';
+import { FieldLoadError } from '@/components/error';
 import { SubmitButton } from '@/components/form';
 import { parseInputDateTime, toDateInputValue, toTimeInputValue, useTimeZone } from '@/components/format';
 import { IModalProps } from '@/components/modal-dialog';
@@ -57,8 +58,12 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
     const [debouncedSearch] = useDebouncedValue(clientSearch, { wait: 300 });
     const [selectedClient, setSelectedClient] = useState<CustomerDto | null>(null);
 
-    const { data: providers } = useGetServiceProviders();
-    const { data: customersResponse } = useGetCustomers({
+    const { data: providers, isLoadingError: providersFailed, refetch: refetchProviders } = useGetServiceProviders();
+    const {
+        data: customersResponse,
+        isLoadingError: customersFailed,
+        refetch: refetchCustomers,
+    } = useGetCustomers({
         search: debouncedSearch || undefined,
         page: 1,
         limit: 20,
@@ -134,7 +139,9 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                             className='w-full'
                                         />
                                         <ComboboxContent>
-                                            <ComboboxEmpty>No clients found.</ComboboxEmpty>
+                                            <ComboboxEmpty>
+                                                {customersFailed ? 'Failed to load clients.' : 'No clients found.'}
+                                            </ComboboxEmpty>
                                             <ComboboxList>
                                                 {(customer: CustomerDto) => (
                                                     <ComboboxItem key={customer.id} value={customer}>
@@ -156,6 +163,12 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                             </ComboboxList>
                                         </ComboboxContent>
                                     </Combobox>
+                                    {customersFailed && (
+                                        <FieldLoadError
+                                            message='Failed to load clients.'
+                                            onRetry={() => refetchCustomers()}
+                                        />
+                                    )}
                                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
@@ -232,6 +245,12 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    {providersFailed && (
+                                        <FieldLoadError
+                                            message='Failed to load staff.'
+                                            onRetry={() => refetchProviders()}
+                                        />
+                                    )}
                                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}

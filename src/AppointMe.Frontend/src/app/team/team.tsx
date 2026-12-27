@@ -5,6 +5,7 @@ import { TeamMemberType } from '@/api/client.schemas.ts';
 import { useCancelInvitation, useDeleteEmployee, useGetTeam } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { Can } from '@/components/auth/can';
+import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import {
     Button,
@@ -45,6 +46,8 @@ export const Team = () => {
         data: team,
         isLoading,
         isFetching,
+        isLoadingError,
+        refetch,
     } = useGetTeam(
         {
             page: pagination.pageIndex + 1,
@@ -152,8 +155,14 @@ export const Team = () => {
                     )}
                 </div>
             </div>
-            <DataTable table={table} isLoading={isLoading} isFetching={isFetching} />
-            <DataTablePagination table={table} />
+            {isLoadingError ? (
+                <ErrorWidget title='Failed to load the team' onRetry={() => refetch()} />
+            ) : (
+                <>
+                    <DataTable table={table} isLoading={isLoading} isFetching={isFetching} />
+                    <DataTablePagination table={table} />
+                </>
+            )}
         </div>
     );
 };

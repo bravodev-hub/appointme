@@ -1,4 +1,5 @@
 import { useGetPeakHours } from '@/api/client';
+import { ErrorWidget } from '@/components/error';
 import { useTimeZone } from '@/components/format';
 import {
     Card,
@@ -39,10 +40,18 @@ export const PeakHeatmap = () => {
         };
     }, [timeZone]);
 
-    const { data } = useGetPeakHours(
+    const { data, isLoadingError, refetch } = useGetPeakHours(
         { From: range.From, To: range.To, TimeZone: timeZone },
         { query: { staleTime: 5 * 60 * 1000 } },
     );
+
+    if (isLoadingError) {
+        return (
+            <Card>
+                <ErrorWidget title='Failed to load peak hours' onRetry={() => refetch()} />
+            </Card>
+        );
+    }
 
     if (!data) {
         return <Skeleton className='h-[260px] sm:h-[300px]' />;

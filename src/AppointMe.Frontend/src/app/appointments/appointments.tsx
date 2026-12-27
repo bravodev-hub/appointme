@@ -4,6 +4,7 @@ import { RescheduleAppointmentDialog } from './reschedule-appointment';
 import { ScheduleAppointmentDialog } from './schedule-appointment';
 import { useCancelAppointment, useGetAppointments } from '@/api/client';
 import { AppointmentDto } from '@/api/client.schemas';
+import { ErrorWidget } from '@/components/error';
 import { useTimeZone } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
 import { toast } from '@/components/ui/toast';
@@ -31,7 +32,12 @@ export const Appointments = () => {
 
     const { mutateAsync: cancelAppointmentMutation } = useCancelAppointment();
 
-    const { data: appointments, isFetching } = useGetAppointments(dateRange ?? { From: '', To: '' }, {
+    const {
+        data: appointments,
+        isFetching,
+        isLoadingError,
+        refetch,
+    } = useGetAppointments(dateRange ?? { From: '', To: '' }, {
         query: { enabled: dateRange !== null, placeholderData: keepPreviousData },
     });
 
@@ -110,7 +116,7 @@ export const Appointments = () => {
                 onViewChange={next => calendarController.changeView(VIEW_MAP[next])}
                 onNew={() => openScheduleDialog()}
             />
-            <div className='min-h-0 flex-1'>
+            <div className='relative min-h-0 flex-1'>
                 <Calendar
                     controller={calendarController}
                     initialView={initialView}
@@ -122,6 +128,12 @@ export const Appointments = () => {
                     onEventChange={handleEventChange}
                     onDatesSet={handleDatesSet}
                 />
+                {/* On top of the calendar, which has to stay mounted for the toolbar to move it. */}
+                {isLoadingError && (
+                    <div className='bg-background/90 absolute inset-0 z-20 flex'>
+                        <ErrorWidget title='Failed to load appointments' onRetry={() => refetch()} />
+                    </div>
+                )}
             </div>
             {preview && (
                 <AppointmentPreview
