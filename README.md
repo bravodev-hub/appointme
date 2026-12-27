@@ -14,6 +14,30 @@ It's a shared public demo seeded with sample data — other visitors' activity m
 
 ![A tour of the AppointMe demo: the appointments calendar, the business dashboard with KPI cards, trend chart, bookings by staff and a peak-hours heatmap, the customer list, and dark mode](./docs/images/live-demo.gif)
 
+## Quick start
+
+You need the .NET 11 SDK, Docker (running) and Node.js 22.18+ or 24.11+ ([details](#prerequisites)).
+
+```bash
+git clone https://github.com/bravodev-hub/appointme.git
+cd appointme
+
+# One-time, per machine: trust the local HTTPS dev cert (used by the API, frontend, and Keycloak).
+dotnet dev-certs https --trust
+
+# Start the whole stack — backing services, API, and frontend
+cd src/AppointMe.Aspire
+dotnet run
+```
+
+The console prints the address of the [.NET Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/overview). The first run takes a few minutes, because it pulls container images and restores NuGet and npm packages.
+
+When every resource in the dashboard is **Running** (green), open **https://localhost:5173/api/v1/login/demo**. It logs you in as a demo user, without sign-up. Complete the onboarding to create your company, and you have a multi-tenant app with demo data to explore.
+
+**Prefer your IDE?** Open `AppointMe.slnx` in Visual Studio or Rider, set **`AppointMe.Aspire`** as the startup project, and press **F5**.
+
+Next: [run it without Aspire](#docker-compose-instead-of-aspire), [addresses and passwords](#where-everything-lives), [create an account](#create-your-first-account), [set up your editor](#editor-setup). The [quick start in the docs](https://appointme.dev/docs/start/quick-start/) also has troubleshooting.
+
 ## Start from the template
 
 Two ways in. Either clone this repo (see [Quick start](#quick-start)), or install the
@@ -55,17 +79,7 @@ in-the-moment warning if you pick one.
 - **Conventions that enforce themselves** — [architecture tests](./src/AppointMe.Architecture.Tests) fail on a broken module boundary, a misshapen endpoint or handler, Dapper outside a `Database` folder, or a misnamed event, and a compiler or analyzer warning fails the build.
 - **[One-command local stack](https://appointme.dev/docs/start/quick-start/)** — .NET Aspire orchestrates SQL Server, Keycloak, Mailpit, the API, and the frontend, with database migrations applied and demo data seeded automatically. Prefer to skip Aspire? A matching `compose.yaml` runs the same backing services so you can launch the API and frontend yourself.
 
-## Quick start
-
-Goal: clone the repo and have AppointMe running locally — backend, frontend, database, auth, and mail.
-The [Quick start in the docs](https://appointme.dev/docs/start/quick-start/) covers the same steps, plus troubleshooting.
-
-You choose how the backing services (SQL Server, Keycloak, Mailpit) run:
-
-- **Option A — .NET Aspire** *(recommended)*: one command starts everything, including the API and frontend. Zero manual wiring.
-- **Option B — Docker Compose**: brings up only the backing services on the same ports; you run the API and frontend yourself. Pick this if you'd rather not depend on the Aspire host, or want the dependencies running independently of your debugger.
-
-Both produce an identical running app — same images, ports, credentials, and seeded data. Do the [prerequisites](#prerequisites) once, then follow either option.
+## Running locally
 
 ### Prerequisites
 
@@ -73,51 +87,14 @@ Both produce an identical running app — same images, ports, credentials, and s
 |---|---|---|
 | [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) | Builds and runs the API and the Aspire host | `dotnet --version` should report `11.x` |
 | [Docker](https://www.docker.com/products/docker-desktop/) (running) | Hosts SQL Server, Keycloak, and Mailpit containers | Docker Desktop or any OCI-compatible runtime |
-| [Node.js 22.18+ or 24.11+](https://nodejs.org/) | Builds and serves the React frontend | npm ships with Node — nothing else to install. With Aspire (Option A) the frontend's `npm install` runs automatically on first start |
-| HTTPS dev certificate | Frontend and services run over HTTPS | `dotnet dev-certs https --trust` |
+| [Node.js 22.18+ or 24.11+](https://nodejs.org/) | Builds and serves the React frontend | npm ships with Node — nothing else to install. With Aspire the frontend's `npm install` runs automatically on first start |
+| HTTPS dev certificate | Frontend and services run over HTTPS | `dotnet dev-certs https --trust`. The Aspire AppHost refuses to start until it is trusted |
 
-> First run pulls container images and restores NuGet/npm packages, so it takes a few minutes. Subsequent runs are fast — the SQL Server, Keycloak, and Mailpit containers are persistent and reused across restarts.
+> Only the first run is slow. Subsequent runs are fast — the SQL Server, Keycloak, and Mailpit containers are persistent and reused across restarts.
 
-### Editor setup
+### What Aspire starts
 
-The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on unformatted code. Install its plugin ("CSharpier" for Rider and Visual Studio, "CSharpier - Code formatter" for VS Code) and let it format on save; in Rider that is *Settings → Tools → CSharpier → Run on Save*. The plugin uses the version pinned in `.config/dotnet-tools.json`. Without an editor, `dotnet tool restore` once and then `dotnet csharpier format .` does the same.
-
-The frontend is linted and formatted by [Vite+](https://viteplus.dev) (Oxlint + Oxfmt), and CI fails on unformatted code (`npm run check`). The rules live in the `lint` and `fmt` blocks of `src/AppointMe.Frontend/vite.config.ts` — there is no `.prettierrc` or `eslint.config.js`, so an editor still set up for Prettier or ESLint falls back to its own style. Whatever your editor, `npm run format` in `src/AppointMe.Frontend` fixes formatting before you commit.
-
-**Rider / WebStorm / IntelliJ IDEA**
-
-1. *Settings → Plugins → Marketplace*: install **Oxc** (0.0.43 or newer) and restart the IDE. Older versions launch plain `oxfmt`, which ignores `vite.config.ts` and formats with Oxfmt's defaults.
-2. *Settings → Tools → Oxfmt*: leave it on **Automatic** — it finds `vite-plus` in the frontend's `node_modules` (run `npm install` there first) and runs `vp fmt --lsp`, which reads the `fmt` block. Tick **Run 'Fix All' on Save** for format-on-save, and **Prefer Oxfmt configuration to IDE code style** so the IDE's own edits (auto-imports, typing) follow the same style.
-3. *Settings → Tools → Oxlint*: leave it on **Automatic** (`vp lint --lsp`) for inline lint and type errors.
-4. Turn off the old integrations: *Languages & Frameworks → JavaScript → Prettier* → **Disabled** (and untick *Run on save*), and *Languages & Frameworks → JavaScript → Code Quality Tools → ESLint* → **Disable ESLint configuration**.
-5. *Languages & Frameworks → Node.js*: the interpreter must be Node 22.18+ or 24.11+ — the plugin runs `vp` with it.
-
-**VS Code**: install the `VoidZero.vite-plus-extension-pack` extension pack, set `oxc.oxc-vscode` as the default formatter for JavaScript/TypeScript, and disable the Prettier and ESLint extensions for this workspace.
-
-### Clone and trust the dev cert
-
-Both options start here:
-
-```bash
-git clone <your-fork-or-clone-url> appointme
-cd appointme
-
-# One-time: trust the local HTTPS dev cert (used by the API, frontend, and Keycloak).
-# The Aspire AppHost refuses to start until it is trusted.
-dotnet dev-certs https --trust
-```
-
-### Option A — .NET Aspire
-
-```bash
-# Start the whole stack — backing services, API, and frontend
-cd src/AppointMe.Aspire
-dotnet run
-```
-
-**Prefer your IDE?** Open `AppointMe.slnx` in Visual Studio or Rider, set **`AppointMe.Aspire`** as the startup project, and press **F5**. That's the entire setup.
-
-Either way, the [.NET Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/overview) opens automatically. Wait for every resource to turn **Running** (green) — the API waits for SQL Server and Keycloak to be healthy before it starts.
+The API waits for SQL Server and Keycloak to be healthy before it starts.
 
 ![AppointMe running in the .NET Aspire dashboard with all dependencies running](./docs/images/aspire-dashboard.png)
 
@@ -129,15 +106,16 @@ What happens on startup, with no action from you:
 - Demo customers and appointments are seeded for each company you create, while `Demo:Enabled` is on (it is in local development).
 - The frontend's npm dependencies are installed automatically, then the API starts, followed by the Vite frontend.
 
-### Option B — Docker Compose
+### Docker Compose instead of Aspire
 
-Compose runs only the backing services (SQL Server, Keycloak, Mailpit) — on the same ports, images, and credentials as Aspire. You run the API and frontend yourself.
+Compose runs only the backing services (SQL Server, Keycloak, Mailpit) — on the same ports, images, and credentials as Aspire. You run the API and frontend yourself. Pick this if you'd rather not depend on the Aspire host, or want the dependencies running independently of your debugger.
 
 ```bash
-# 1. One-time: export the trusted dev cert for Keycloak (https://localhost:8082) and the frontend.
+# 1. One-time: trust the dev cert and export it for Keycloak (https://localhost:8082) and the frontend.
 #    Run it again when you get a new dev cert (it expires after a year).
 ./docker/export-dev-cert.sh
-#    (Windows / no bash — run the command the script wraps:)
+#    (Windows / no bash — run the commands the script wraps:)
+#    dotnet dev-certs https --trust
 #    dotnet dev-certs https --format PEM --no-password -ep docker/certs/localhost.crt
 
 # 2. Start the backing services and wait for them to report healthy
@@ -190,11 +168,27 @@ The app manages its own sign-up — you don't register through Keycloak directly
 
 That's it — you're up and running.
 
-### Or skip sign-up: instant demo login
+### The demo login
 
-Just want to look around? Open **https://localhost:5173/api/v1/login/demo** to log straight in as a pre-provisioned demo user (`demo@appointme.dev`) — no sign-up form, password, or email verification. It's a real OIDC login (the same one-click flow behind the [public live demo](#live-demo)), running against your local stack, that redirects you into the app; from there, complete onboarding to create your company. If you're already signed in, sign out first: the link keeps your current session.
+Open **https://localhost:5173/api/v1/login/demo** to log straight in as a pre-provisioned demo user (`demo@appointme.dev`) — no sign-up form, password, or email verification. It's a real OIDC login (the same one-click flow behind the [public live demo](#live-demo)), running against your local stack, that redirects you into the app; from there, complete onboarding to create your company. If you're already signed in, sign out first: the link keeps your current session.
 
 Enabled out of the box in local development (`Demo:Enabled` in `appsettings.Development.json`) and inert in production — the endpoint returns 404 when disabled.
+
+## Editor setup
+
+The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on unformatted code. Install its plugin ("CSharpier" for Rider and Visual Studio, "CSharpier - Code formatter" for VS Code) and let it format on save; in Rider that is *Settings → Tools → CSharpier → Run on Save*. The plugin uses the version pinned in `.config/dotnet-tools.json`. Without an editor, `dotnet tool restore` once and then `dotnet csharpier format .` does the same.
+
+The frontend is linted and formatted by [Vite+](https://viteplus.dev) (Oxlint + Oxfmt), and CI fails on unformatted code (`npm run check`). The rules live in the `lint` and `fmt` blocks of `src/AppointMe.Frontend/vite.config.ts` — there is no `.prettierrc` or `eslint.config.js`, so an editor still set up for Prettier or ESLint falls back to its own style. Whatever your editor, `npm run format` in `src/AppointMe.Frontend` fixes formatting before you commit.
+
+**Rider / WebStorm / IntelliJ IDEA**
+
+1. *Settings → Plugins → Marketplace*: install **Oxc** (0.0.43 or newer) and restart the IDE. Older versions launch plain `oxfmt`, which ignores `vite.config.ts` and formats with Oxfmt's defaults.
+2. *Settings → Tools → Oxfmt*: leave it on **Automatic** — it finds `vite-plus` in the frontend's `node_modules` (run `npm install` there first) and runs `vp fmt --lsp`, which reads the `fmt` block. Tick **Run 'Fix All' on Save** for format-on-save, and **Prefer Oxfmt configuration to IDE code style** so the IDE's own edits (auto-imports, typing) follow the same style.
+3. *Settings → Tools → Oxlint*: leave it on **Automatic** (`vp lint --lsp`) for inline lint and type errors.
+4. Turn off the old integrations: *Languages & Frameworks → JavaScript → Prettier* → **Disabled** (and untick *Run on save*), and *Languages & Frameworks → JavaScript → Code Quality Tools → ESLint* → **Disable ESLint configuration**.
+5. *Languages & Frameworks → Node.js*: the interpreter must be Node 22.18+ or 24.11+ — the plugin runs `vp` with it.
+
+**VS Code**: install the `VoidZero.vite-plus-extension-pack` extension pack, set `oxc.oxc-vscode` as the default formatter for JavaScript/TypeScript, and disable the Prettier and ESLint extensions for this workspace.
 
 ## Project layout
 
