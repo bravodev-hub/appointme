@@ -13,7 +13,7 @@ import * as z from 'zod';
 const formSchema = z.object({
     firstName: z.string().min(1, 'First name is required').max(100),
     lastName: z.string().max(100).optional(),
-    email: z.email('Invalid email address').max(200, 'Email has to be 200 characters at max'),
+    email: z.email('Invalid email address').max(200, 'Email has to be 200 characters at max').or(z.literal('')),
     dateOfBirth: z.string().optional(),
     gender: z.enum([Gender.Male, Gender.Female, Gender.Other]).optional(),
 });

@@ -28,6 +28,7 @@ const formSchema = z.object({
         .max(200, {
             error: ({ maximum }) => `Email has to be ${maximum} characters at max`,
         })
+        .or(z.literal(''))
         .optional()
         .nullable(),
     dateOfBirth: z.string().optional().nullable(),
@@ -62,7 +63,13 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
     const onSubmit = async (data: EditCustomerFormValues) => {
         await updateCustomer({
             id: customerId,
-            data,
+            data: {
+                firstName: data.firstName,
+                lastName: data.lastName || null,
+                email: data.email || null,
+                dateOfBirth: data.dateOfBirth || null,
+                gender: data.gender ?? null,
+            },
         });
         toast.add({ type: 'success', title: `${customer?.fullName} has been updated.` });
         resolve();
