@@ -12,10 +12,9 @@ param sqlAdminType = readEnvironmentVariable('SQL_ADMIN_TYPE', 'User')
 // settings. Only secrets (KV refs), addresses of the resources created here, App Service plumbing,
 // and ASPNETCORE_ENVIRONMENT remain in Bicep's appSettings.
 //
-// On the very first deployment use the public hello-world container so App Service can stand
-// up before any image has been pushed. CI overwrites the image on each deploy via
-// `az webapp config container set --container-image-name <acr>/appointme-api:<sha>`.
-param initialContainerImage = readEnvironmentVariable('INITIAL_CONTAINER_IMAGE', 'mcr.microsoft.com/azuredocs/aci-helloworld:latest')
+// The image that the app runs after this deployment (see infra/README.md, step 1). There is no default, because it would
+// replace the image of an app that already exists.
+param initialContainerImage = readEnvironmentVariable('INITIAL_CONTAINER_IMAGE')
 
 // Custom hostname is optional. Set CUSTOM_HOSTNAME=app.appointme.dev to bind a subdomain
 // with a free App Service Managed Certificate. DNS records must already exist at the

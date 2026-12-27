@@ -59,29 +59,23 @@ export SQL_ADMIN_OBJECT_ID=$(az ad signed-in-user show --query id -o tsv)
 # Better for a team: a group. Set its name and object ID instead, and:
 #   export SQL_ADMIN_TYPE=Group
 
-# Optional overrides read by main.bicepparam:
-#   INITIAL_CONTAINER_IMAGE — placeholder image for the very first deploy
-#                             (default: mcr.microsoft.com/azuredocs/aci-helloworld:latest)
-#   CUSTOM_HOSTNAME         — binds a custom domain via App Service Managed
-#                             Certificate. Requires a B1+ plan; leave UNSET on
-#                             the default F1 plan (see "Custom domain" below).
+# Optional: CUSTOM_HOSTNAME binds a custom domain via App Service Managed
+# Certificate. Requires a B1+ plan; leave UNSET on the default F1 plan
+# (see "Custom domain" below).
 
-# Preview
-az deployment group what-if \
-  --resource-group rg-appointme-devtest \
-  --template-file infra/main.bicep \
-  --parameters infra/main.bicepparam
-
-# Apply — note the outputs; later steps use them
-az deployment group create \
-  --resource-group rg-appointme-devtest \
-  --template-file infra/main.bicep \
-  --parameters infra/main.bicepparam \
-  --query 'properties.outputs'
+# Shows the changes and asks before applying them. Note the outputs; later steps use them
+bash infra/deploy.sh rg-appointme-devtest
 ```
 
 The Web App starts with a public hello-world placeholder image so it can run
 before your first CI build; step 6 replaces it.
+
+### Applying the Bicep again
+
+After a change to the Bicep, run `infra/deploy.sh` again with the same variables
+set. The app keeps the image it is running. Don't run it while a release is being
+deployed: the script reads the image at the start, so it could put the previous
+one back.
 
 ## 2. Set up Microsoft Entra External ID
 
@@ -290,8 +284,8 @@ Bicep can't switch them by itself. Keep to this order, because turning off passw
    az sql server ad-only-auth enable --resource-group rg-appointme-devtest --name <sql-server-name>
    ```
 
-6. Apply the Bicep (step 1 of this guide), with `INITIAL_CONTAINER_IMAGE` set to the image that is running now. It adds the app's
-   addresses to the firewall and turns on the audit log.
+6. [Apply the Bicep again](#applying-the-bicep-again). It adds the app's addresses to the firewall and turns on the audit
+   log.
 7. Bicep doesn't delete the old firewall rule. Do it yourself, wait five minutes, and check `/health` again:
 
    ```bash
@@ -306,9 +300,9 @@ cookie keys, and those aren't encrypted.
 
 1. Deploy a version of the app that reads the `DataProtection` settings. Until the next step it keeps its cookie keys in
    the container, so every restart signs everyone out.
-2. Apply the Bicep (step 1 of this guide), with `INITIAL_CONTAINER_IMAGE` set to the image that is running now. If you
-   are also moving off the SQL password, its step 6 is the same deployment. The app may need a few minutes until its new
-   rights work. It starts with new cookie keys, so everyone has to sign in again once.
+2. [Apply the Bicep again](#applying-the-bicep-again). If you are also moving off the SQL password, its step 6 is the
+   same deployment. The app may need a few minutes until its new rights work. It starts with new cookie keys, so everyone
+   has to sign in again once.
 3. Delete the secret that nothing uses any more:
 
    ```bash
@@ -319,8 +313,8 @@ cookie keys, and those aren't encrypted.
 
 **Firewall.** Only the app's outbound addresses can reach the server. Other App Service customers can share them, so this
 narrows access rather than closing it; a private endpoint closes it, and needs a B1+ plan. The addresses can change when
-you move the app to another plan tier: apply the Bicep again. Premium V4 reports no addresses, so it needs the private
-endpoint.
+you move the app to another plan tier: [apply the Bicep again](#applying-the-bicep-again). Premium V4 reports no
+addresses, so it needs the private endpoint.
 
 **Audit log.** Sign-ins and changes to users, rights and tables go to Log Analytics, in the `AzureDiagnostics` table with
 the category `SQLSecurityAuditEvents`. Queries are not logged, because they would carry customer data into the logs.
