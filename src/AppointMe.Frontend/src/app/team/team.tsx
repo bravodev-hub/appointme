@@ -17,7 +17,7 @@ import {
     InputGroupInput,
     Separator,
 } from '@/components/ui';
-import { toast } from '@/components/ui/toast';
+import { runForEach } from '@/lib/run-for-each';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData } from '@tanstack/react-query';
 import { RowSelectionState, useTable } from '@tanstack/react-table';
@@ -27,8 +27,8 @@ import { Fragment, useState } from 'react';
 
 export const Team = () => {
     const modalDialog = useModalDialog();
-    const { mutateAsync: cancelInvitation } = useCancelInvitation();
-    const { mutateAsync: deleteEmployee } = useDeleteEmployee();
+    const { mutateAsync: cancelInvitation } = useCancelInvitation({ mutation: { meta: { showsOwnError: true } } });
+    const { mutateAsync: deleteEmployee } = useDeleteEmployee({ mutation: { meta: { showsOwnError: true } } });
     const canRemove = usePermission('employees:remove');
     const canManageOwners = usePermission('employees:manage_owners');
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -99,21 +99,20 @@ export const Team = () => {
             return;
         }
 
-        await Promise.all(
-            selectedRows.map(row =>
+        const selection = `${selectedRows.length} ${selectedRows.length === 1 ? 'member' : 'members'}`;
+        const failedRows = await runForEach(
+            selectedRows,
+            row =>
                 row.original.type === TeamMemberType.Invitation
                     ? cancelInvitation({ id: row.original.id })
                     : deleteEmployee({ id: row.original.id }),
-            ),
+            {
+                nameOf: row => row.original.fullName ?? row.original.email,
+                success: `${selection} removed successfully.`,
+                failure: failedCount => `Failed to remove ${failedCount} of ${selection}`,
+            },
         );
-
-        setRowSelection({});
-
-        const count = selectedRows.length;
-        toast.add({
-            type: 'success',
-            title: `${count} ${count === 1 ? 'member' : 'members'} removed successfully.`,
-        });
+        setRowSelection(Object.fromEntries(failedRows.map(row => [row.id, true])));
     };
 
     return (

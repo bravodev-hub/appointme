@@ -13,7 +13,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui';
-import { toast } from '@/components/ui/toast';
+import { runForEach } from '@/lib/run-for-each';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData } from '@tanstack/react-query';
 import { ColumnVisibilityState, RowSelectionState, useTable } from '@tanstack/react-table';
@@ -29,15 +29,16 @@ export const Customers = () => {
     const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
-    const { mutateAsync: deleteCustomer } = useDeleteCustomer();
+    const { mutateAsync: deleteCustomer } = useDeleteCustomer({ mutation: { meta: { showsOwnError: true } } });
 
     const handleBulkDelete = async () => {
         const selectedRows = table.getSelectedRowModel().rows;
+        const selection = `${selectedRows.length} ${selectedRows.length === 1 ? 'customer' : 'customers'}`;
         const confirmed = await modalDialog.open<boolean>(props => (
             <ConfirmDialog
                 {...props}
                 title='Delete customers'
-                description={`${selectedRows.length} ${selectedRows.length === 1 ? 'customer' : 'customers'} will be permanently deleted and cannot be recovered.`}
+                description={`${selection} will be permanently deleted and cannot be recovered.`}
                 confirmLabel='Delete'
             />
         ));
@@ -45,12 +46,12 @@ export const Customers = () => {
             return;
         }
 
-        await Promise.all(selectedRows.map(row => deleteCustomer({ id: row.original.id })));
-        setRowSelection({});
-        toast.add({
-            type: 'success',
-            title: `${selectedRows.length} ${selectedRows.length === 1 ? 'customer' : 'customers'} deleted.`,
+        const failedRows = await runForEach(selectedRows, row => deleteCustomer({ id: row.original.id }), {
+            nameOf: row => row.original.fullName,
+            success: `${selection} deleted.`,
+            failure: failedCount => `Failed to delete ${failedCount} of ${selection}`,
         });
+        setRowSelection(Object.fromEntries(failedRows.map(row => [row.id, true])));
     };
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
     const [debouncedSearch] = useDebouncedValue(search, {
