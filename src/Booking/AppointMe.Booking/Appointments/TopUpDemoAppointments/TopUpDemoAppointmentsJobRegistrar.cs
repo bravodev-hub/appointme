@@ -12,6 +12,7 @@ public sealed class TopUpDemoAppointmentsJobRegistrar(IConfiguration configurati
     {
         if (!configuration.GetValue<bool>("Demo:Enabled"))
         {
+            scheduler.RemoveIfExists(JobId);
             return;
         }
 

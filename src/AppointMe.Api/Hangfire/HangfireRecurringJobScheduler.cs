@@ -13,4 +13,9 @@ internal sealed class HangfireRecurringJobScheduler(IRecurringJobManager manager
     {
         manager.AddOrUpdate(jobId, methodCall, cronExpression);
     }
+
+    public void RemoveIfExists(string jobId)
+    {
+        manager.RemoveIfExists(jobId);
+    }
 }
