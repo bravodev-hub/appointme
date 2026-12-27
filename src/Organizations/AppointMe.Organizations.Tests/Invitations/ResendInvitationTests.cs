@@ -27,7 +27,7 @@ public class ResendInvitationTests
 
         var error = Assert.Throws<ValidationException>(() => invitation.Resend(InvitedAt.AddSeconds(30)));
 
-        Assert.Equal("invitation_sent_recently", error.Code);
+        Assert.Equal(InvitationErrorCodes.InvitationSentRecently, error.Code);
     }
 
     [Fact]

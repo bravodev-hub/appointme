@@ -23,7 +23,7 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
         if (isExistingEmployee)
         {
             throw new ConflictException("An employee with this email already exists in this company.",
-                "employee_already_exists");
+                code: InvitationErrorCodes.EmployeeAlreadyExists);
         }
 
         var hasPendingInvitation = await dbContext.Invitations
@@ -34,7 +34,7 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
         if (hasPendingInvitation)
         {
             throw new ConflictException("A pending invitation already exists for this email.",
-                code: "invitation_already_exists");
+                code: InvitationErrorCodes.InvitationAlreadyExists);
         }
 
         var now = timeProvider.GetUtcNow();

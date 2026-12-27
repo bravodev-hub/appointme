@@ -1,3 +1,5 @@
+using AppointMe.Shared.Domain.Errors;
+
 namespace AppointMe.Api.ErrorHandling;
 
 internal static class ErrorHandlingServiceCollectionExtensions
@@ -8,6 +10,7 @@ internal static class ErrorHandlingServiceCollectionExtensions
         {
             return services
                 .AddProblemDetails()
+                .AddErrorCodes(ApiAssembly.Instance)
                 .AddExceptionHandler<BadHttpRequestExceptionHandler>()
                 .AddExceptionHandler<ValidationExceptionHandler>()
                 .AddExceptionHandler<NotFoundExceptionHandler>()

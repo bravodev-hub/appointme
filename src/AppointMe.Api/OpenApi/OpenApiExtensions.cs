@@ -1,4 +1,5 @@
 using AppointMe.Shared.Authorization.Roles;
+using AppointMe.Shared.Domain.Errors;
 
 namespace AppointMe.Api.OpenApi;
 
@@ -13,6 +14,7 @@ internal static class OpenApiExtensions
                 options.AddOperationTransformer<ApiProblemOperationTransformer>();
                 options.AddSchemaTransformer<PermissionSchemaTransformer>();
                 options.AddSchemaTransformer<RoleSchemaTransformer>();
+                options.AddSchemaTransformer<ErrorCodeSchemaTransformer>();
                 options.AddDocumentTransformer(async (document, context, cancellationToken) =>
                 {
                     var permissionSchema =
@@ -21,6 +23,10 @@ internal static class OpenApiExtensions
 
                     var roleSchema = await context.GetOrCreateSchemaAsync(typeof(Role), null, cancellationToken);
                     document.AddComponent(nameof(Role), roleSchema);
+
+                    var errorCodeSchema =
+                        await context.GetOrCreateSchemaAsync(typeof(ErrorCode), null, cancellationToken);
+                    document.AddComponent(nameof(ErrorCode), errorCodeSchema);
                 });
             });
 

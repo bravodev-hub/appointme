@@ -50,6 +50,7 @@ public static class OrganizationsModule
                 .AddSingleton<IOverrideConflictPolicy>(new SystemRoleGrantWinsPolicy(new DenyWinsPolicy()))
                 .AddSingleton<PermissionResolver>()
                 .AddPermissions(ModuleAssembly.Instance)
+                .AddErrorCodes(ModuleAssembly.Instance)
                 .Configure<RateLimiterOptions>(InvitationRateLimit.AddPolicy)
                 .Configure<RateLimiterOptions>(OnboardingRateLimit.AddPolicy);
         }

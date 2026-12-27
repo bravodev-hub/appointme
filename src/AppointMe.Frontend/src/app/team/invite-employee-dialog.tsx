@@ -1,6 +1,6 @@
 import { RoleCheckboxGroup } from './role-checkbox-group';
 import { roleSchema } from './roles';
-import { ApiProblem, Role } from '@/api/client.schemas.ts';
+import { Role } from '@/api/client.schemas.ts';
 import { useInviteEmployee } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { SubmitButton } from '@/components/form';
@@ -17,9 +17,8 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { formErrorMessage } from '@/lib/api-error';
+import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isAxiosError } from 'axios';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
@@ -51,29 +50,16 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
             reset();
             resolve();
         } catch (error) {
-            if (isAxiosError<ApiProblem>(error)) {
-                const code = error.response?.data?.code;
-                switch (error.response?.status) {
-                    case 409:
-                        if (code === 'employee_already_exists') {
-                            setError('email', {
-                                type: 'server',
-                                message: 'An employee with this email already exists',
-                            });
-                            return;
-                        }
-                        if (code === 'invitation_already_exists') {
-                            setError('email', {
-                                type: 'server',
-                                message: 'A pending invitation already exists for this email',
-                            });
-                            return;
-                        }
-                        break;
-                }
-            }
-
-            setError('root', { type: 'server', message: formErrorMessage(error) });
+            showFormError(error, setError, {
+                employee_already_exists: {
+                    field: 'email',
+                    message: 'An employee with this email already exists',
+                },
+                invitation_already_exists: {
+                    field: 'email',
+                    message: 'A pending invitation already exists for this email',
+                },
+            });
         }
     };
 

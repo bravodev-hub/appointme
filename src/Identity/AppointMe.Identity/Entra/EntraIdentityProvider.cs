@@ -49,7 +49,7 @@ public sealed partial class EntraIdentityProvider(
 
             throw new ValidationException(
                 $"The email address '{email}' was rejected by the identity provider. Some addresses with special characters (most commonly '+' aliases) aren't supported by Entra invitations. Please use a different email.",
-                code: "invalid_email_for_idp");
+                code: IdentityProviderErrorCodes.InvalidEmailForIdp);
         }
         catch (ODataError ex)
         {

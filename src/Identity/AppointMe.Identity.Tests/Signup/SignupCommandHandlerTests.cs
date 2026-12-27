@@ -33,7 +33,7 @@ public class SignupCommandHandlerTests
             new SignupCommand { Name = "Bob", Email = "bob@corp.example" },
             TestContext.Current.CancellationToken));
 
-        Assert.Equal("email_already_exists", exception.Code);
+        Assert.Equal(SignupErrorCodes.EmailAlreadyExists, exception.Code);
     }
 
     private sealed class FakeIdentityProvider(bool accountExists) : IIdentityProvider

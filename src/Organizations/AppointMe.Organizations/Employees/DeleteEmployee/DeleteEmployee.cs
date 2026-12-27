@@ -21,7 +21,7 @@ public static class DeleteEmployee
                 {
                     throw new ValidationException(
                         $"Members with the {string.Join(", ", systemRoles.Select(role => role.Name))} role can only be removed by an owner.",
-                        code: "system_role_not_assignable");
+                        code: EmployeeErrorCodes.SystemRoleNotAssignable);
                 }
             }
 

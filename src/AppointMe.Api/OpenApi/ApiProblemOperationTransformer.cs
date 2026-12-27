@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using AppointMe.Api.ErrorHandling;
+using AppointMe.Shared.Domain.Errors;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -12,6 +13,8 @@ public class ApiProblemOperationTransformer : IOpenApiOperationTransformer
         CancellationToken cancellationToken)
     {
         var schema = await context.GetOrCreateSchemaAsync(typeof(ApiProblem), null, cancellationToken);
+        // GetOrCreateSchemaAsync writes the type of a property in place instead of as a reference.
+        schema.Properties!["code"] = new OpenApiSchemaReference(nameof(ErrorCode), context.Document);
         context.Document!.AddComponent(nameof(ApiProblem), schema);
 
         operation.Responses ??= [];

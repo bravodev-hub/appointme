@@ -37,6 +37,7 @@ public static class IdentityModule
                 .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider =>
                     new SqlConnectionFactory(serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql))
                 .AddPermissions(ModuleAssembly.Instance)
+                .AddErrorCodes(ModuleAssembly.Instance)
                 .Configure<RateLimiterOptions>(SignupRateLimit.AddPolicy)
                 .AddScoped<IUserIdentityRegistry, UserIdentityRegistry>();
 

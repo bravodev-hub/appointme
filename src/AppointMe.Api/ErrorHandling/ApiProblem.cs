@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AppointMe.Shared.Domain.Errors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Api.ErrorHandling;
@@ -8,9 +9,6 @@ namespace AppointMe.Api.ErrorHandling;
 /// </summary>
 public sealed class ApiProblem : ProblemDetails
 {
-    /// <summary>
-    /// A fixed name for the error, for a caller that reacts to this one in particular. Most errors have none.
-    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Code { get; init; }
+    public ErrorCode? Code { get; init; }
 }

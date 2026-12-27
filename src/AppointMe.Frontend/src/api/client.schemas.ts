@@ -5,6 +5,26 @@
  * OpenAPI spec version: 1.0.0
  */
 /**
+ * A fixed name for an error, for a caller that reacts to this one in particular.
+ */
+export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+export const ErrorCode = {
+    concurrency_conflict: 'concurrency_conflict',
+    email_already_exists: 'email_already_exists',
+    employee_already_exists: 'employee_already_exists',
+    invalid_email_for_idp: 'invalid_email_for_idp',
+    invitation_already_exists: 'invitation_already_exists',
+    invitation_sent_recently: 'invitation_sent_recently',
+    role_permissions_immutable: 'role_permissions_immutable',
+    system_managed_permission: 'system_managed_permission',
+    system_role_not_assignable: 'system_role_not_assignable',
+    too_many_grants: 'too_many_grants',
+    unknown_permission: 'unknown_permission',
+    unknown_role: 'unknown_role',
+} as const;
+
+/**
  * What the API answers when a request fails.
  */
 export interface ApiProblem {
@@ -18,11 +38,7 @@ export interface ApiProblem {
     detail?: string | null;
     /** @nullable */
     instance?: string | null;
-    /**
-     * A fixed name for the error, for a caller that reacts to this one in particular. Most errors have none.
-     * @nullable
-     */
-    code?: string | null;
+    code?: ErrorCode;
 }
 
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus];

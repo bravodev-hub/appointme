@@ -13,7 +13,7 @@ internal static class DemoModeExtensions
                 .BindConfiguration("Demo")
                 .ValidateOnStart();
 
-            services.AddEndpoints(typeof(DemoLoginEndpoint).Assembly);
+            services.AddEndpoints(ApiAssembly.Instance);
 
             var provider = configuration["Authentication:Provider"] ?? "Keycloak";
             switch (provider)

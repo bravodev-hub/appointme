@@ -37,7 +37,7 @@ public static class UpdateEmployeeRoles
                 {
                     throw new ValidationException(
                         $"The {string.Join(", ", changedSystemRoles.Select(role => role.Name))} role can only be assigned or removed by an owner.",
-                        code: "system_role_not_assignable");
+                        code: EmployeeErrorCodes.SystemRoleNotAssignable);
                 }
             }
 

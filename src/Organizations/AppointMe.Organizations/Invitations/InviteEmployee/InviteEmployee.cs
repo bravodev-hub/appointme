@@ -1,4 +1,5 @@
 using AppointMe.Organizations.Contracts.Invitations.Events;
+using AppointMe.Organizations.Employees;
 using AppointMe.Shared.Users;
 
 namespace AppointMe.Organizations.Invitations.InviteEmployee;
@@ -23,7 +24,7 @@ public static class InviteEmployee
                 {
                     throw new ValidationException(
                         $"The {string.Join(", ", systemRoles.Select(role => role.Name))} role can only be assigned by an owner.",
-                        code: "system_role_not_assignable");
+                        code: EmployeeErrorCodes.SystemRoleNotAssignable);
                 }
             }
 

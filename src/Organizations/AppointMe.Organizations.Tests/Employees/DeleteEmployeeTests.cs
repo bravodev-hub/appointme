@@ -41,7 +41,7 @@ public class DeleteEmployeeTests
         var act = () => owner.Delete(new HashSet<Role>(), canManageSystemRoles: false);
 
         var exception = Assert.Throws<ValidationException>(act);
-        Assert.Equal("system_role_not_assignable", exception.Code);
+        Assert.Equal(EmployeeErrorCodes.SystemRoleNotAssignable, exception.Code);
         Assert.False(owner.IsDeleted);
         Assert.Empty(owner.Events);
     }

@@ -294,6 +294,8 @@ The same rule applies inside event handlers that build projections from cross-mo
 
 **Permission Auto-Discovery**: Permissions are auto-discovered by assembly scanning. Define permissions as `public static readonly Permission` fields on static classes ending with `Permissions`. Register via `.AddPermissions(assembly)` which also auto-discovers `IDefaultGrantPolicy` implementations via Scrutor.
 
+**Error codes**: An error that a caller reacts to in particular gets an `ErrorCode`: `throw new ConflictException("…", code: InvitationErrorCodes.EmployeeAlreadyExists)`. Declare it as a `public static readonly ErrorCode` field on a static class ending with `ErrorCodes`, next to the feature that throws it. `.AddErrorCodes(assembly)` in the module's registration finds the codes and puts them on the `ErrorCode` list in the API contract, so a new code needs `/regenerate-api`.
+
 ### Naming Conventions
 
 **Async suffix**: In async-only APIs, asynchronous behavior is implicit; the `Async` suffix is used only to disambiguate from synchronous alternatives. Handler methods are the exception: Wolverine's `HandleAsync` / `Handle` pair is exactly that disambiguation.

@@ -1,5 +1,5 @@
 using System.Reflection;
-using AppointMe.Api.HealthChecks;
+using AppointMe.Api;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Domain.Dependencies;
 using ArchUnitNET.Loader;
@@ -12,7 +12,7 @@ internal static class Solution
 {
     private const string ContractsSuffix = ".Contracts";
 
-    public static Assembly Api { get; } = typeof(HealthCheckExtensions).Assembly;
+    public static Assembly Api { get; } = ApiAssembly.Instance;
 
     private static string RootName { get; } = Api.ShortName[..Api.ShortName.LastIndexOf('.')];
 

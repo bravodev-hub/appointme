@@ -73,7 +73,7 @@ public static class UpdatePermissions
         if (grants.Count > maximumGrants)
         {
             throw new ValidationException($"At most {maximumGrants} grants can be modified.",
-                code: "too_many_grants");
+                code: PermissionErrorCodes.TooManyGrants);
         }
 
         foreach (var grant in grants)
@@ -81,20 +81,20 @@ public static class UpdatePermissions
             if (!registry.Contains(grant.PermissionKey))
             {
                 throw new ValidationException($"Unknown permission key: '{grant.PermissionKey}'",
-                    code: "unknown_permission");
+                    code: PermissionErrorCodes.UnknownPermission);
             }
 
             if (registry.Get(grant.PermissionKey) is SystemPermission)
             {
                 throw new ValidationException(
                     $"Permission '{grant.PermissionKey}' is system-managed and cannot be overridden.",
-                    code: "system_managed_permission");
+                    code: PermissionErrorCodes.SystemManagedPermission);
             }
 
             if (grant.Role is SystemRole)
             {
                 throw new ValidationException($"Permissions for the {grant.Role.Name} role cannot be modified.",
-                    code: "role_permissions_immutable");
+                    code: PermissionErrorCodes.RolePermissionsImmutable);
             }
         }
     }

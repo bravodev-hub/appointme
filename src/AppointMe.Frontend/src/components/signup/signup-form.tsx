@@ -1,14 +1,12 @@
-import { ApiProblem } from '@/api/client.schemas.ts';
 import { useSignup } from '@/api/client.ts';
 import G from '@/assets/g.svg?react';
 import { Spinner } from '@/components/ui';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { formErrorMessage } from '@/lib/api-error';
+import { showFormError } from '@/lib/form-error';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isAxiosError } from 'axios';
 import { ComponentProps } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -38,34 +36,16 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
             await signup({ data });
             void navigate('/auth/verify-email', { state: { email: data.email } });
         } catch (error) {
-            if (isAxiosError<ApiProblem>(error)) {
-                const code = error.response?.data?.code;
-                const status = error.response?.status;
-
-                if (status === 409 && code === 'email_already_exists') {
-                    setError(
-                        'email',
-                        { type: 'server', message: 'This email is already registered' },
-                        { shouldFocus: true },
-                    );
-                    return;
-                }
-
-                if (status === 400 && code === 'invalid_email_for_idp') {
-                    setError(
-                        'email',
-                        {
-                            type: 'server',
-                            message:
-                                'This email format isn’t supported (e.g. “+” aliases). Please use a different email.',
-                        },
-                        { shouldFocus: true },
-                    );
-                    return;
-                }
-            }
-
-            setError('root', { type: 'server', message: formErrorMessage(error) });
+            showFormError(error, setError, {
+                email_already_exists: {
+                    field: 'email',
+                    message: 'This email is already registered',
+                },
+                invalid_email_for_idp: {
+                    field: 'email',
+                    message: 'This email format isn’t supported (e.g. “+” aliases). Please use a different email.',
+                },
+            });
         }
     };
 

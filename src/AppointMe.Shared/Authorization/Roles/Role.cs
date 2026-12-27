@@ -19,6 +19,6 @@ public static class RoleFactory
     {
         public static Role Create(string name) =>
             Role.BuiltIn.FirstOrDefault(role => role.Name == name)
-            ?? throw new ValidationException($"Unknown role: '{name}'.", code: "unknown_role");
+            ?? throw new ValidationException($"Unknown role: '{name}'.", code: RoleErrorCodes.UnknownRole);
     }
 }

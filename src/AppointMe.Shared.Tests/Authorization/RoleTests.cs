@@ -34,6 +34,6 @@ public class RoleTests
     {
         var error = Assert.Throws<ValidationException>(() => Role.Create(name));
 
-        Assert.Equal("unknown_role", error.Code);
+        Assert.Equal(RoleErrorCodes.UnknownRole, error.Code);
     }
 }

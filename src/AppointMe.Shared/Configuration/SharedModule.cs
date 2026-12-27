@@ -20,6 +20,7 @@ public static class SharedModule
             services.AddHybridCache();
 
             return services
+                .AddErrorCodes(typeof(SharedModule).Assembly)
                 .AddSingleton(TimeProvider.System)
                 .AddSingleton(new ConnectionStrings(configuration));
         }

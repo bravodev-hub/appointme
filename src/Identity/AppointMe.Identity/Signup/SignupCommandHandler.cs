@@ -27,7 +27,8 @@ public sealed class SignupCommandHandler(
 
         if (!created)
         {
-            throw new ConflictException("This email is already registered.", "email_already_exists");
+            throw new ConflictException("This email is already registered.",
+                code: SignupErrorCodes.EmailAlreadyExists);
         }
     }
 }

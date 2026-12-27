@@ -24,7 +24,7 @@ public static class ResendInvitation
             if (now - invitation.LastSentAt < Cooldown)
             {
                 throw new ValidationException("The invitation was sent less than a minute ago. Try again later.",
-                    code: "invitation_sent_recently");
+                    code: InvitationErrorCodes.InvitationSentRecently);
             }
 
             invitation.LastSentAt = now;

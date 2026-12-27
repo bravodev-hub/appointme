@@ -51,6 +51,7 @@ public static class BookingModule
                 .AddScoped<SeedDemoAppointments>()
                 .AddScoped<TopUpDemoAppointmentsJob>()
                 .AddPermissions(BookingModuleAssembly.Instance)
+                .AddErrorCodes(BookingModuleAssembly.Instance)
                 .AddRecurringJobs(BookingModuleAssembly.Instance);
         }
     }

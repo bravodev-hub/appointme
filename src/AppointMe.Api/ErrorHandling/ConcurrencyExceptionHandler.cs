@@ -30,7 +30,7 @@ internal sealed partial class ConcurrencyExceptionHandler(
                 Title = "Conflict",
                 Detail = "The record was modified by another operation. Reload and try again.",
                 Status = StatusCodes.Status409Conflict,
-                Code = "concurrency_conflict"
+                Code = ConcurrencyErrorCodes.ConcurrencyConflict
             }
         };
 

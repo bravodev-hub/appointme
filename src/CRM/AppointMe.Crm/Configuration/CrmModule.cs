@@ -40,6 +40,7 @@ public static class CrmModule
                 .AddScoped<SeedDemoCustomers>()
                 .AddScoped<TopUpDemoCustomersJob>()
                 .AddPermissions(ModuleAssembly.Instance)
+                .AddErrorCodes(ModuleAssembly.Instance)
                 .AddRecurringJobs(ModuleAssembly.Instance);
         }
     }
