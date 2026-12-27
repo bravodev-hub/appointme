@@ -12,7 +12,7 @@ cd src/AppointMe.Aspire && dotnet run   # run in background; needs Docker up
 ```
 
 API is reachable on `https://localhost:7233` after ~20–30s (poll `GET /api/v1/me`, returns 200 anonymous).
-Frontend (Vite, proxies `/api` to the backend) on `https://localhost:5173`. Keycloak on `http://localhost:8082`.
+Frontend (Vite, proxies `/api` to the backend) on `https://localhost:5173`. Keycloak on `https://localhost:8082`.
 All local certs are self-signed — always `curl -k`.
 
 ## Getting an authenticated cookie session without a browser
@@ -26,8 +26,8 @@ curl -sk -b jar.txt -c jar.txt https://localhost:7233/api/v1/me     # confirm is
 
 ## Antiforgery (CSRF) notes for mutations
 
-Every GET issues `XSRF-TOKEN` (readable) + `appointme.csrf` (HttpOnly) cookies. Cookie-authenticated
-unsafe methods under `/api` require header `X-XSRF-TOKEN: <XSRF-TOKEN cookie value>` or they 400 with
+Every GET issues `XSRF-TOKEN` (readable) + `appointme.csrf` (HttpOnly) cookies. Unsafe methods under
+`/api`, anonymous ones too, require header `X-XSRF-TOKEN: <XSRF-TOKEN cookie value>` or they 400 with
 title "Antiforgery Validation Error". Bearer requests are exempt. Tokens are identity-bound — after
 login/logout, refresh via any GET before mutating:
 
@@ -36,12 +36,23 @@ TOKEN=$(grep XSRF-TOKEN jar.txt | awk '{print $NF}')
 curl -sk -b jar.txt -H "X-XSRF-TOKEN: $TOKEN" -X POST https://localhost:7233/api/v1/<route> ...
 ```
 
+## Company
+
+Most endpoints work for one company and answer 403 without an `X-Company-Id` header. The demo user's companies are in
+`GET /api/v1/me`. In a new database there are none; create one with
+`POST /api/v1/onboarding` and `{"companyName":"Verify Ltd","timeZone":"Europe/London"}`:
+
+```bash
+COMPANY=$(curl -sk -b jar.txt https://localhost:7233/api/v1/me | jq -r '.companies[0].companyId')
+curl -sk -b jar.txt -H "X-Company-Id: $COMPANY" https://localhost:7233/api/v1/customers
+```
+
 ## Useful anonymous surfaces
 
 - `GET /alive` — 200 `Healthy` once the process is up; `GET /health` — also needs the database (503 `Unhealthy` without it).
 - `GET /api/v1/me` — anonymous-friendly, cheap auth-state check.
 - `POST /api/v1/signup` — anonymous mutation, handy for exercising middleware without login
-  (note: empty `{}` body returns 500 from the handler itself).
+  (an empty `{}` body returns 400, "Failed to read parameter …").
 - `POST /api/v1/logout` — real authenticated mutation; 200 with `{ redirectUrl }` (the Keycloak
   end-session URL the SPA navigates to) on success, and it cleans up the demo session.
 

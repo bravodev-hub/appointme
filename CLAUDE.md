@@ -77,7 +77,8 @@ names the broken rule on its own: `Domain/EventTests.should_be_sealed`,
 `Slices/HandlerTests.should_name_asynchronous_methods_HandleAsync`. Add a rule as a new test in the
 subject's class (or a new class in `Modules/`, `Slices/`, `DataAccess/` or `Domain/`), written as a
 LINQ method chain that selects the offenders and ends in `Rule.HasNoViolations`. Each class also
-has a `should_find_…` test, because a rule over an empty set passes without checking anything.
+has a `should_find_…` test (`Modules/` has them in `SolutionDiscoveryTests`), because a rule over an empty set passes
+without checking anything.
 
 ### Formatting
 
@@ -201,9 +202,11 @@ src/
 ├── Identity/AppointMe.Identity/           # User auth module (Keycloak)
 ├── Organizations/AppointMe.Organizations/ # Companies & employees
 ├── CRM/AppointMe.Crm/                     # Customer management
-├── Booking/AppointMe.Booking.Contracts/   # Booking contracts (TBD)
+├── Booking/AppointMe.Booking/             # Appointments and dashboard statistics
 └── AppointMe.Frontend/      # React/Vite/TypeScript frontend
 ```
+
+Next to each module are its `.Contracts` project, the only part that other modules may use, and its `.Tests` project.
 
 ### Key Patterns
 
@@ -211,6 +214,7 @@ src/
 - `IdentityDbContext` (schema: "identity")
 - `OrganizationsDbContext` (schema: "organizations")
 - `CrmDbContext` (schema: "crm")
+- `BookingDbContext` (schema: "booking")
 
 **Vertical Slice Architecture**: Inside each module, code is organized by feature/use case rather than by technical layer. Each slice owns everything required to serve that use case and lives in its own folder named after the action (verb-first, CRUD-style for projections).
 
@@ -238,7 +242,7 @@ Slice rules:
 - Events (domain and integration) are sealed records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`). An aggregate raises them with `Raise`. A handler does not return an event: only a raised event is sent as the system.
 - A command that another project sends (the API's `DemoSeedingSaga`, another module) lives in the module's `Contracts` project under `<Feature>/Commands/`, next to `Events/`; its handler stays in the slice. Commands used only inside the module stay in their slice.
 - `AppointMe.Api` uses a module only through its `Configuration` namespace (the `Add…Module()` registration) and its `Contracts`. A module registers its own services; the API never names a module's internal type.
-- Event handlers live in the slice whose domain operation they invoke (e.g. `CustomerRegisteredEventHandler` sits in `CreateAttendee/` because it calls `Attendee.Create`), **not** in a shared `Handlers/` folder.
+- Event handlers live in the slice whose domain operation they invoke (e.g. `CustomerRegisteredEventHandler` sits in `ReconcileAttendees/`, because it brings an attendee up to date with its customer), **not** in a shared `Handlers/` folder.
 - Domain operations on aggregates are expressed as extension methods co-located with the slice (`extension(Aggregate)` for factories, `extension(Aggregate instance)` for mutators) — see `RegisterCustomer.cs`, `UpdateCustomer.cs`, `DeleteCustomer.cs`.
 - Use CRUD-style verbs (`Create`, `Update`, `Delete`) for projection/synchronization slices, and domain-specific verbs (`Register`, `Schedule`, `Cancel`) for slices that own business intent on the source aggregate.
 - Shared infrastructure (EF type configurations, Dapper queries reused across slices, ID types, the aggregate itself) lives alongside the slices in the parent feature folder, not inside any one slice.
@@ -247,9 +251,10 @@ Slice rules:
 
 **Module Registration**: Each module exposes extension methods:
 ```csharp
-.AddIdentityModule()
-.AddCompaniesModule()
+.AddIdentityModule(builder.Configuration)
+.AddOrganizationsModule()
 .AddCrmModule()
+.AddBookingModule()
 ```
 Next to it, the module declares `[assembly: WolverineModule]`. Without it, Wolverine doesn't look for the module's handlers.
 

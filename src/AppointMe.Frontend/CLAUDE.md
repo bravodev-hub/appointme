@@ -83,7 +83,7 @@ await schedule({ data: { ... } });
 ```
 
 - **Cache invalidation is declared, not hand-written.** `mutationInvalidates` in `orval.config.ts` lists which queries each mutation makes stale, and the generated mutation hook invalidates them on success (before `mutateAsync` resolves). After adding a mutation endpoint, add it there and regenerate; do not call `queryClient.invalidateQueries` at the call site. A hook's own `onSuccess` still runs; `skipInvalidation: true` turns the generated invalidation off for one call site.
-- Queries use `useSuspenseQuery` (orval config); route pages must sit inside `<Suspense>` (handled by `app/router/`).
+- **A page uses the plain query hooks** (`useGetCustomers`) and shows its own loading state, such as a skeleton. orval also generates a `…Suspense` hook for every query; only `UserAccessProvider` uses one, because every page needs the permissions.
 - The axios mutator (`lib/axios.ts`) injects `X-Company-Id` from `currentCompanyStore` on every request and redirects to `/auth/login` on 401.
 - **A failed action shows a toast by default** (`lib/query-client.ts`), with the API's message, so a call site needs no `catch` for that. A form that shows the error itself, next to a field, opts out with `mutation: { meta: { showsOwnError: true } }` and calls `showFormError` (`lib/form-error.ts`) in its `catch`. It shows the API's message below the fields when the request is refused (4xx), and a general one for anything else. Its third argument says which error codes belong to a field, and what to show there.
 - **A refused action (4xx) also reloads the data on the page** (`lib/query-client.ts`), because the page is often out of date: the row is gone, or a permission was taken away. So a query can deliver new data while a form is open: a form filled from a query keeps what the user typed with `reset(data, { keepDirtyValues: true })`.
@@ -99,7 +99,7 @@ Dialogs are opened from code, not declared inline:
 ```tsx
 const modalDialog = useModalDialog();
 const ok = await modalDialog.open<boolean>(props => (
-    <ScheduleAppointmentDialog {...props} initialDate={...} />
+    <ScheduleAppointmentDialog {...props} initialSlot={...} />
 ));
 ```
 
@@ -164,7 +164,7 @@ Zod schema is **co-located** with the dialog, not in a separate file. Submit but
 
 ```tsx
 // Single date / time — renders <time dateTime=…>
-<FormattedDate date={appointment.start} format='shortNoYear' />
+<FormattedDate date={appointment.start} format='weekdayDayMonthShort' />
 <FormattedDate date={appointment.start} format='time' />
 
 // Date range — renders <span>
@@ -181,13 +181,13 @@ toTimeInputValue(iso, tz)              // "14:30"      for <input type="time">
 parseInputDateTime(date, time, tz)     // company-tz wall clock → UTC ISO
 ```
 
-`DateFormat` values: `short`, `shortWithWeekday`, `shortNoYear`, `full`, `monthDay`, `month`, `weekday`, `year`, `time`, `dateTime`, `numericDate`.
+A `DateFormat` name spells out the parts of the output: `weekdayDayMonthShort` is "Thu, Mar 5", `time24` is "14:30". `use-formatted-date.ts` lists them all; the default is `dayMonthShortYear`.
 
 `<Calendar>` (the FullCalendar wrapper) takes a `timeZone` prop; without it the grid renders in browser-local time. The page does `const timeZone = useTimeZone()` and threads it down, and drives navigation through a `useCalendarController()` it passes as `controller`.
 
 ### Routing
 
-React Router v8. Layout shell at `app/router/app-shell.tsx`, route table at `app/router/router.tsx`. Breadcrumbs and active-nav state come from route `handle` via `useBreadcrumbs()` / `useActiveNav()`. Protected routes are nested under `<CurrentCompanyProvider>` + `<UserAccessProvider>` + `<ModalDialogProvider>`. The pages sit inside a route with an `errorElement`, so a page that crashes is replaced by an error while the menu stays; put a new page in there too.
+React Router v8. Layout shell at `app/router/app-shell.tsx`, route table at `app/router/router.tsx`. Breadcrumbs and active-nav state come from route `handle` via `useBreadcrumbs()` / `useActiveNavIds()`. Protected routes are nested under `<CurrentCompanyProvider>` + `<UserAccessProvider>` + `<ModalDialogProvider>`. The pages sit inside a route with an `errorElement`, so a page that crashes is replaced by an error while the menu stays; put a new page in there too.
 
 ### Styling
 
@@ -207,7 +207,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 - **React 19** + **TypeScript 7** (strict, `noUnusedLocals`, `noUnusedParameters`).
 - **Vite+ 1.10** (Vite 8 + Oxlint + Oxfmt + bundled Vitest) with `@tailwindcss/vite`, `vite-plugin-svgr`.
 - **Tailwind CSS 4** with `tw-animate-css`, **shadcn/ui** (`base-vega` style, vendored under `components/ui/`), Inter via `@fontsource-variable/inter`.
-- **TanStack Query 5** (suspense mode) + **orval** for OpenAPI codegen → axios mutator.
+- **TanStack Query 5** + **orval** for OpenAPI codegen → axios mutator.
 - **React Router 8**.
 - **react-hook-form 7** + **zod 4**.
 - **FullCalendar 7** (`@fullcalendar/react` with its `/daygrid`, `/timegrid` and `/interaction` entry points). Themed by `components/ui/event-calendar-views.tsx`, FullCalendar's shadcn registry component (classic flavor, vendored as-is apart from formatting); `calendar.tsx` overrides its class hooks for this app's look. FullCalendar 7 emits no `fc-*` classes, and its `skeleton.css` is unlayered, so it outranks Tailwind utilities on layout properties: use options such as `slotMinHeight` rather than utility classes for those.
