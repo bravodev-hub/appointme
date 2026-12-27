@@ -1,6 +1,7 @@
 using AppointMe.Api.Antiforgery;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace AppointMe.Api.Tests.Antiforgery;
 
@@ -16,6 +17,7 @@ public class AntiforgeryMiddlewareTests
         var middleware = CreateMiddleware(antiforgery, out _);
 
         await middleware.InvokeAsync(context);
+        await StartResponse(context);
 
         var setCookie = context.Response.Headers.SetCookie.ToString();
         Assert.Contains($"{AntiforgeryMiddleware.RequestTokenCookieName}=the-request-token", setCookie);
@@ -36,10 +38,24 @@ public class AntiforgeryMiddlewareTests
         });
 
         await middleware.InvokeAsync(context);
+        await StartResponse(context);
 
         Assert.Equal(0, antiforgery.GetAndStoreTokensCalls);
         Assert.Empty(context.Response.Headers.SetCookie.ToString());
         Assert.True(nextInvoked);
+    }
+
+    [Fact]
+    public async Task should_issue_request_token_cookie_after_response_was_cleared_by_error_handling()
+    {
+        var context = CreateContext(HttpMethods.Get, "/api/v1/me");
+        var middleware = CreateMiddleware(new FakeAntiforgery(), out _);
+
+        await middleware.InvokeAsync(context);
+        context.Response.Clear();
+        await StartResponse(context);
+
+        Assert.Contains(AntiforgeryMiddleware.RequestTokenCookieName, context.Response.Headers.SetCookie.ToString());
     }
 
     [Fact]
@@ -50,6 +66,7 @@ public class AntiforgeryMiddlewareTests
         var middleware = CreateMiddleware(antiforgery, out _);
 
         await middleware.InvokeAsync(context);
+        await StartResponse(context);
 
         Assert.Equal(0, antiforgery.GetAndStoreTokensCalls);
         Assert.Empty(context.Response.Headers.SetCookie.ToString());
@@ -172,8 +189,12 @@ public class AntiforgeryMiddlewareTests
                 Path = path
             }
         };
+        context.Features.Set<IHttpResponseFeature>(new CapturingResponseFeature());
         return context;
     }
+
+    private static Task StartResponse(HttpContext context) =>
+        ((CapturingResponseFeature)context.Features.GetRequiredFeature<IHttpResponseFeature>()).FireOnStartingAsync();
 
     private sealed class FakeAntiforgery : IAntiforgery
     {

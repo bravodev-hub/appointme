@@ -12,7 +12,7 @@ internal sealed class SignupEndpoint : IEndpoint
             .WithName(nameof(Signup))
             .WithoutCompany()
             .AllowAnonymous()
-            .RequireClientRateLimit(permits: 10, TimeSpan.FromHours(1))
+            .RequireClientRateLimit(permits: 50, TimeSpan.FromHours(1))
             .RequireRateLimiting(SignupRateLimit.Policy);
     }
 

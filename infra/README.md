@@ -341,6 +341,8 @@ enough):
   OIDC redirects and generated URLs on your domain. The app accepts only the
   host of `Frontend:BaseUrl`, so set that to your public URL in
   `appsettings.Devtest.json`.
+- The Worker also adds Cloudflare Web Analytics to the app's content security
+  policy, because Cloudflare can add its script to your pages.
 - Register `https://<your-public-host>/signin-oidc` as a redirect URI
   (step 2.2) and set the `APP_PUBLIC_URL` variable (step 5).
 - App Service sees the Worker as the client, so every visitor arrives with

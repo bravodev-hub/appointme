@@ -5,5 +5,6 @@ export * from './user-access-context';
 export * from './use-permission';
 export * from './can';
 export * from './use-current-user';
+export * from './use-log-out';
 export * from './use-user-access';
 export * from './use-current-company';

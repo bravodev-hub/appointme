@@ -1,4 +1,5 @@
 import { AnonymousRoutes, AppRoutes, AppShell, InvitationRoutes, OnboardingRoutes } from './app-shell';
+import { FullScreenSpinner } from './full-screen-spinner';
 import { Appointments } from '@/app/appointments';
 import { Login } from '@/app/auth/login';
 import { Signup, VerifyEmail } from '@/app/auth/signup';
@@ -13,7 +14,6 @@ import { Team } from '@/app/team';
 import { CurrentCompanyProvider, UserAccessProvider } from '@/components/auth';
 import { ErrorScreen } from '@/components/error';
 import { ModalDialogProvider } from '@/components/modal-dialog';
-import { Spinner } from '@/components/ui';
 import { Suspense } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router';
 
@@ -56,13 +56,7 @@ export const router = createBrowserRouter([
                             {
                                 element: (
                                     <CurrentCompanyProvider>
-                                        <Suspense
-                                            fallback={
-                                                <div className='flex h-dvh items-center justify-center'>
-                                                    <Spinner className='size-8' />
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<FullScreenSpinner />}>
                                             <UserAccessProvider>
                                                 <ModalDialogProvider>
                                                     <Layout />

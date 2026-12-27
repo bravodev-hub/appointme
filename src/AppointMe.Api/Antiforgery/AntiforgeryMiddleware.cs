@@ -23,9 +23,14 @@ public class AntiforgeryMiddleware(
             // Only over HTTPS: both cookies are secure-only, and the antiforgery system throws when asked
             // to issue them on a plain HTTP request. Those come from the hosting platform probing the
             // container directly (App Service warm-up), never from a browser, which is redirected first.
+            // Issued when the response starts: an error clears everything that was set before it.
             if (HttpMethods.IsGet(context.Request.Method) && context.Request.IsHttps)
             {
-                IssueRequestTokenCookie(context);
+                context.Response.OnStarting(() =>
+                {
+                    IssueRequestTokenCookie(context);
+                    return Task.CompletedTask;
+                });
             }
 
             await next(context);

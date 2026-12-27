@@ -1,11 +1,25 @@
+import { AccountRefused } from './account-refused';
 import { CurrentUserContext } from './use-current-user';
-import { useGetCurrentUserSuspense } from '@/api/client';
+import { useGetCurrentUser } from '@/api/client';
+import { apiErrorMessage, isForbidden } from '@/lib/api-error';
 import { type ReactNode } from 'react';
 
-export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
-    const { data } = useGetCurrentUserSuspense();
+interface CurrentUserProviderProps {
+    children: ReactNode;
+    loading: ReactNode;
+}
+
+export const CurrentUserProvider = ({ children, loading }: CurrentUserProviderProps) => {
+    const { data, error } = useGetCurrentUser({
+        query: { throwOnError: (error, query) => !query.state.data && !isForbidden(error) },
+    });
+
+    if (isForbidden(error)) {
+        return <AccountRefused reason={apiErrorMessage(error)} />;
+    }
+
     if (!data) {
-        return null;
+        return loading;
     }
 
     return <CurrentUserContext value={data}>{children}</CurrentUserContext>;

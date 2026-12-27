@@ -14,10 +14,10 @@ public static class ClaimsPrincipalExtensions
                           ?? throw new AccessDeniedException("Missing subject claim");
 
             var name = claimsPrincipal.FindFirst(ClaimTypes.Name)?.Value
-                       ?? throw new AccessDeniedException("Missing name claim");
+                       ?? throw new AccessDeniedException("The account has no name");
 
             var email = claimsPrincipal.FindFirst(ClaimTypes.Email)?.Value
-                        ?? throw new AccessDeniedException("Missing email claim");
+                        ?? throw new AccessDeniedException("The account has no email address");
 
             return new AuthenticatedUser
             {

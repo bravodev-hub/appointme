@@ -1,5 +1,5 @@
+import { FullScreenSpinner } from './full-screen-spinner';
 import { CurrentUserProvider, useCurrentUser } from '@/components/auth';
-import { Spinner } from '@/components/ui';
 import { Suspense } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
@@ -56,14 +56,8 @@ export const AppRoutes = () => <StateRouter allow={['active']} />;
 /** Root shell — loads the current user, then renders the matched route. */
 export const AppShell = () => {
     return (
-        <Suspense
-            fallback={
-                <div className='flex h-dvh items-center justify-center'>
-                    <Spinner className='size-8' />
-                </div>
-            }
-        >
-            <CurrentUserProvider>
+        <Suspense fallback={<FullScreenSpinner />}>
+            <CurrentUserProvider loading={<FullScreenSpinner />}>
                 <Outlet />
             </CurrentUserProvider>
         </Suspense>

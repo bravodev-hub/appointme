@@ -22,6 +22,8 @@ export const queryClient = new QueryClient({
         queries: {
             refetchOnWindowFocus: false,
             refetchOnReconnect: false,
+            // A 4xx is an answer, and asking again gives the same one.
+            retry: (failureCount, error) => failureCount < 3 && isServerError(error),
         },
     },
     queryCache: new QueryCache({

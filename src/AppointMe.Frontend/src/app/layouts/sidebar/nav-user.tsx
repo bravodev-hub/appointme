@@ -1,6 +1,5 @@
 import { ProBadge } from './nav-badge';
-import { useLogout } from '@/api/client';
-import { useCurrentUser } from '@/components/auth';
+import { useCurrentUser, useLogOut } from '@/components/auth';
 import {
     Avatar,
     AvatarFallback,
@@ -22,9 +21,7 @@ export const NavUser = () => {
     const { isMobile, setOpenMobile } = useSidebar();
     const closeOnMobile = () => isMobile && setOpenMobile(false);
     const currentUser = useCurrentUser();
-    const { mutate: logout } = useLogout({
-        mutation: { onSuccess: ({ redirectUrl }) => globalThis.location.assign(redirectUrl) },
-    });
+    const { logOut } = useLogOut();
 
     return (
         <SidebarMenu>
@@ -87,7 +84,7 @@ export const NavUser = () => {
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => logout()}>
+                        <DropdownMenuItem onClick={logOut}>
                             <LogOutIcon />
                             Log out
                         </DropdownMenuItem>

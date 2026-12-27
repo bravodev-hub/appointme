@@ -11,6 +11,8 @@ export const apiErrorMessage = (error: unknown): string | undefined => {
     return data?.error ?? data?.detail ?? data?.title;
 };
 
+export const isForbidden = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 403;
+
 // The message a form shows for a failure it has no field for. A rate-limited request (429) gets the API's own message,
 // which says when to try again; anything else gets a generic one.
 export const formErrorMessage = (error: unknown): string =>
