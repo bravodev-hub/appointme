@@ -5,6 +5,7 @@ using AppointMe.Shared.Domain;
 using AppointMe.Shared.Domain.Errors;
 using JasperFx.CodeGeneration;
 using JasperFx.CodeGeneration.Model;
+using Microsoft.Data.SqlClient;
 using Wolverine;
 using Wolverine.Attributes;
 using Wolverine.AzureServiceBus;
@@ -19,6 +20,8 @@ namespace AppointMe.Api.Wolverine;
 
 public static class HostBuilderExtensions
 {
+    private const int DuplicateKey = 2627;
+
     extension(IHostBuilder builder)
     {
         public void AddWolverine(IConfiguration configuration, IHostEnvironment environment, bool isCodegen)
@@ -75,9 +78,11 @@ public static class HostBuilderExtensions
 
                 // Demo seeding projects 150 attendees at once, and every one of those events updates the
                 // same saga. One at a time keeps them from colliding on a single node; the retries cover
-                // the collisions that remain when several nodes share the queue.
+                // the collisions that remain when several nodes share the queue, and two events that start
+                // the same saga at once: the second one can't insert it, but finds it on the retry.
                 options.LocalQueueFor<AttendeeProjected>().Sequential();
                 options.OnException<SagaConcurrencyException>()
+                    .Or<SqlException>(exception => exception.Number == DuplicateKey)
                     .RetryWithCooldown(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(250),
                         TimeSpan.FromSeconds(1));
 

@@ -8,6 +8,10 @@ using Wolverine.Persistence.Sagas;
 
 namespace AppointMe.Api.Demo;
 
+/// <summary>
+/// Fills a new company with demo data. It waits until the company is registered and its owner is a service
+/// provider, in any order, then creates the customers, and appointments for each of them.
+/// </summary>
 public sealed class DemoSeedingSaga : Saga
 {
     // CustomerCount x AppointmentsPerAttendee = ~450 appointments over the -21..+21 day seed window,
@@ -16,42 +20,39 @@ public sealed class DemoSeedingSaga : Saga
     private const int AppointmentsPerAttendee = 3;
 
     public Guid Id { get; set; }
-    public int CustomersExpected { get; set; }
-    public int AttendeesSeeded { get; set; }
+    public bool HasCompany { get; set; }
+    public bool HasServiceProvider { get; set; }
     public bool CustomerSeedingTriggered { get; set; }
+    public int AttendeesSeeded { get; set; }
 
-    public static DemoSeedingSaga? Start(CompanyRegistered @event, IConfiguration configuration)
+    public object? StartOrHandle(
+        [SagaIdentityFrom(nameof(CompanyRegistered.CompanyId))]
+        CompanyRegistered @event,
+        IConfiguration configuration)
     {
-        if (!configuration.GetValue<bool>("Demo:Enabled"))
-        {
-            return null;
-        }
-
-        return new DemoSeedingSaga
-        {
-            Id = @event.CompanyId,
-            CustomersExpected = CustomerCount,
-        };
+        HasCompany = true;
+        return SeedCustomersWhenReady(@event.CompanyId, configuration);
     }
 
-    public object? Handle(
+    public object? StartOrHandle(
         [SagaIdentityFrom(nameof(ServiceProviderProjected.CompanyId))]
-        ServiceProviderProjected @event)
+        ServiceProviderProjected @event,
+        IConfiguration configuration)
     {
-        if (CustomerSeedingTriggered)
+        HasServiceProvider = true;
+        return SeedCustomersWhenReady(@event.CompanyId, configuration);
+    }
+
+    public object? Handle([SagaIdentityFrom(nameof(AttendeeProjected.CompanyId))] AttendeeProjected @event)
+    {
+        // A new service provider of an existing company starts a saga too, but that company's customers are real.
+        if (!CustomerSeedingTriggered)
         {
             return null;
         }
 
-        CustomerSeedingTriggered = true;
-        return new SeedDemoCustomersCommand(CustomersExpected)
-            .AsSystem(@event.CompanyId);
-    }
-
-    public object Handle([SagaIdentityFrom(nameof(AttendeeProjected.CompanyId))] AttendeeProjected @event)
-    {
         AttendeesSeeded++;
-        if (AttendeesSeeded >= CustomersExpected)
+        if (AttendeesSeeded >= CustomerCount)
         {
             MarkCompleted();
         }
@@ -60,14 +61,30 @@ public sealed class DemoSeedingSaga : Saga
             .AsSystem(@event.CompanyId);
     }
 
-    // Service providers and attendees keep being projected for as long as a company lives, while its
-    // saga exists only during the initial seeding (and never when demo mode is off). Wolverine calls
-    // these for an event whose saga is gone; without them every such event fails with UnknownSagaException.
-    public static void NotFound(ServiceProviderProjected @event)
+    // Attendees keep being projected for as long as a company lives, while its saga exists only during the
+    // initial seeding (and never when demo mode is off). Wolverine calls this for an event whose saga is
+    // gone; without it every such event fails with UnknownSagaException.
+    public static void NotFound(AttendeeProjected @event)
     {
     }
 
-    public static void NotFound(AttendeeProjected @event)
+    private DeliveryMessage<SeedDemoCustomersCommand>? SeedCustomersWhenReady(Guid companyId, IConfiguration configuration)
     {
+        Id = companyId;
+
+        if (!configuration.GetValue<bool>("Demo:Enabled"))
+        {
+            // Wolverine doesn't store a new saga that is already completed.
+            MarkCompleted();
+            return null;
+        }
+
+        if (CustomerSeedingTriggered || !HasCompany || !HasServiceProvider)
+        {
+            return null;
+        }
+
+        CustomerSeedingTriggered = true;
+        return new SeedDemoCustomersCommand(CustomerCount).AsSystem(companyId);
     }
 }
