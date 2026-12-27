@@ -184,7 +184,7 @@ parseInputDateTime(date, time, tz)     // company-tz wall clock → UTC ISO
 
 ### Routing
 
-React Router v8. Layout shell at `app/router/app-shell.tsx`, route table at `app/router/router.tsx`. Breadcrumbs and active-nav state come from route `handle` via `useBreadcrumbs()` / `useActiveNav()`. Protected routes are nested under `<CurrentCompanyProvider>` + `<UserAccessProvider>` + `<ModalDialogProvider>`.
+React Router v8. Layout shell at `app/router/app-shell.tsx`, route table at `app/router/router.tsx`. Breadcrumbs and active-nav state come from route `handle` via `useBreadcrumbs()` / `useActiveNav()`. Protected routes are nested under `<CurrentCompanyProvider>` + `<UserAccessProvider>` + `<ModalDialogProvider>`. The pages sit inside a route with an `errorElement`, so a page that crashes is replaced by an error while the menu stays; put a new page in there too.
 
 ### Styling
 
