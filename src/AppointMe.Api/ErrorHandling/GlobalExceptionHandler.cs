@@ -5,7 +5,8 @@ namespace AppointMe.Api.ErrorHandling;
 
 internal sealed partial class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
-    IProblemDetailsService problemDetailsService
+    IProblemDetailsService problemDetailsService,
+    IHostEnvironment environment
 ) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
@@ -28,6 +29,11 @@ internal sealed partial class GlobalExceptionHandler(
                 Status = StatusCodes.Status500InternalServerError,
             },
         };
+
+        if (environment.IsDevelopment())
+        {
+            context.ProblemDetails.Extensions["exception"] = exception.ToString();
+        }
 
         return await problemDetailsService.TryWriteAsync(context);
     }

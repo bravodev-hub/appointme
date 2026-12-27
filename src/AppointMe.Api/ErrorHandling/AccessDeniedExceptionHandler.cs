@@ -38,6 +38,6 @@ internal sealed partial class AccessDeniedExceptionHandler(
         return await problemDetailsService.TryWriteAsync(context);
     }
 
-    [LoggerMessage(LogLevel.Warning, "Unhandled access denied exception occurred")]
+    [LoggerMessage(LogLevel.Warning, "Access denied")]
     private partial void LogAccessDenied(Exception exception);
 }

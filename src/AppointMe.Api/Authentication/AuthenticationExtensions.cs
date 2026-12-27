@@ -122,16 +122,6 @@ internal static class AuthenticationExtensions
                         jwt.Authority = provider.Authority;
                         jwt.Audience = provider.ApiAudience;
                         jwt.RequireHttpsMetadata = requireHttpsMetadata;
-
-                        jwt.Events = new JwtBearerEvents
-                        {
-                            OnChallenge = context =>
-                            {
-                                context.HandleResponse();
-                                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                                return Task.CompletedTask;
-                            },
-                        };
                     }
                 );
 

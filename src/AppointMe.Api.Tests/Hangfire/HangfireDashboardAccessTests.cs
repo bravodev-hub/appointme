@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using AppointMe.Api.Hangfire;
 using AppointMe.Shared.Configuration;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
@@ -60,13 +59,5 @@ public class HangfireDashboardAccessTests
         var user = SignedInAs(new Claim(ClaimTypes.NameIdentifier, "subject"));
 
         Assert.True(Access(DemoEnabled).IsReadOnly(user));
-    }
-
-    private sealed class HostEnvironment(string environmentName) : IHostEnvironment
-    {
-        public string EnvironmentName { get; set; } = environmentName;
-        public string ApplicationName { get; set; } = "tests";
-        public string ContentRootPath { get; set; } = "";
-        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }
