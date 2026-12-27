@@ -55,9 +55,8 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
         if (!customer) {
             return;
         }
-        reset({
-            ...customer,
-        });
+        // The customer can be loaded again while the form is open; what the user typed stays.
+        reset({ ...customer }, { keepDirtyValues: true });
     }, [customer, reset]);
 
     const onSubmit = async (data: EditCustomerFormValues) => {

@@ -49,6 +49,10 @@ export const queryClient = new QueryClient({
             if (!mutation.meta?.showsOwnError && !isUnauthorized(error)) {
                 showErrorToast(error);
             }
+            // A refused action often means that the page is out of date: the row is gone, or a permission was taken away.
+            if (!isServerError(error) && !isUnauthorized(error)) {
+                void queryClient.invalidateQueries();
+            }
         },
     }),
 });
