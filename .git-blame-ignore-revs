@@ -1,0 +1,5 @@
+# Commits that only changed the layout of the code. GitHub skips them in its blame view.
+# For git blame on your machine, run once per clone: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Formatted all C# code with CSharpier
+b1b3bbc2bf7d66e56e2466ccc85a9cf43eed08a2
