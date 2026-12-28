@@ -5,7 +5,6 @@ using AppointMe.Booking.Attendees.ReconcileAttendees;
 using AppointMe.Booking.BookingCompanies.ReconcileBookingCompanies;
 using AppointMe.Booking.Dashboard.Database;
 using AppointMe.Booking.Database;
-using AppointMe.Booking.Infrastructure;
 using AppointMe.Booking.ServiceProviders.Database;
 using AppointMe.Booking.ServiceProviders.ReconcileServiceProviders;
 using AppointMe.Shared.Authorization.Permissions;
@@ -34,13 +33,13 @@ public static class BookingModule
                             serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql,
                             builder =>
                             {
-                                builder.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.Schema);
+                                builder.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.DefaultSchema);
                             }
                         );
                     }
                 )
                 .AddDatabaseMigration<BookingDbContext>()
-                .AddEndpoints(BookingModuleAssembly.Instance)
+                .AddEndpoints(ModuleAssembly.Instance)
                 .AddSingleton<IDbConnectionFactory, SqlConnectionFactory>(serviceProvider => new SqlConnectionFactory(
                     serviceProvider.GetRequiredService<ConnectionStrings>().AppointMeSql
                 ))
@@ -55,9 +54,9 @@ public static class BookingModule
                 .AddScoped<AttendeeReconciliationJob>()
                 .AddScoped<SeedDemoAppointments>()
                 .AddScoped<TopUpDemoAppointmentsJob>()
-                .AddPermissions(BookingModuleAssembly.Instance)
-                .AddErrorCodes(BookingModuleAssembly.Instance)
-                .AddRecurringJobs(BookingModuleAssembly.Instance);
+                .AddPermissions(ModuleAssembly.Instance)
+                .AddErrorCodes(ModuleAssembly.Instance)
+                .AddRecurringJobs(ModuleAssembly.Instance);
         }
     }
 }

@@ -8,7 +8,7 @@ namespace AppointMe.Booking.Database;
 public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options, IMessageContext messageContext)
     : DbContext(options)
 {
-    public const string Schema = "booking";
+    public const string DefaultSchema = "booking";
 
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<Attendee> Attendees => Set<Attendee>();
@@ -17,9 +17,9 @@ public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options,
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.HasDefaultSchema(DefaultSchema);
 
-        modelBuilder.ApplyConfigurationsFromAssembly(Infrastructure.BookingModuleAssembly.Instance);
+        modelBuilder.ApplyConfigurationsFromAssembly(ModuleAssembly.Instance);
 
         modelBuilder
             .Entity<Appointment>()
