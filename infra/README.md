@@ -123,10 +123,11 @@ ALTER ROLE db_datareader ADD MEMBER [<app-service-name>];
 ALTER ROLE db_datawriter ADD MEMBER [<app-service-name>];
 ALTER ROLE db_ddladmin ADD MEMBER [<app-service-name>]; -- creates and migrates its own tables at startup
 GRANT EXECUTE TO [<app-service-name>];                  -- runs Wolverine's stored procedures
+GRANT VIEW DATABASE PERFORMANCE STATE TO [<app-service-name>]; -- lets Wolverine count its queued messages
 ```
 
-Don't skip `GRANT EXECUTE`. The app starts and works without it, and fails only when Wolverine has to run one of its
-procedures.
+Don't skip the two `GRANT`s. The app starts and works without them, but fails when Wolverine has to run one of its
+procedures, and logs a `permission denied` error every few seconds.
 
 Afterwards, delete the firewall rule for your own address.
 
