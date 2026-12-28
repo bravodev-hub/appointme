@@ -182,6 +182,21 @@ In the Aspire dashboard, open the actions of `appointme-sql` and choose **Reset 
 
 With Docker Compose, stop the API, run `docker compose down -v` and `docker compose up -d`, and start the API again.
 
+### When a background message fails
+
+When the handler of an event fails, the user sees nothing: the request that caused the event has already succeeded. The API logs an error, `… was moved to the error queue`, with the exception, and keeps the message in the table `dbo.wolverine_dead_letters` for 10 days.
+
+Fix the cause, restart the API, and run the failed messages again:
+
+```bash
+dotnet run --no-build --project src/AppointMe.Api -- storage counts   # "Dead Letter" is the number of failed messages
+dotnet run --no-build --project src/AppointMe.Api -- storage replay   # the running API handles them again
+```
+
+A message that fails again goes back to the table.
+
+Recurring jobs run in Hangfire, which retries a failed job by itself. **https://localhost:7233/admin/jobs** shows the exception and can run a job right away. The demo user has access.
+
 ## Editor setup
 
 The C# code is formatted by [CSharpier](https://csharpier.com), and CI fails on unformatted code. Install its plugin ("CSharpier" for Rider and Visual Studio, "CSharpier - Code formatter" for VS Code) and let it format on save; in Rider that is *Settings → Tools → CSharpier → Run on Save*. The plugin uses the version pinned in `.config/dotnet-tools.json`. Without an editor, `dotnet tool restore` once and then `dotnet csharpier format .` does the same.
