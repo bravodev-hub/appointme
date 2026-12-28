@@ -3,10 +3,10 @@ using AppointMe.Shared.Utilities;
 
 namespace AppointMe.Crm.Customers.GetCustomers;
 
-public sealed class GetCustomerQueryHandler(CustomersRepository repository)
+public sealed class GetCustomersQueryHandler(CustomersRepository repository)
 {
     public async Task<GetCustomersResponse> HandleAsync(
-        GetCustomerQuery query,
+        GetCustomersQuery query,
         CompanyId companyId,
         Principal principal,
         CancellationToken cancellationToken

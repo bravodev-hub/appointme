@@ -16,7 +16,7 @@ internal sealed class GetCustomersEndpoint : IEndpoint
     )
     {
         return await bus.InvokeAsync<GetCustomersResponse>(
-            new GetCustomerQuery { Search = request.Search, Pagination = request.ToPaginationFilter() },
+            new GetCustomersQuery { Search = request.Search, Pagination = request.ToPaginationFilter() },
             cancellationToken
         );
     }
