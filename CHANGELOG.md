@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A release is deployed to devtest only after the image has been built and the Bicep compiled in
   CI, not only after the tests.
 
+### Security
+
+- The demo account is a super admin only while demo mode is on. With demo mode off but its email
+  still in `Authentication:SuperAdmins`, anyone who knew the public password could sign in and
+  control the background jobs.
+
 ## [1.5.0] — 2026-12-28
 
 The **security and developer experience** release. An audit of the whole repository found two

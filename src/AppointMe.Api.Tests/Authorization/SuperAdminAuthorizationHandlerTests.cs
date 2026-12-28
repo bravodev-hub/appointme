@@ -3,6 +3,7 @@ using AppointMe.Api.Authentication;
 using AppointMe.Api.Authorization;
 using AppointMe.Api.Tests.Authentication;
 using AppointMe.Shared.Authentication;
+using AppointMe.Shared.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 
@@ -10,7 +11,7 @@ namespace AppointMe.Api.Tests.Authorization;
 
 public class SuperAdminAuthorizationHandlerTests
 {
-    private static readonly SuperAdminRegistry Registry = new(["demo@appointme.dev"]);
+    private static readonly SuperAdminRegistry Registry = new(["demo@appointme.dev"], new DemoOptions());
 
     private static async Task<bool> Evaluate(ClaimsPrincipal user)
     {

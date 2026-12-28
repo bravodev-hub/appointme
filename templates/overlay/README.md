@@ -48,7 +48,8 @@ The values above are already renamed for this project. They follow your
 `-n <Name>`: the email is `demo@<name, lowercased>.dev` and the password is
 `<name without separators>1`. Sign in with them on the Keycloak login page, or
 skip the form entirely with https://localhost:5173/api/v1/login/demo (Development
-only, `Demo:Enabled` in `appsettings.Development.json`).
+only, `Demo:Enabled` in `appsettings.Development.json`). While `Demo:Enabled` is off,
+the account is no super admin.
 
 Prefer to run the backing services yourself? First, one-time setup so HTTPS works
 outside Aspire — trust the ASP.NET Core dev certificate and export it for Keycloak

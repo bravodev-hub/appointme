@@ -1,10 +1,12 @@
 using System.IdentityModel.Tokens.Jwt;
 using AppointMe.Api.Authentication.EntraExternalId;
 using AppointMe.Api.Authentication.Keycloak;
+using AppointMe.Shared.Configuration;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace AppointMe.Api.Authentication;
@@ -34,7 +36,10 @@ internal static class AuthenticationExtensions
             // Enforced via SuperAdminAuthorizationHandler (not a claims transformer) to avoid
             // shadowing the single provider IClaimsTransformation that normalizes identity claims.
             var superAdminEmails = configuration.GetSection(SuperAdmin.ConfigurationSection).Get<string[]>() ?? [];
-            services.AddSingleton(new SuperAdminRegistry(superAdminEmails));
+            services.AddSingleton(provider => new SuperAdminRegistry(
+                superAdminEmails,
+                provider.GetRequiredService<IOptions<DemoOptions>>().Value
+            ));
 
             // Secure default: IdP metadata (discovery/JWKS) must be fetched over HTTPS unless an
             // environment explicitly opts out (Development and Codegen, where the IdP is local/fake).

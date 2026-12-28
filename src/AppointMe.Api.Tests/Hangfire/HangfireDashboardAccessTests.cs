@@ -40,7 +40,7 @@ public class HangfireDashboardAccessTests
     [Fact]
     public void should_keep_full_control_for_everyone_when_demo_mode_is_off()
     {
-        var user = SignedInAs(new Claim(ClaimTypes.Email, DemoEmail));
+        var user = SignedInAs(new Claim(ClaimTypes.Email, "ops@appointme.dev"));
 
         Assert.False(Access(new DemoOptions { Enabled = false }).IsReadOnly(user));
     }
