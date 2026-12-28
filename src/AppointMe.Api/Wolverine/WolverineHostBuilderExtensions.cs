@@ -32,7 +32,8 @@ public static class HostBuilderExtensions
             {
                 options.PersistMessagesWithSqlServer(
                     configuration.GetConnectionString("AppointMeSql")
-                        ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found")
+                        ?? throw new InvalidOperationException("Connection string 'AppointMeSql' not found"),
+                    schema: "wolverine"
                 );
 
                 options.Durability.DurabilityAgentEnabled = !isCodegen;

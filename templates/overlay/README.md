@@ -76,7 +76,7 @@ API, run `docker compose down -v` and `docker compose up -d`, and start the API 
 
 When the handler of an event fails, the user sees nothing: the request that caused the
 event has already succeeded. The API logs an error, `… was moved to the error queue`,
-with the exception, and keeps the message in the table `dbo.wolverine_dead_letters` for
+with the exception, and keeps the message in the table `wolverine.wolverine_dead_letters` for
 10 days. Fix the cause, restart the API, and run the failed messages again:
 
 ```bash

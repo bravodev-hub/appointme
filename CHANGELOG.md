@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Wolverine's tables are in the `wolverine` schema.** The setup always named that schema, but
+  after the call that reads it, so the tables were in `dbo`.
+
+  Upgrading a running deployment: move the tables, or the messages waiting in `dbo` are never
+  handled. Stop the app, run this as the database admin, and then start the new version:
+
+  ```sql
+  IF SCHEMA_ID('wolverine') IS NULL EXEC('CREATE SCHEMA wolverine');
+
+  DECLARE @sql nvarchar(max) = '';
+  SELECT @sql += 'ALTER SCHEMA wolverine TRANSFER dbo.' + QUOTENAME(name) + ';'
+  FROM sys.tables
+  WHERE schema_id = SCHEMA_ID('dbo') AND (name LIKE 'wolverine[_]%' OR name LIKE '%[_]saga');
+  EXEC(@sql);
+
+  -- Wolverine creates these again in the new schema.
+  DROP PROCEDURE IF EXISTS dbo.uspDeleteIncomingEnvelopes, dbo.uspDeleteOutgoingEnvelopes,
+      dbo.uspDiscardAndReassignOutgoing, dbo.uspMarkIncomingOwnership, dbo.uspMarkOutgoingOwnership;
+  DROP TYPE IF EXISTS dbo.EnvelopeIdList;
+  ```
+
 ## [1.4.0] — 2026-12-13
 
 The **.NET 11 and guardrails** release. Every project moves to .NET 11 and C# 15, with
