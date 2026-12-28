@@ -3,7 +3,7 @@ using AppointMe.Organizations.Invitations.Database;
 
 namespace AppointMe.Organizations.Invitations.GetPendingInvitations;
 
-public sealed class GetPendingInvitationsQueryHandler(OrganizationsDbContext dbContext)
+public sealed class GetPendingInvitationsQueryHandler(OrganizationsDbContext dbContext, TimeProvider timeProvider)
 {
     public async Task<GetPendingInvitationsResponse> HandleAsync(
         GetPendingInvitationsQuery query,
@@ -18,8 +18,7 @@ public sealed class GetPendingInvitationsQueryHandler(OrganizationsDbContext dbC
 
         var invitations = await dbContext
             .Invitations.AsNoTracking()
-            .IgnoreQueryFilters([EmployeeInvitationFilters.CompanyId])
-            .Where(invitation => invitation.Email == user.Email && invitation.Status == InvitationStatus.Pending)
+            .PendingFor(user.Email, timeProvider.GetUtcNow())
             .Join(
                 dbContext.Companies,
                 invitation => invitation.CompanyId,

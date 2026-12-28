@@ -1,16 +1,18 @@
 import { useAcceptInvitation, useGetPendingInvitations } from '@/api/client';
+import { type PendingInvitationDto } from '@/api/client.schemas';
+import { useCurrentUser, useSwitchCompany } from '@/components/auth';
 import { ErrorWidget } from '@/components/error/error-widget';
 import { Badge, Button, Spinner } from '@/components/ui';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import { GalleryVerticalEnd } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 export const Invitations = () => {
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
+    const { hasMembership } = useCurrentUser();
+    const switchCompany = useSwitchCompany();
 
     const { data, isLoading, isError, refetch } = useGetPendingInvitations();
     const { mutateAsync: acceptInvitation } = useAcceptInvitation();
@@ -34,17 +36,12 @@ export const Invitations = () => {
 
     const invitations = data?.invitations ?? [];
 
-    if (invitations.length === 0) {
-        void navigate('/', { replace: true });
-        return null;
-    }
-
-    const handleAccept = async (id: string) => {
-        setAcceptingId(id);
+    const handleAccept = async (invitation: PendingInvitationDto) => {
+        setAcceptingId(invitation.id);
         try {
-            await acceptInvitation({ id });
+            await acceptInvitation({ id: invitation.id });
             toast.add({ type: 'success', title: 'Invitation accepted' });
-            await queryClient.invalidateQueries();
+            switchCompany(invitation.companyId);
             void navigate('/', { replace: true });
         } finally {
             setAcceptingId(null);
@@ -84,7 +81,7 @@ export const Invitations = () => {
                             <CardFooter>
                                 <Button
                                     className='w-full'
-                                    onClick={() => handleAccept(invitation.id)}
+                                    onClick={() => handleAccept(invitation)}
                                     disabled={acceptingId !== null}
                                 >
                                     {acceptingId === invitation.id ? (
@@ -100,6 +97,11 @@ export const Invitations = () => {
                         </Card>
                     ))}
                 </div>
+                {hasMembership && (
+                    <Button variant='ghost' render={<Link to='/appointments' />} nativeButton={false}>
+                        Not now
+                    </Button>
+                )}
             </div>
         </div>
     );

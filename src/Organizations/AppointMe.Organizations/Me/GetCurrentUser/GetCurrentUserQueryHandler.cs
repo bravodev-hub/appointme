@@ -1,11 +1,14 @@
 using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees.Database;
-using AppointMe.Organizations.Invitations;
 using AppointMe.Organizations.Invitations.Database;
 
 namespace AppointMe.Organizations.Me.GetCurrentUser;
 
-public sealed class GetCurrentUserQueryHandler(OrganizationsDbContext dbContext, SuperAdminRegistry superAdmins)
+public sealed class GetCurrentUserQueryHandler(
+    OrganizationsDbContext dbContext,
+    SuperAdminRegistry superAdmins,
+    TimeProvider timeProvider
+)
 {
     public async Task<GetCurrentUserResponse> HandleAsync(
         GetCurrentUserQuery query,
@@ -34,11 +37,8 @@ public sealed class GetCurrentUserQueryHandler(OrganizationsDbContext dbContext,
 
         var hasPendingInvitations = await dbContext
             .Invitations.AsNoTracking()
-            .IgnoreQueryFilters([EmployeeInvitationFilters.CompanyId])
-            .AnyAsync(
-                invitation => invitation.Email == user.Email && invitation.Status == InvitationStatus.Pending,
-                cancellationToken
-            );
+            .PendingFor(user.Email, timeProvider.GetUtcNow())
+            .AnyAsync(cancellationToken);
 
         return new GetCurrentUserResponse
         {

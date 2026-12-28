@@ -4,6 +4,18 @@ internal static class EmployeeInvitationQueries
 {
     extension(IQueryable<EmployeeInvitation> employeeInvitations)
     {
+        /// <summary>The invitations that someone can accept, whichever company they are from.</summary>
+        public IQueryable<EmployeeInvitation> PendingFor(Email email, DateTimeOffset now)
+        {
+            return employeeInvitations
+                .IgnoreQueryFilters([EmployeeInvitationFilters.CompanyId])
+                .Where(invitation =>
+                    invitation.Email == email
+                    && invitation.Status == InvitationStatus.Pending
+                    && invitation.ExpiresAt >= now
+                );
+        }
+
         public async Task<EmployeeInvitation> LoadAsync(
             EmployeeInvitationId id,
             CompanyId companyId,

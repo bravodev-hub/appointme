@@ -5,40 +5,41 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 
 type UserState = 'anonymous' | 'needs-onboarding' | 'has-invitations' | 'active';
 
-const useUserState = (): UserState => {
+/** Everything that applies to the user. The first state decides where the user starts. */
+const useUserStates = (): [UserState, ...UserState[]] => {
     const currentUser = useCurrentUser();
 
     if (!currentUser.isAuthenticated) {
-        return 'anonymous';
+        return ['anonymous'];
     }
 
     if (currentUser.hasMembership) {
-        return 'active';
+        return currentUser.hasPendingInvitations ? ['has-invitations', 'active'] : ['active'];
     }
 
     if (currentUser.hasPendingInvitations) {
-        return 'has-invitations';
+        return ['has-invitations'];
     }
 
-    return 'needs-onboarding';
+    return ['needs-onboarding'];
 };
 
 const stateRoutes: Record<UserState, string> = {
     anonymous: '/auth/login',
     'needs-onboarding': '/onboarding',
     'has-invitations': '/invitations',
-    active: '/',
+    active: '/appointments',
 };
 
 const StateRouter = ({ allow }: { allow: UserState[] }) => {
-    const state = useUserState();
+    const states = useUserStates();
     const location = useLocation();
 
-    if (allow.includes(state)) {
+    if (states.some(state => allow.includes(state))) {
         return <Outlet />;
     }
 
-    return <Navigate to={stateRoutes[state]} replace state={{ from: location }} />;
+    return <Navigate to={stateRoutes[states[0]]} replace state={{ from: location }} />;
 };
 
 /** Routes only accessible to unauthenticated users. */
@@ -52,6 +53,12 @@ export const InvitationRoutes = () => <StateRouter allow={['has-invitations']} /
 
 /** Routes only accessible to users with an active company membership. */
 export const AppRoutes = () => <StateRouter allow={['active']} />;
+
+/** The start page: leads to the page of the user's first state. */
+export const StartPage = () => {
+    const [state] = useUserStates();
+    return <Navigate to={stateRoutes[state]} replace />;
+};
 
 /** Root shell — loads the current user, then renders the matched route. */
 export const AppShell = () => {

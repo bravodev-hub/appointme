@@ -19,4 +19,8 @@
     <Folder Include="Database\Migrations\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="AppointMe.Organizations.Tests" />
+  </ItemGroup>
+
 </Project>

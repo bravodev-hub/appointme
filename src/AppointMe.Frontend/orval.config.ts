@@ -43,7 +43,7 @@ export default defineConfig({
                             invalidates: ['getPermissions'],
                         },
                         {
-                            onMutations: ['onboarding'],
+                            onMutations: ['onboarding', 'acceptInvitation'],
                             invalidates: ['getCurrentUser'],
                         },
                     ],

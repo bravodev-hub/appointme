@@ -1532,14 +1532,18 @@ export const acceptInvitation = (id: string, signal?: AbortSignal) => {
 
 export const getAcceptInvitationMutationKey = () => ['acceptInvitation'] as const;
 
-export const getAcceptInvitationMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-        Awaited<ReturnType<typeof acceptInvitation>>,
-        TError,
-        AcceptInvitationMutationVariables,
-        TContext
-    >;
-}): UseMutationOptions<
+export const getAcceptInvitationMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    queryClient: QueryClient,
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof acceptInvitation>>,
+            TError,
+            AcceptInvitationMutationVariables,
+            TContext
+        >;
+        skipInvalidation?: boolean;
+    },
+): UseMutationOptions<
     Awaited<ReturnType<typeof acceptInvitation>>,
     TError,
     AcceptInvitationMutationVariables,
@@ -1561,7 +1565,21 @@ export const getAcceptInvitationMutationOptions = <TError = ErrorType<ApiProblem
         return acceptInvitation(id);
     };
 
-    return { mutationFn, ...mutationOptions };
+    const onSuccess = (
+        data: Awaited<ReturnType<typeof acceptInvitation>>,
+        variables: AcceptInvitationMutationVariables,
+        onMutateResult: TContext,
+        context: MutationFunctionContext,
+    ) => {
+        return Promise.all([
+            ...(options?.skipInvalidation
+                ? []
+                : [queryClient.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() })]),
+            mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+        ]);
+    };
+
+    return { ...mutationOptions, mutationFn, onSuccess };
 };
 
 export type AcceptInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof acceptInvitation>>>;
@@ -1577,6 +1595,7 @@ export const useAcceptInvitation = <TError = ErrorType<ApiProblem>, TContext = u
             AcceptInvitationMutationVariables,
             TContext
         >;
+        skipInvalidation?: boolean;
     },
     queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1585,7 +1604,8 @@ export const useAcceptInvitation = <TError = ErrorType<ApiProblem>, TContext = u
     AcceptInvitationMutationVariables,
     TContext
 > => {
-    return useMutation(getAcceptInvitationMutationOptions(options), queryClient);
+    const backupQueryClient = useQueryClient();
+    return useMutation(getAcceptInvitationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
 
 export const updateEmployeeRoles = (

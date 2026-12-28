@@ -1,4 +1,4 @@
-import { AnonymousRoutes, AppRoutes, AppShell, InvitationRoutes, OnboardingRoutes } from './app-shell';
+import { AnonymousRoutes, AppRoutes, AppShell, InvitationRoutes, OnboardingRoutes, StartPage } from './app-shell';
 import { FullScreenSpinner } from './full-screen-spinner';
 import { Appointments } from '@/app/appointments';
 import { Login } from '@/app/auth/login';
@@ -53,6 +53,7 @@ export const router = createBrowserRouter([
                     {
                         element: <AppRoutes />,
                         children: [
+                            { index: true, element: <StartPage /> },
                             {
                                 element: (
                                     <CurrentCompanyProvider>
@@ -77,10 +78,6 @@ export const router = createBrowserRouter([
                                             />
                                         ),
                                         children: [
-                                            {
-                                                index: true,
-                                                element: <Navigate to='/appointments' replace />,
-                                            },
                                             {
                                                 path: 'dashboard',
                                                 element: <Dashboard />,

@@ -8,3 +8,4 @@ export * from './use-current-user';
 export * from './use-log-out';
 export * from './use-user-access';
 export * from './use-current-company';
+export * from './use-switch-company';

@@ -39,6 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `GetInvitationById` and `UpdateEmployeeRoles`.
   - Query parameters are in camel case, such as `timeZone`. The old spelling still works.
 
+### Fixed
+
+- **Members can accept an invitation to another company.** The invitations page was only open to
+  people without a company, so a member's invitation stayed pending. Now everyone sees
+  their pending invitations after signing in, and accepting one opens the new company.
+- **An expired invitation no longer blocks onboarding.** It counted as pending, so someone without
+  a company was held on an invitation they could not accept.
+
 ## [1.4.0] — 2026-12-13
 
 The **.NET 11 and guardrails** release. Every project moves to .NET 11 and C# 15, with
