@@ -44,7 +44,7 @@ Two ways in. Either clone this repo (see [Quick start](#quick-start)), or instal
 template package and generate a renamed copy:
 
 ```bash
-dotnet new install BravoDev.AppointMe.Templates::1.4.0
+dotnet new install BravoDev.AppointMe.Templates::1.5.0
 dotnet new appointme -n Contoso.Booking
 
 # One-time, per machine: trust the local HTTPS dev cert (the AppHost won't start without it)
@@ -58,7 +58,7 @@ the Keycloak realm and the container names to your project name, and leaves the 
 vocabulary alone. It ships the Bicep infrastructure and CI workflows; it does not ship
 this project's changelog, release media, or deployment config.
 
-Pin the version — `::1.4.0` — so a generation is reproducible. The template version
+Pin the version — `::1.5.0` — so a generation is reproducible. The template version
 tracks the app release it contains.
 
 `-n` must be a valid dotted .NET identifier — e.g. `Contoso.Booking` — since it becomes
@@ -265,7 +265,7 @@ the diff.
 
 Version history and release notes live in [`CHANGELOG.md`](./CHANGELOG.md) and on the
 [releases page](https://github.com/bravodev-hub/appointme/releases). The current release is
-**v1.4.0**, the .NET 11 and guardrails release (.NET 11 and C# 15, Wolverine 7, architecture tests, a build that fails on warnings, health endpoints): install it with `dotnet new install BravoDev.AppointMe.Templates::1.4.0`.
+**v1.5.0**, the security and developer experience release (fixes from a full security audit, Azure SQL without a password, rate limits, Keycloak secrets per project, an easier start): install it with `dotnet new install BravoDev.AppointMe.Templates::1.5.0`.
 
 ## License
 

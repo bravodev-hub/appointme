@@ -7,28 +7,85 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-28
+
+The **security and developer experience** release. An audit of the whole repository found two
+serious holes, and both are fixed: with Keycloak, a stranger could accept someone else's
+invitation, and a manager could remove a company's owners. Every handler now checks that the
+caller belongs to the company, the Azure setup works without a SQL password, and each generated
+project gets its own Keycloak secrets. Getting started is easier, errors say what went wrong, and
+CI checks more of what used to fail only at a release.
+
+**If your project was generated from an earlier version**, take over at least the first two
+entries under Security. They affect every release since 1.0.0.
+
+**Upgrading a running deployment:**
+
+1. Let the queues drain. Messages queued by 1.4.0 don't say who sent them, so the new version
+   refuses them and they go to dead letters.
+2. Stop the app and run this as the database admin. It moves Wolverine's tables to the schema
+   where the new version looks for them:
+
+   ```sql
+   IF SCHEMA_ID('wolverine') IS NULL EXEC('CREATE SCHEMA wolverine');
+
+   DECLARE @sql nvarchar(max) = '';
+   SELECT @sql += 'ALTER SCHEMA wolverine TRANSFER dbo.' + QUOTENAME(name) + ';'
+   FROM sys.tables
+   WHERE schema_id = SCHEMA_ID('dbo') AND (name LIKE 'wolverine[_]%' OR name LIKE '%[_]saga');
+   EXEC(@sql);
+
+   -- Wolverine creates these again in the new schema.
+   DROP PROCEDURE IF EXISTS dbo.uspDeleteIncomingEnvelopes, dbo.uspDeleteOutgoingEnvelopes,
+       dbo.uspDiscardAndReassignOutgoing, dbo.uspMarkIncomingOwnership, dbo.uspMarkOutgoingOwnership;
+   DROP TYPE IF EXISTS dbo.EnvelopeIdList;
+   ```
+
+3. Make sure the identity provider sends the email address. A user whose token has no verified
+   address is refused. For Entra, add the optional claim `email` to the ID token and the access
+   token. A Keycloak of your own, from 26.8 on, also has to give the client that calls its admin
+   API the `kc-admin-api` scope.
+4. Start the new version. It adds one column to the invitations table by itself.
+5. On Azure, follow `infra/README.md` to move the environment off the SQL password and off the
+   storage account key. Everyone has to sign in again once.
+
+**Updating a local clone:** Keycloak starts with a new realm, and your database still refers to its
+old users. Run **Reset local data** on `appointme-sql` in the Aspire dashboard once; it deletes all
+local data. With Docker Compose, run `docker compose down -v` and `./docker/export-dev-cert.sh`
+instead.
+
+```bash
+dotnet new install BravoDev.AppointMe.Templates::1.5.0
+```
+
+### Added
+
+- **Rate limits.** Within an hour, one client address can sign up 50 times and open the demo login
+  600 times, all clients together can sign up 100 times, and a user can send 30 invitations and
+  create 5 companies. A refused request gets a 429 that says when to try again. An endpoint sets
+  its limit with `RequireClientRateLimit` or a policy of its module, and an architecture test fails
+  an anonymous endpoint that makes no choice. An invitation can be resent once a minute.
+- **Reset local data.** A command on `appointme-sql` in the Aspire dashboard deletes the database
+  and the Keycloak data together and starts both again. Each clone now has its own Keycloak volume.
+- **`infra/deploy.sh`.** It shows what the Bicep would change, asks, and keeps the image that the
+  app is running. Applying the Bicep by hand put the hello-world image back.
+- **Frontend tests.** `npm test` runs the first unit tests, in CI and in the template smoke test
+  too.
+- **More architecture tests.** They fail when a handler doesn't check what the caller may do, a
+  model change has no migration, an entity with a `CompanyId` has no company filter, a module
+  doesn't declare `[assembly: WolverineModule]`, or code acts as the system without a reason. They
+  also cover the code conventions listed under Changed.
+- **CI builds what a release needs.** Every push and pull request builds the Docker image, compiles
+  the Bicep, and fails when the committed API client is out of date.
+- **A deployment is green only when the new version runs.** The devtest workflow waits until the
+  page names the version that was just deployed and `/health` answers.
+- **`GET /companies/{id}` and `GET /invitations/{id}`**, which the answers to creating a company and
+  an invitation point to.
+- **The READMEs say what to do when a background message fails**: where to find it and how to run it
+  again.
+- **`dotnet-ef` is pinned** next to CSharpier. `dotnet tool restore` installs both.
+
 ### Changed
-
-- **Wolverine's tables are in the `wolverine` schema.** The setup always named that schema, but
-  after the call that reads it, so the tables were in `dbo`.
-
-  Upgrading a running deployment: move the tables, or the messages waiting in `dbo` are never
-  handled. Stop the app, run this as the database admin, and then start the new version:
-
-  ```sql
-  IF SCHEMA_ID('wolverine') IS NULL EXEC('CREATE SCHEMA wolverine');
-
-  DECLARE @sql nvarchar(max) = '';
-  SELECT @sql += 'ALTER SCHEMA wolverine TRANSFER dbo.' + QUOTENAME(name) + ';'
-  FROM sys.tables
-  WHERE schema_id = SCHEMA_ID('dbo') AND (name LIKE 'wolverine[_]%' OR name LIKE '%[_]saga');
-  EXEC(@sql);
-
-  -- Wolverine creates these again in the new schema.
-  DROP PROCEDURE IF EXISTS dbo.uspDeleteIncomingEnvelopes, dbo.uspDeleteOutgoingEnvelopes,
-      dbo.uspDiscardAndReassignOutgoing, dbo.uspMarkIncomingOwnership, dbo.uspMarkOutgoingOwnership;
-  DROP TYPE IF EXISTS dbo.EnvelopeIdList;
-  ```
 
 - **The API contract follows one shape.** The generated client covers it; another caller of the API
   has to change:
@@ -38,9 +95,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Operations are named after their action: `GetCustomerById`, `GetAppointmentById`, `GetCompanyById`,
     `GetInvitationById` and `UpdateEmployeeRoles`.
   - Query parameters are in camel case, such as `timeZone`. The old spelling still works.
+  - A signed-out caller gets a 401 instead of a redirect to the identity provider, and an unknown
+    `/api` address a 404 instead of the start page.
+  - `POST /logout` answers `{ "redirectUrl": … }`, the address where the sign-out continues.
+  - The contract contains the error answer and the list of error codes, `ErrorCode`.
+- **The company and the caller travel on the message.** `ICurrentCompany`, `ICurrentIdentity` and
+  `ICurrentPrincipal` are gone. A handler gets `CompanyId`, `Identity` and `Principal` as parameters,
+  and the company filters of a `DbContext` follow the message that is being handled. An endpoint
+  that needs no company says so with `.WithoutCompany()`. A job sends its messages with
+  `InvokeAsSystem`, which replaces `InvokeForCompany`. A member of the company is now a
+  `MemberPrincipal`, and `UserPrincipal` is a signed-in user without a company.
+- **Only the system uses the queue.** The queue doesn't keep the user of a message, so a user's
+  command that would go there is refused where it is sent.
+- **Endpoints create their messages, handlers validate them.** The rules hold whoever sends a
+  message. Requests, commands, queries, responses and DTOs are sealed records with `required`
+  properties, and Dapper repositories read into records and map them to DTOs. `CLAUDE.md` has the
+  details.
+- **The API's error messages are written for the user**, without ids, permission names or other
+  internal words. The log keeps the details. Error codes are declared once per feature.
+- **Errors in Development say what went wrong.** The answer to an unexpected error contains the
+  exception, and refused requests are in the local log. Elsewhere, a 400, 404 or 409 is no longer
+  logged as an error.
+- **C# code is formatted by CSharpier**, and CI fails on unformatted code. Install its editor plugin,
+  or run `dotnet csharpier format .`. A new project needs that once before its first commit, because
+  its name changes the length of some lines.
+- **The frontend uses the .NET dev certificate instead of mkcert**, which installed a certificate
+  authority of its own. The exported certificate moved to `docker/certs/`, and the script to
+  `docker/export-dev-cert.sh`.
+- **`AppointMe.slnx` is the only solution file**, so plain `dotnet build` and `dotnet test` work at
+  the root.
+- **Wolverine's tables are in the `wolverine` schema.** The setup always named that schema, but
+  after the call that reads it, so the tables were in `dbo`.
+- **The README starts with the commands that run the app**, and the demo login is one of the first
+  steps.
+- **A cancelled invitation stays in the database** with the status `Cancelled`. It was deleted before
+  its event could be sent, so `EmployeeInvitationCancelled` never arrived.
+- **The customer and team lists keep their page in the address**, so a reload or a shared link shows
+  the same rows.
+- **Two stricter TypeScript options**: `noUncheckedIndexedAccess` and `noImplicitOverride`.
+- **Aspire 17.0.2**, and Docker Compose runs the same Keycloak version as Aspire, 26.8.
 
 ### Fixed
 
+- **Sign-up and invitations work with Keycloak 26.8.** Under Aspire, 1.4.0 got a 401 from Keycloak's
+  admin API, so nobody could sign up or be invited in a new project.
+- **Logging out works.** It was refused with a 400, and the session stayed alive.
+- **An account that the app refuses can log out.** It saw a page it couldn't leave.
+- **Docker Compose works on a clean machine.** The API failed to start because the database didn't
+  exist yet.
 - **Members can accept an invitation to another company.** The invitations page was only open to
   people without a company, so a member's invitation stayed pending. Now everyone sees
   their pending invitations after signing in, and accepting one opens the new company.
@@ -52,12 +154,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Inviting someone again sends the email again.** Someone who hadn't set up their account got no
   email when their invitation was cancelled and they were invited again. "Resend" sent them a link
   that led nowhere once their address was confirmed.
-- **A page says when its data couldn't be refreshed.** With older data in memory, a page kept showing
-  it after a failed refresh, with only a toast. It now shows the error and a retry button, and a thin
-  bar at the top of the window shows that data is being loaded.
+- **Every failed action shows a message.** Many failed without one. Forms show the API's reason, and
+  a bulk delete names the rows that failed and keeps them selected.
+- **A page says when its data couldn't be loaded or refreshed**, with a retry button. It looked
+  empty, or kept showing older data with only a toast. A thin bar at the top of the window shows
+  that data is being loaded.
+- **A page that crashes no longer takes the menu with it.**
+- **An ended session leads to the sign-in page**, and back to the same page afterwards. The app
+  showed "Network Error" and an empty table.
+- **Date ranges and time zones are shown correctly.** A range could leave out a month or a year when
+  the browser's time zone differed from the company's, and offsets such as +05:30 lost their
+  minutes.
+- **Customers can be saved without an email**, as the API always allowed.
+- **New demo companies no longer stay empty.** Seeding missed an event when it arrived first. Turning
+  demo mode off now also removes the two demo jobs.
 - **`null` for a property that isn't nullable is a 400.** `PATCH /settings/permissions` with
   `"grants": null` answered 500.
+- **A very large page number returns an empty page** instead of a 500.
 - **The message after a customer is renamed** no longer shows the old name.
+- **Generated projects no longer contain leftovers of this repository**, and their shell scripts are
+  executable.
+
+### Removed
+
+- **Unused packages and files**: `coverlet.collector`, `Microsoft.EntityFrameworkCore.InMemory`,
+  `vite-plugin-mkcert`, the compiled `infra/main.json`, the Service Bus emulator's `Config.json`, and
+  old design documents.
+
+### Security
+
+- **Signing up can no longer take over someone else's invitation.** With Keycloak, a sign-up with an
+  email that already had an account linked that email to an account found by a partial match, which
+  could be the attacker's. They could then accept the invitations of that email, or become
+  super-admin when it was on that list. Sign-up now only creates an account, and the local user
+  comes from the token at the first sign-in. Users that were linked this way before are not
+  detected: look for local users whose email differs from the one in Keycloak.
+- **A manager can no longer remove an owner.** Only an owner can, and nobody can remove the primary
+  owner.
+- **Every handler checks that the caller belongs to the company.** Before, that depended on which
+  parameters the handler took. No endpoint was open because of it, but a new one could have been.
+  A request that doesn't say which company it is for is refused.
+- **The email address has to be verified.** Invitations and super-admin rights go by it. For Entra,
+  the sign-in name no longer stands in for a missing address.
+- **Only owners and managers can invite people and change roles**, and only an owner can change their
+  own roles. The two permissions can't be granted to other roles any more, and grants from
+  before are ignored. Unknown role names are refused.
+- **A changed permission reaches every node right away**, or after 5 minutes if a node misses the
+  message. Other nodes could use the old one for up to an hour.
+- **Azure SQL has no password.** The app signs in with its managed identity and has rights in its own
+  database only, the firewall lets in the app's addresses instead of all of Azure, and sign-ins and
+  changes to rights are logged.
+- **The app's cookie keys are encrypted** with a key in Key Vault. The storage account refuses its
+  account key, and Kudu and FTP refuse passwords.
+- **Generated projects get their own Keycloak secrets.** They all had the same ones. Only the demo
+  client accepts a password directly, sign-in needs PKCE, and Keycloak slows down password guessing.
+- **Forwarded headers are read once, and only the public host is accepted.** A caller could choose the
+  address and the host that the app saw.
+- **The content security policy is enforced** instead of only reported.
+- **Switching company forgets the data of the previous one.** Its customers could stay on the screen.
+- **The generated API client encodes ids in addresses**, so a crafted link can't call another
+  endpoint, and the CSRF token goes only to the app's own API.
+- **Large requests are limited.** A statistics period has at most about 400 steps, the appointments
+  of at most 62 days can be loaded at once, and an appointment lasts at most 24 hours.
+- **The public demo account sees the Hangfire dashboard read-only**, and a demo link no longer
+  replaces the session of someone who is signed in.
+- **The email address is no longer in the page address after sign-up**, where it could end up in
+  logs.
+- **Docker Compose opens its ports on this machine only**, and image builds leave out local
+  secrets and the exported certificate.
+- **The workflows can do less.** Actions are pinned to a commit, only the deploy job can sign in to
+  Azure, and the template package is built in a job that runs no third-party code.
+- **GHSA-r5w3-c3gf-w53h.** `YamlDotNet` is pinned to the fixed 18.1.2, because Aspire still resolves
+  18.1.0.
 
 ## [1.4.0] — 2026-12-13
 
@@ -559,7 +727,8 @@ Core writes and Dapper reads; Wolverine domain events over a durable SQL transpo
 auto-discovered permission system; a typed React frontend generated from the OpenAPI spec; and
 a one-command .NET Aspire local stack.
 
-[Unreleased]: https://github.com/bravodev-hub/appointme/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/bravodev-hub/appointme/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/bravodev-hub/appointme/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/bravodev-hub/appointme/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bravodev-hub/appointme/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/bravodev-hub/appointme/compare/v1.2.0...v1.2.1
