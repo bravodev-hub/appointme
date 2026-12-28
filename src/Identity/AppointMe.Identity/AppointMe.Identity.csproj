@@ -22,4 +22,8 @@
     <PackageReference Include="WolverineFx.EntityFrameworkCore" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="AppointMe.Identity.Tests" />
+  </ItemGroup>
+
 </Project>

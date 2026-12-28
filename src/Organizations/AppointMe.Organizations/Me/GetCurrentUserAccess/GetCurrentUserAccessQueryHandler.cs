@@ -6,7 +6,7 @@ public sealed class GetCurrentUserAccessQueryHandler
     {
         if (principal is not MemberPrincipal memberPrincipal)
         {
-            throw new AccessDeniedException("User is not authenticated");
+            throw new AccessDeniedException("You are not a member of this company.");
         }
 
         return new GetCurrentUserAccessResponse

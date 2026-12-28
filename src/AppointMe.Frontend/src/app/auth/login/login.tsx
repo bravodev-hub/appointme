@@ -6,7 +6,7 @@ import { type Location, useLocation, useSearchParams } from 'react-router';
 export const Login = () => {
     const [params] = useSearchParams();
     const state = useLocation().state as { from?: Location } | null;
-    const from = state?.from?.pathname;
+    const from = state?.from && state.from.pathname + state.from.search;
 
     useEffect(() => {
         const returnUrl = params.get('returnUrl') ?? from ?? '/';

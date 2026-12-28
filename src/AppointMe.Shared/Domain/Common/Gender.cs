@@ -21,13 +21,16 @@ public static class GenderFactory
 
         public static Gender Parse(string gender)
         {
-            if (Enum.TryParse<Gender>(gender, ignoreCase: true, out var result))
+            // Checked by name, because Enum.Parse also accepts numbers and lists.
+            var names = Enum.GetNames<Gender>();
+            if (!names.Contains(gender, StringComparer.OrdinalIgnoreCase))
             {
-                return result;
+                throw new ValidationException(
+                    $"Invalid gender value: '{gender}'. Valid values are: {string.Join(", ", names)}."
+                );
             }
 
-            var validValues = string.Join(", ", Enum.GetNames<Gender>());
-            throw new ValidationException($"Invalid gender value: '{gender}'. Valid values are: {validValues}.");
+            return Enum.Parse<Gender>(gender, ignoreCase: true);
         }
     }
 }

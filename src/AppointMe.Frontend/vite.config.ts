@@ -1,17 +1,23 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { statSync } from 'fs';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig, loadEnv, lazyPlugins } from 'vite-plus';
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
     // One lookup per line: the template rename changes the length of these names, and a
     // combined expression would wrap or unwrap under Oxfmt depending on the project name.
     const aspireApiHttps = env['services__appointme-api__https__0'];
     const aspireApiHttp = env['services__appointme-api__http__0'];
     const proxyTarget = aspireApiHttps || aspireApiHttp || env.VITE_API_PROXY_TARGET;
+
+    const certificate = env.HTTPS_CERTIFICATE;
+    if (command === 'serve' && certificate && !statSync(certificate, { throwIfNoEntry: false })?.isFile()) {
+        throw new Error(`There is no HTTPS certificate at ${certificate}. Run docker/export-dev-cert.sh to create it.`);
+    }
 
     return {
         define: {
@@ -100,7 +106,7 @@ export default defineConfig(({ mode }) => {
         },
         server: {
             host: 'localhost',
-            https: { cert: env.HTTPS_CERTIFICATE, key: env.HTTPS_CERTIFICATE_KEY },
+            https: { cert: certificate, key: env.HTTPS_CERTIFICATE_KEY },
             proxy: {
                 '^/api': {
                     target: proxyTarget,

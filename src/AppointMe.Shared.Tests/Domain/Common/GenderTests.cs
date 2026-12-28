@@ -27,6 +27,9 @@ public class GenderTests
     [Theory]
     [InlineData("unknown")]
     [InlineData("man")]
+    [InlineData("0")]
+    [InlineData("7")]
+    [InlineData("Male,Female")]
     public void should_throw_validation_exception_for_invalid_value(string input)
     {
         var ex = Assert.Throws<ValidationException>(() => Gender.Parse(input));

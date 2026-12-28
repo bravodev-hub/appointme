@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An address whose invitation has expired can be invited again. It was refused, because the
+  expired invitation still counted as pending.
+- After signing in again, the user returns to the full address, with the page number and the
+  search. Only the path was kept.
+- `npm run dev` without the HTTPS certificate says which script creates it, instead of
+  `PEM routines::no start line`.
+- The peak hours of the dashboard can be requested for at most 366 days, because every
+  appointment of the period is read.
+- A customer's gender can no longer be saved as a number.
+- Someone who isn't a member of the company is told so, instead of "User is not authenticated".
+- A release is deployed to devtest only after the image has been built and the Bicep compiled in
+  CI, not only after the tests.
+
 ## [1.5.0] — 2026-12-28
 
 The **security and developer experience** release. An audit of the whole repository found two

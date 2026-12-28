@@ -51,4 +51,12 @@ public static class InviteEmployee
             return invitation;
         }
     }
+
+    extension(EmployeeInvitation invitation)
+    {
+        public void Expire()
+        {
+            invitation.Status = InvitationStatus.Expired;
+        }
+    }
 }

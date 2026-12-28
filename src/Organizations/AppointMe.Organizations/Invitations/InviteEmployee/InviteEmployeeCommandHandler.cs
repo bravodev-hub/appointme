@@ -35,7 +35,9 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
             );
         }
 
-        var hasPendingInvitation = await dbContext.Invitations.AnyAsync(
+        var now = timeProvider.GetUtcNow();
+
+        var pendingInvitation = await dbContext.Invitations.SingleOrDefaultAsync(
             invitation =>
                 invitation.CompanyId == companyId
                 && invitation.Email == email
@@ -43,7 +45,7 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
             cancellationToken
         );
 
-        if (hasPendingInvitation)
+        if (pendingInvitation is not null && pendingInvitation.ExpiresAt >= now)
         {
             throw new ConflictException(
                 "A pending invitation already exists for this email.",
@@ -51,7 +53,8 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
             );
         }
 
-        var now = timeProvider.GetUtcNow();
+        // An address can have only one pending invitation in a company, so the expired one makes room.
+        pendingInvitation?.Expire();
 
         var invitation = EmployeeInvitation.Create(
             companyId: companyId,

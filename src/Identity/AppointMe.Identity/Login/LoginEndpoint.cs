@@ -19,7 +19,7 @@ internal sealed class LoginEndpoint : IEndpoint
             .DisableRateLimiting();
     }
 
-    private static ChallengeHttpResult Login(
+    internal static ChallengeHttpResult Login(
         [FromQuery] string? provider,
         IOptions<FrontendOptions> frontendOptions,
         [FromQuery] string returnUrl = "/"
@@ -28,7 +28,10 @@ internal sealed class LoginEndpoint : IEndpoint
         var redirectUri = new UriBuilder(frontendOptions.Value.BaseUrl);
         if (Uri.IsWellFormedUriString(returnUrl, UriKind.Relative))
         {
-            redirectUri.Path = returnUrl;
+            // Only the path and the query are taken over, so the user always comes back to the app.
+            var pathAndQuery = returnUrl.Split('?', 2);
+            redirectUri.Path = pathAndQuery[0];
+            redirectUri.Query = pathAndQuery.ElementAtOrDefault(1);
         }
 
         var properties = new AuthenticationProperties { RedirectUri = redirectUri.ToString() };

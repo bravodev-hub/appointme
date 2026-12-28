@@ -155,7 +155,7 @@ jobs:
   deploy-devtest:
     name: Build image and deploy to devtest
     runs-on: ubuntu-latest
-    needs: test
+    needs: [test, image, infrastructure]
     # A pushed v* tag deploys (a release). A manual run deploys when started against a
     # v* tag (redeploy a release) or main (deploy unreleased work). Pushes to main and
     # manual runs on any other branch only build and test.
