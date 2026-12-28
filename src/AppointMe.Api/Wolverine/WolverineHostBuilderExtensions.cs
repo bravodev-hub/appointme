@@ -51,7 +51,6 @@ public static class HostBuilderExtensions
 
                 options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
-                options.Durability.MessageStorageSchemaName = "wolverine";
                 options.Durability.MessageIdentity = MessageIdentity.IdAndDestination;
 
                 // Registering the saga makes its table part of the storage Wolverine creates and upgrades at

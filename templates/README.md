@@ -169,3 +169,12 @@ then has to add a new `tok*` symbol to `template.json` themselves, choosing
 whichever of the three base values above (or a new one) is valid for that
 occurrence's own context. There is no way to make this self-updating; this file
 is the only record of the rule.
+
+## The other symbols and the post action
+
+- **`upstream`** is always `false`, so a block between `<!--#if (upstream)-->` and
+  `<!--#endif-->` in a Markdown file stays in this repository and is left out of a
+  generated project. `CLAUDE.md` uses it for the section on this template.
+- **The post action** makes the shell scripts executable, because a nupkg doesn't
+  keep that permission. Add a new script to its list. Its condition reads **`OS`**,
+  an environment variable that only Windows sets, to skip the action there.

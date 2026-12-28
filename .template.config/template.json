@@ -75,6 +75,9 @@
     "secretApi": { "type": "generated", "generator": "guid", "replaces": "X3RcYV9FL3FSDvHh5dBYNURvxdZzawii", "parameters": { "defaultFormat": "N" } },
     "secretDemo": { "type": "generated", "generator": "guid", "replaces": "bi1MGHagc1j021UgTt28HMdN349CWUxN", "parameters": { "defaultFormat": "N" } },
 
+    "upstream": { "type": "computed", "value": "false" },
+    "OS": { "type": "bind", "binding": "env:OS", "defaultValue": "" },
+
     "workerOrigin": { "type": "generated", "generator": "constant", "replaces": "app-appointme-devtest-ze5tkm.azurewebsites.net", "parameters": { "value": "your-app-service.example" } }
   },
   "sources": [
@@ -97,6 +100,16 @@
     {
       "source": "./templates/overlay/",
       "target": "./"
+    }
+  ],
+  "postActions": [
+    {
+      "description": "Makes the scripts executable",
+      "condition": "(OS != \"Windows_NT\")",
+      "actionId": "cb9a6cf3-4f5c-4860-b9d2-03a574959774",
+      "args": { "+x": ["docker/export-dev-cert.sh", "infra/deploy.sh"] },
+      "manualInstructions": [{ "text": "Run 'chmod +x docker/export-dev-cert.sh infra/deploy.sh'" }],
+      "continueOnError": true
     }
   ]
 }

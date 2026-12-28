@@ -10,13 +10,11 @@
 #                    pushed v* release tag, or on a manual run (workflow_dispatch)
 #                    against a v* tag or main. A push to main never deploys.
 #
-# Releasing: `git tag v1.2.0 && git push origin v1.2.0`. The same tag also
-# publishes the template package (template.yml), so the deployed demo and the
-# nuget.org package always come from the same commit.
+# Releasing: `git tag v1.2.0 && git push origin v1.2.0`.
 #
 # Deploying main without a release: Actions → devtest → Run workflow → main
 # (or `gh workflow run devtest.yml --ref main`). The footer then shows
-# `main-<short sha>` instead of a version, and nothing is published to nuget.org.
+# `main-<short sha>` instead of a version.
 #
 # Azure auth is secret-less via GitHub OIDC federation: GitHub mints an ID token,
 # Azure trusts it through federated credentials on the CI identity. Every Azure

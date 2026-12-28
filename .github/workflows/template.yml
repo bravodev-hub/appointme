@@ -11,7 +11,8 @@
 #              just by ref): assert that the nupkg still has the hash `pack`
 #              gave it and that the tag matches its version, then push it to
 #              nuget.org. It waits for verify and doesn't repack, so what gets
-#              pushed is exactly what was tested.
+#              pushed is exactly what was tested. The same tag deploys the demo
+#              (devtest.yml), so both always come from the same commit.
 #
 # nuget.org auth is Trusted Publishing (OIDC), not a stored API key: the publish
 # job presents GitHub's signed OIDC token, nuget.org checks it against a policy,

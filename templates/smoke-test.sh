@@ -605,6 +605,21 @@ else
   pass "generated README has no broken image links"
 fi
 
+assert_present_file "CLAUDE.md"
+if grep -qE "Template package|smoke-test" "$GEN_DIR/CLAUDE.md" 2>/dev/null; then
+  fail "generated CLAUDE.md still describes how this template is packaged"
+else
+  pass "generated CLAUDE.md doesn't describe how this template is packaged"
+fi
+
+while IFS= read -r script; do
+  if [[ -x "$GEN_DIR/$script" ]]; then
+    pass "executable: $script"
+  else
+    fail "$script is not executable -- add it to the post action in template.json"
+  fi
+done < <(cd "$GEN_DIR" && find . -name '*.sh' -not -path '*/node_modules/*' | sed 's#^\./##')
+
 if grep -q "$NAME" "$GEN_DIR/README.md" 2>/dev/null; then
   pass "generated README is renamed"
 else

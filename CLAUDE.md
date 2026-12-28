@@ -114,24 +114,22 @@ generated frontend client as JSDoc, so changing one is a contract change (`/rege
 
 ### Releasing
 
-`main` is the development branch: pushes and PRs build, test and run the template
-smoke test, but deploy nothing. A release is a `v*` tag (`git tag v1.2.0 && git
-push origin v1.2.0`), which deploys the devtest environment
-(`.github/workflows/devtest.yml`). In the upstream template repository the same tag
-also publishes the template package to nuget.org (`.github/workflows/template.yml`,
-not shipped to generated projects); bump `<Version>` in
-`templates/AppointMe.Templates.csproj` to match the tag first — the publish job
-fails on a mismatch. To deploy `main` to devtest without a release, run
-`devtest.yml` manually against `main` (`gh workflow run devtest.yml --ref main`);
-that never publishes to nuget.org.
+`main` is the development branch: pushes and PRs build and test, but deploy nothing.
+A release is a `v*` tag (`git tag v1.2.0 && git push origin v1.2.0`), which deploys the
+devtest environment (`.github/workflows/devtest.yml`). To deploy `main` to devtest without
+a release, run `devtest.yml` manually against `main`
+(`gh workflow run devtest.yml --ref main`).
+<!--#if (upstream)-->
 
 ### Template package (`dotnet new appointme`)
 
-This subsection documents how **this repository** — the upstream source of the
-`dotnet new appointme` template — packages itself. It is not about a project
-generated from the template: generation strips `.template.config/` and never
-emits `templates/**`, so skip this subsection if you're reading this file inside
-a generated project.
+This subsection documents how this repository packages itself as the
+`dotnet new appointme` template. The `#if (upstream)` comments around it keep it out of
+generated projects.
+
+A `v*` tag also publishes the package to nuget.org (`.github/workflows/template.yml`).
+Bump `<Version>` in `templates/AppointMe.Templates.csproj` to match the tag first: the
+publish job fails on a mismatch. A manual run never publishes.
 
 The repo root **is** the template source — `templates/AppointMe.Templates.csproj`
 packs it directly into the nupkg, so there is no separate copied tree to keep in
@@ -188,6 +186,7 @@ file, not just this section, before adding or changing a symbol there.
 `Exclude` list in `templates/AppointMe.Templates.csproj` — changing one without
 the other breaks the manifest-parity check. This has already caused a failure
 once during development; it remains the single easiest way to break the harness.
+<!--#endif-->
 
 ## Architecture
 

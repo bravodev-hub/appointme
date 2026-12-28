@@ -334,12 +334,9 @@ ASALocalRun/
 /src/**/*.orig
 artifacts/**
 packages/**
-/src/LifeChiro/ecmApiSettings.json
 
 # Mac OS
 .DS_Store
-
-/src/zoneee.packages/form-builder/dist
 
 # Terraform
 
