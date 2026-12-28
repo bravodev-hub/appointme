@@ -16,7 +16,7 @@ public sealed class GetPeakHoursQueryHandler(DashboardRepository repository)
 
         var period = DateTimeOffsetPeriod.Create(query.From, query.To);
         var timeZone = TimeZoneInfo.Create(query.TimeZone);
-        var rows = await repository.GetAppointmentRows(period, companyId, cancellationToken);
+        var rows = await repository.GetAppointments(period, companyId, cancellationToken);
 
         return PeakHoursCalculator.Calculate(rows, period, timeZone);
     }

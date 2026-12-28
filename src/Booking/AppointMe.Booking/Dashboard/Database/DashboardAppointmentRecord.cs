@@ -2,7 +2,7 @@ using AppointMe.Booking.Appointments;
 
 namespace AppointMe.Booking.Dashboard.Database;
 
-public sealed record DashboardAppointmentRow
+public sealed record DashboardAppointmentRecord
 {
     public required DateTimeOffset Start { get; init; }
     public required DateTimeOffset End { get; init; }

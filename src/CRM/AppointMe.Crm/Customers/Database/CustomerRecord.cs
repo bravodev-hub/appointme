@@ -1,13 +1,13 @@
 namespace AppointMe.Crm.Customers.Database;
 
-internal sealed class CustomerRecord
+internal sealed record CustomerRecord
 {
     public required Guid Id { get; init; }
     public required string FirstName { get; init; }
-    public required string? LastName { get; init; }
-    public required DateOnly? DateOfBirth { get; init; }
-    public required string? Gender { get; init; }
-    public required string? Email { get; init; }
+    public string? LastName { get; init; }
+    public DateOnly? DateOfBirth { get; init; }
+    public string? Gender { get; init; }
+    public string? Email { get; init; }
     public required DateTimeOffset RegistrationDate { get; init; }
 }
 

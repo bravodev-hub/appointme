@@ -44,7 +44,8 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
             template.Parameters,
             cancellationToken: cancellationToken
         );
-        return await connection.QuerySingleOrDefaultAsync<AppointmentDto>(commandDefinition);
+        var record = await connection.QuerySingleOrDefaultAsync<AppointmentRecord>(commandDefinition);
+        return record?.ToDto();
     }
 
     public async Task<AppointmentDto> LoadById(
@@ -78,7 +79,7 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
             template.Parameters,
             cancellationToken: cancellationToken
         );
-        var results = await connection.QueryAsync<AppointmentDto>(commandDefinition);
-        return [.. results];
+        var records = await connection.QueryAsync<AppointmentRecord>(commandDefinition);
+        return [.. records.Select(record => record.ToDto())];
     }
 }

@@ -12,8 +12,8 @@ public static class DashboardStatsCalculator
     private const int BookableHoursPerBusinessDay = 8;
 
     public static GetDashboardStatsResponse Calculate(
-        IReadOnlyList<DashboardAppointmentRow> rows,
-        IReadOnlyList<DashboardAppointmentRow>? compareRows,
+        IReadOnlyList<DashboardAppointmentRecord> rows,
+        IReadOnlyList<DashboardAppointmentRecord>? compareRows,
         IReadOnlyList<ServiceProviderDto> providers,
         DateTimeOffsetPeriod period,
         DateTimeOffsetPeriod? comparePeriod,
@@ -59,7 +59,7 @@ public static class DashboardStatsCalculator
     );
 
     private static KpiSnapshot CalculateKpis(
-        IReadOnlyList<DashboardAppointmentRow> rows,
+        IReadOnlyList<DashboardAppointmentRecord> rows,
         int providerCount,
         DateTimeOffsetPeriod period,
         TimeZoneInfo timeZone
@@ -84,7 +84,7 @@ public static class DashboardStatsCalculator
     }
 
     private static IReadOnlyList<TrendBucketDto> BuildTrendBuckets(
-        IReadOnlyList<DashboardAppointmentRow> rows,
+        IReadOnlyList<DashboardAppointmentRecord> rows,
         DateTimeOffsetPeriod period,
         StatsBucket bucket,
         TimeZoneInfo timeZone
@@ -111,7 +111,7 @@ public static class DashboardStatsCalculator
     }
 
     private static IReadOnlyList<StaffLoadDto> BuildStaffLoad(
-        IReadOnlyList<DashboardAppointmentRow> rows,
+        IReadOnlyList<DashboardAppointmentRecord> rows,
         IReadOnlyList<ServiceProviderDto> providers,
         long capacityPerProviderMinutes
     )
@@ -129,7 +129,7 @@ public static class DashboardStatsCalculator
                     return new StaffLoadDto
                     {
                         ProviderId = provider.Id,
-                        Name = provider.Enrich().FullName ?? string.Empty,
+                        Name = provider.FullName,
                         Bookings = providerRows.Count,
                         BookedMinutes = (long)providerRows.Sum(row => (row.End - row.Start).TotalMinutes),
                         CapacityMinutes = capacityPerProviderMinutes,

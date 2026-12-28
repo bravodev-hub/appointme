@@ -15,7 +15,7 @@ public class DashboardStatsCalculatorTests
             DateTimeOffset.Parse(endUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
         );
 
-    private static DashboardAppointmentRow NewRow(
+    private static DashboardAppointmentRecord NewRow(
         string startUtc,
         int durationMinutes = 30,
         AppointmentStatus status = AppointmentStatus.Scheduled,
@@ -24,7 +24,7 @@ public class DashboardStatsCalculatorTests
     )
     {
         var start = DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime();
-        return new DashboardAppointmentRow
+        return new DashboardAppointmentRecord
         {
             Start = start,
             End = start.AddMinutes(durationMinutes),
@@ -35,12 +35,13 @@ public class DashboardStatsCalculatorTests
         };
     }
 
-    private static ServiceProviderDto NewProvider(string firstName = "Isla", string? lastName = "Morgan") =>
+    private static ServiceProviderDto NewProvider(string firstName = "Isla", string lastName = "Morgan") =>
         new()
         {
             Id = NewId(),
             FirstName = firstName,
             LastName = lastName,
+            FullName = $"{firstName} {lastName}",
         };
 
     [Fact]

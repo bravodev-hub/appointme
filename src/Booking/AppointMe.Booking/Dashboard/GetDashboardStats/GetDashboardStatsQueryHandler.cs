@@ -23,9 +23,9 @@ public sealed class GetDashboardStatsQueryHandler(
         var comparePeriod = DateTimeOffsetPeriod.CreateOrNull(query.CompareFrom, query.CompareTo, bucket.MaxPeriod);
         var timeZone = TimeZoneInfo.Create(query.TimeZone);
 
-        var rows = await repository.GetAppointmentRows(period, companyId, cancellationToken);
+        var rows = await repository.GetAppointments(period, companyId, cancellationToken);
         var compareRows = comparePeriod is not null
-            ? await repository.GetAppointmentRows(comparePeriod, companyId, cancellationToken)
+            ? await repository.GetAppointments(comparePeriod, companyId, cancellationToken)
             : null;
         var providers = await providersRepository.GetAll(companyId, cancellationToken);
 

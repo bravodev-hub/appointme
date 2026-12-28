@@ -23,9 +23,9 @@ public sealed class ServiceProvidersRepository(IDbConnectionFactory connectionFa
     )
     {
         using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var results = await connection.QueryAsync<ServiceProviderDto>(
+        var records = await connection.QueryAsync<ServiceProviderRecord>(
             new CommandDefinition(Sql, new { CompanyId = companyId.Value }, cancellationToken: cancellationToken)
         );
-        return [.. results];
+        return [.. records.Select(record => record.ToDto())];
     }
 }

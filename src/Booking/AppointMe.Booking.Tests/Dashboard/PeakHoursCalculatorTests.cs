@@ -15,13 +15,13 @@ public class PeakHoursCalculatorTests
         DateTimeOffset.Parse("2026-05-11T00:00Z", DateTimeFormatInfo.InvariantInfo).ToUniversalTime()
     );
 
-    private static DashboardAppointmentRow NewRow(
+    private static DashboardAppointmentRecord NewRow(
         string startUtc,
         AppointmentStatus status = AppointmentStatus.Scheduled
     )
     {
         var start = DateTimeOffset.Parse(startUtc, DateTimeFormatInfo.InvariantInfo).ToUniversalTime();
-        return new DashboardAppointmentRow
+        return new DashboardAppointmentRecord
         {
             Start = start,
             End = start.AddMinutes(30),

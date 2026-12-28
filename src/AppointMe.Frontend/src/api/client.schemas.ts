@@ -54,23 +54,17 @@ export interface AppointmentDto {
     end: string;
     status: AppointmentStatus;
     providerId: string;
-    /** @nullable */
-    providerFirstName?: string | null;
+    providerFirstName: string;
     /** @nullable */
     providerLastName?: string | null;
-    /** @nullable */
-    providerName?: string | null;
-    /** @nullable */
-    providerInitials?: string | null;
+    providerName: string;
+    providerInitials: string;
     attendeeId: string;
-    /** @nullable */
-    attendeeFirstName?: string | null;
+    attendeeFirstName: string;
     /** @nullable */
     attendeeLastName?: string | null;
-    /** @nullable */
-    attendeeName?: string | null;
-    /** @nullable */
-    attendeeInitials?: string | null;
+    attendeeName: string;
+    attendeeInitials: string;
     /** @nullable */
     notes?: string | null;
     scheduledAt: string;
@@ -260,12 +254,10 @@ export interface GetPermissionsResponse {
 
 export interface ServiceProviderDto {
     id: string;
-    /** @nullable */
-    firstName?: string | null;
+    firstName: string;
     /** @nullable */
     lastName?: string | null;
-    /** @nullable */
-    fullName?: string | null;
+    fullName: string;
 }
 
 export interface GetServiceProvidersResponse {

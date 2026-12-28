@@ -28,12 +28,9 @@ public sealed class GetTeamQueryHandler(TeamRepository repository, Organizations
         var company = await dbContext.Companies.LoadAsync(companyId, cancellationToken: cancellationToken);
         var enrichedMembers = members.Items.Select(member =>
         {
-            var personName = PersonName.CreateOrNull(member.FirstName, member.LastName);
             var employeeId = new EmployeeId(member.Id);
             return member with
             {
-                FullName = personName?.FullName,
-                Initials = personName?.Initials,
                 IsCurrentUser = identity is UserIdentity user && user.Id.Value == member.UserId,
                 IsPrimaryOwner = company.IsPrimaryOwner(employeeId),
                 LockedRoles = [.. company.LockedRolesFor(employeeId)],

@@ -13,11 +13,6 @@ public sealed class GetAppointmentByIdQueryHandler(AppointmentsRepository reposi
     {
         principal.Require(AppointmentPermissions.View);
 
-        var appointment = await repository.LoadById(
-            new AppointmentId(query.AppointmentId),
-            companyId,
-            cancellationToken
-        );
-        return appointment.Enrich();
+        return await repository.LoadById(new AppointmentId(query.AppointmentId), companyId, cancellationToken);
     }
 }

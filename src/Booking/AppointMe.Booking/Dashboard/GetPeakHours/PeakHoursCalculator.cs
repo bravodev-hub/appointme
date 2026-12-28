@@ -6,7 +6,7 @@ namespace AppointMe.Booking.Dashboard.GetPeakHours;
 public static class PeakHoursCalculator
 {
     public static GetPeakHoursResponse Calculate(
-        IReadOnlyList<DashboardAppointmentRow> rows,
+        IReadOnlyList<DashboardAppointmentRecord> rows,
         DateTimeOffsetPeriod period,
         TimeZoneInfo timeZone
     )

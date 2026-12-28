@@ -4,11 +4,11 @@ using System.Runtime.CompilerServices;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
-/// <summary>What goes into a slice and comes out of it.</summary>
+/// <summary>What goes into a slice and comes out of it, and what its queries read.</summary>
 public class DataTypeTests
 {
     private static readonly string[] Messages = ["Command", "Query"];
-    private static readonly string[] Suffixes = [.. Messages, "Request", "Response", "Dto"];
+    private static readonly string[] Suffixes = [.. Messages, "Request", "Response", "Dto", "Record"];
     private static readonly Type[] ReadOnlyCollections = [typeof(IReadOnlyList<>), typeof(IReadOnlyDictionary<,>)];
 
     private static IEnumerable<Type> DataTypes =>
@@ -49,7 +49,7 @@ public class DataTypeTests
     {
         var violations = DataTypes.Where(type => !IsRecord(type)).Select(type => type.FullName!);
 
-        Rule.HasNoViolations(violations, "A request, command, query, response or DTO is a record:");
+        Rule.HasNoViolations(violations, "A request, command, query, response, DTO or …Record is a record:");
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class DataTypeTests
 
         Rule.HasNoViolations(
             violations,
-            "A request, command, query, response or DTO has `required … { get; init; }` properties, not positional "
+            "A request, command, query, response, DTO or …Record has `required … { get; init; }` properties, not positional "
                 + "parameters:"
         );
     }
@@ -75,7 +75,7 @@ public class DataTypeTests
 
         Rule.HasNoViolations(
             violations,
-            "A property of a request, command, query, response or DTO is `init`, not `set`:"
+            "A property of a request, command, query, response, DTO or …Record is `init`, not `set`:"
         );
     }
 
@@ -111,7 +111,7 @@ public class DataTypeTests
 
         Rule.HasNoViolations(
             violations,
-            "A collection in a request, command, query, response or DTO is an IReadOnlyList or IReadOnlyDictionary:"
+            "A collection in a request, command, query, response, DTO or …Record is an IReadOnlyList or IReadOnlyDictionary:"
         );
     }
 }
