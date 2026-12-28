@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+
 namespace AppointMe.Organizations.Invitations.CancelInvitation;
 
 internal sealed class CancelInvitationEndpoint : IEndpoint
@@ -7,9 +9,9 @@ internal sealed class CancelInvitationEndpoint : IEndpoint
         builder.MapDelete("/invitations/{id:guid}", CancelInvitation).WithName(nameof(CancelInvitation));
     }
 
-    private static async Task<IResult> CancelInvitation(Guid id, IMessageBus bus, CancellationToken cancellationToken)
+    private static async Task<NoContent> CancelInvitation(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
         await bus.InvokeAsync(new CancelInvitationCommand { Id = id }, cancellationToken);
-        return Results.NoContent();
+        return TypedResults.NoContent();
     }
 }

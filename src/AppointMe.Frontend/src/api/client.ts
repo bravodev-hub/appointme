@@ -33,6 +33,7 @@ import type {
 import type {
     ApiProblem,
     AppointmentDto,
+    CompanyDto,
     CustomerDto,
     GetAppointmentsParams,
     GetCurrentUserAccessResponse,
@@ -49,6 +50,7 @@ import type {
     GetPermissionsResponse,
     GetTeamParams,
     GetTeamResponse,
+    InvitationDto,
     InviteEmployeeRequest,
     InviteEmployeeResponse,
     LoginParams,
@@ -1250,6 +1252,167 @@ export function useGetPendingInvitationsSuspense<
     return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getInvitation = (id: string, signal?: AbortSignal) => {
+    return apiClient<InvitationDto>({
+        url: `/api/v1/invitations/${encodeURIComponent(String(id))}`,
+        method: 'GET',
+        signal,
+    });
+};
+
+export const getGetInvitationQueryKey = (id: string) => {
+    const queryKey = [`/api/v1/invitations/${id}`] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getInvitation>>, ErrorType<ApiProblem>>;
+};
+
+export const getGetInvitationQueryOptions = <
+    TData = Awaited<ReturnType<typeof getInvitation>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetInvitationQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getInvitation>>> = ({ signal }) => getInvitation(id, signal);
+
+    return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+        Awaited<ReturnType<typeof getInvitation>>,
+        TError,
+        TData
+    > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError> };
+};
+
+export type GetInvitationQueryResult = NonNullable<Awaited<ReturnType<typeof getInvitation>>>;
+export type GetInvitationQueryError = ErrorType<ApiProblem>;
+
+export function useGetInvitation<TData = Awaited<ReturnType<typeof getInvitation>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getInvitation>>,
+                    TError,
+                    Awaited<ReturnType<typeof getInvitation>>
+                >,
+                'initialData'
+            >;
+    },
+    queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+};
+export function useGetInvitation<TData = Awaited<ReturnType<typeof getInvitation>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getInvitation>>,
+                    TError,
+                    Awaited<ReturnType<typeof getInvitation>>
+                >,
+                'initialData'
+            >;
+    },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError> };
+export function useGetInvitation<TData = Awaited<ReturnType<typeof getInvitation>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError> };
+export function useGetInvitation<TData = Awaited<ReturnType<typeof getInvitation>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError> } {
+    const queryOptions = getGetInvitationQueryOptions(id, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetInvitationSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getInvitation>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetInvitationQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getInvitation>>> = ({ signal }) => getInvitation(id, signal);
+
+    return queryOptionsBuilder({
+        queryKey,
+        ...queryOptions,
+        queryFn: queryOptions?.queryFn ?? queryFn,
+    }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+    } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } };
+};
+
+export type GetInvitationSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getInvitation>>>;
+export type GetInvitationSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useGetInvitationSuspense<
+    TData = Awaited<ReturnType<typeof getInvitation>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+};
+export function useGetInvitationSuspense<
+    TData = Awaited<ReturnType<typeof getInvitation>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+};
+export function useGetInvitationSuspense<
+    TData = Awaited<ReturnType<typeof getInvitation>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+};
+export function useGetInvitationSuspense<
+    TData = Awaited<ReturnType<typeof getInvitation>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getInvitation>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+} {
+    const queryOptions = getGetInvitationSuspenseQueryOptions(id, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvitation>>, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const cancelInvitation = (id: string, signal?: AbortSignal) => {
     return apiClient<void>({ url: `/api/v1/invitations/${encodeURIComponent(String(id))}`, method: 'DELETE', signal });
 };
@@ -1759,6 +1922,151 @@ export const useOnboarding = <TError = ErrorType<ApiProblem>, TContext = unknown
     const backupQueryClient = useQueryClient();
     return useMutation(getOnboardingMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
+
+export const getCompany = (id: string, signal?: AbortSignal) => {
+    return apiClient<CompanyDto>({ url: `/api/v1/companies/${encodeURIComponent(String(id))}`, method: 'GET', signal });
+};
+
+export const getGetCompanyQueryKey = (id: string) => {
+    const queryKey = [`/api/v1/companies/${id}`] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCompany>>, ErrorType<ApiProblem>>;
+};
+
+export const getGetCompanyQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCompany>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetCompanyQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompany>>> = ({ signal }) => getCompany(id, signal);
+
+    return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+        Awaited<ReturnType<typeof getCompany>>,
+        TError,
+        TData
+    > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError> };
+};
+
+export type GetCompanyQueryResult = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
+export type GetCompanyQueryError = ErrorType<ApiProblem>;
+
+export function useGetCompany<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getCompany>>,
+                    TError,
+                    Awaited<ReturnType<typeof getCompany>>
+                >,
+                'initialData'
+            >;
+    },
+    queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+};
+export function useGetCompany<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getCompany>>,
+                    TError,
+                    Awaited<ReturnType<typeof getCompany>>
+                >,
+                'initialData'
+            >;
+    },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError> };
+export function useGetCompany<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError> };
+export function useGetCompany<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError> } {
+    const queryOptions = getGetCompanyQueryOptions(id, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetCompanySuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCompany>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetCompanyQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompany>>> = ({ signal }) => getCompany(id, signal);
+
+    return queryOptionsBuilder({
+        queryKey,
+        ...queryOptions,
+        queryFn: queryOptions?.queryFn ?? queryFn,
+    }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+    } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } };
+};
+
+export type GetCompanySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
+export type GetCompanySuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useGetCompanySuspense<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options: { query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+};
+export function useGetCompanySuspense<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+};
+export function useGetCompanySuspense<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+};
+export function useGetCompanySuspense<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiProblem>>(
+    id: string,
+    options?: { query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+} {
+    const queryOptions = getGetCompanySuspenseQueryOptions(id, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompany>>, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const updateCustomer = (id: string, updateCustomerRequest: UpdateCustomerRequest, signal?: AbortSignal) => {
     return apiClient<void>({

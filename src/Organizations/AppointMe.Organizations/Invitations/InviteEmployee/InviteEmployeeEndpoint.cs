@@ -1,3 +1,4 @@
+using AppointMe.Organizations.Invitations.GetInvitationById;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,7 +14,7 @@ internal sealed class InviteEmployeeEndpoint : IEndpoint
             .RequireRateLimiting(InvitationRateLimit.Policy);
     }
 
-    private static async Task<Created<InviteEmployeeResponse>> InviteEmployee(
+    private static async Task<CreatedAtRoute<InviteEmployeeResponse>> InviteEmployee(
         [FromBody] InviteEmployeeRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken
@@ -23,6 +24,10 @@ internal sealed class InviteEmployeeEndpoint : IEndpoint
             new InviteEmployeeCommand { Email = request.Email, Roles = request.Roles },
             cancellationToken
         );
-        return TypedResults.Created($"/invitations/{result.Id}", result);
+        return TypedResults.CreatedAtRoute(
+            result,
+            nameof(GetInvitationByIdEndpoint.GetInvitation),
+            new { id = result.Id }
+        );
     }
 }

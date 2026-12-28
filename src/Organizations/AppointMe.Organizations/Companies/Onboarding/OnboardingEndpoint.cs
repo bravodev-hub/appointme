@@ -1,3 +1,4 @@
+using AppointMe.Organizations.Companies.GetCompanyById;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,7 +15,7 @@ internal sealed class OnboardingEndpoint : IEndpoint
             .RequireRateLimiting(OnboardingRateLimit.Policy);
     }
 
-    private static async Task<Created<OnboardingResponse>> Onboarding(
+    private static async Task<CreatedAtRoute<OnboardingResponse>> Onboarding(
         [FromBody] OnboardingRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken
@@ -24,6 +25,6 @@ internal sealed class OnboardingEndpoint : IEndpoint
             new OnboardingCommand { Name = request.CompanyName, TimeZone = request.TimeZone },
             cancellationToken
         );
-        return TypedResults.Created($"/companies/{result.Id}", result);
+        return TypedResults.CreatedAtRoute(result, nameof(GetCompanyByIdEndpoint.GetCompany), new { id = result.Id });
     }
 }

@@ -1,5 +1,7 @@
+using System.Reflection;
 using AppointMe.Shared.Endpoints;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
@@ -57,6 +59,25 @@ public class EndpointTests
             .Select(type => type.FullName!);
 
         Rule.HasNoViolations(violations, "A class named …Endpoint is not mapped unless it implements IEndpoint:");
+    }
+
+    [Fact]
+    public void should_name_the_result_it_returns()
+    {
+        var violations = Endpoints
+            .SelectMany(type =>
+                type.GetMethods(
+                    BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                )
+            )
+            .Where(method => method.ReturnType == typeof(IResult) || method.ReturnType == typeof(Task<IResult>))
+            .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}");
+
+        Rule.HasNoViolations(
+            violations,
+            "The API contract describes an IResult as a 200, whatever the endpoint answers. Return the type itself, such as "
+                + "NoContent or Created<T>, and Results<…> when there are several:"
+        );
     }
 
     [Fact]

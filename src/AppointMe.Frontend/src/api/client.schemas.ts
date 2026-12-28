@@ -76,6 +76,12 @@ export interface AppointmentDto {
     scheduledAt: string;
 }
 
+export interface CompanyDto {
+    id: string;
+    name: string;
+    timeZone: string;
+}
+
 export interface CompanyMembership {
     companyId: string;
     companyName: string;
@@ -286,6 +292,24 @@ export interface PagedResultOfTeamMemberDto {
 
 export interface GetTeamResponse {
     members: PagedResultOfTeamMemberDto;
+}
+
+export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus];
+
+export const InvitationStatus = {
+    Pending: 'Pending',
+    Accepted: 'Accepted',
+    Expired: 'Expired',
+    Cancelled: 'Cancelled',
+} as const;
+
+export interface InvitationDto {
+    id: string;
+    email: string;
+    roles: Role[];
+    status: InvitationStatus;
+    invitedAt: string;
+    expiresAt: string;
 }
 
 export interface InviteEmployeeRequest {

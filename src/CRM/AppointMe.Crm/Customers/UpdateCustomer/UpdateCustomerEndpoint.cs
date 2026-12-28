@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Crm.Customers.UpdateCustomer;
@@ -9,7 +10,7 @@ internal sealed class UpdateCustomerEndpoint : IEndpoint
         builder.MapPut("/customers/{id:guid}", UpdateCustomer).WithName(nameof(UpdateCustomer));
     }
 
-    private static async Task<IResult> UpdateCustomer(
+    private static async Task<NoContent> UpdateCustomer(
         Guid id,
         [FromBody] UpdateCustomerRequest request,
         IMessageBus bus,
@@ -17,6 +18,6 @@ internal sealed class UpdateCustomerEndpoint : IEndpoint
     )
     {
         await bus.InvokeAsync(request.ToCommand(id), cancellationToken);
-        return Results.NoContent();
+        return TypedResults.NoContent();
     }
 }

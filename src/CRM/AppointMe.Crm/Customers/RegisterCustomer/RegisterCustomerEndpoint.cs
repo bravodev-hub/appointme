@@ -1,3 +1,4 @@
+using AppointMe.Crm.Customers.GetCustomerById;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,13 +11,13 @@ internal sealed class RegisterCustomerEndpoint : IEndpoint
         builder.MapPost("/customers", RegisterCustomer).WithName(nameof(RegisterCustomer));
     }
 
-    private static async Task<Created<RegisterCustomerResponse>> RegisterCustomer(
+    private static async Task<CreatedAtRoute<RegisterCustomerResponse>> RegisterCustomer(
         [FromBody] RegisterCustomerRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken
     )
     {
         var result = await bus.InvokeAsync<RegisterCustomerResponse>(request.ToCommand(), cancellationToken);
-        return TypedResults.Created($"/customers/{result.Id}", result);
+        return TypedResults.CreatedAtRoute(result, nameof(GetCustomerByIdEndpoint.GetCustomer), new { id = result.Id });
     }
 }

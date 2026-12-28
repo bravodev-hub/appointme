@@ -1,3 +1,4 @@
+using AppointMe.Booking.Appointments.GetAppointmentById;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,13 +11,17 @@ internal sealed class ScheduleAppointmentEndpoint : IEndpoint
         builder.MapPost("/appointments", ScheduleAppointment).WithName(nameof(ScheduleAppointment));
     }
 
-    private static async Task<Created<ScheduleAppointmentResponse>> ScheduleAppointment(
+    private static async Task<CreatedAtRoute<ScheduleAppointmentResponse>> ScheduleAppointment(
         [FromBody] ScheduleAppointmentRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken
     )
     {
         var result = await bus.InvokeAsync<ScheduleAppointmentResponse>(request.ToCommand(), cancellationToken);
-        return TypedResults.Created($"/appointments/{result.Id}", result);
+        return TypedResults.CreatedAtRoute(
+            result,
+            nameof(GetAppointmentByIdEndpoint.GetAppointment),
+            new { id = result.Id }
+        );
     }
 }

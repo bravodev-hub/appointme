@@ -7,7 +7,7 @@ internal sealed class GetAppointmentByIdEndpoint : IEndpoint
         builder.MapGet("/appointments/{id:guid}", GetAppointment).WithName(nameof(GetAppointment));
     }
 
-    private static async Task<AppointmentDto> GetAppointment(
+    internal static async Task<AppointmentDto> GetAppointment(
         Guid id,
         IMessageBus bus,
         CancellationToken cancellationToken
