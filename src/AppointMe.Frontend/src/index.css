@@ -117,6 +117,20 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@theme {
+    /* The delay keeps the bar away when the data arrives quickly. */
+    --animate-loading-bar: loading-bar 1.2s ease-in-out 200ms infinite backwards;
+
+    @keyframes loading-bar {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(300%);
+        }
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

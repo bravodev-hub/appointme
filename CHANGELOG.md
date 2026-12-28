@@ -52,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Inviting someone again sends the email again.** Someone who hadn't set up their account got no
   email when their invitation was cancelled and they were invited again. "Resend" sent them a link
   that led nowhere once their address was confirmed.
+- **A page says when its data couldn't be refreshed.** With older data in memory, a page kept showing
+  it after a failed refresh, with only a toast. It now shows the error and a retry button, and a thin
+  bar at the top of the window shows that data is being loaded.
 - **`null` for a property that isn't nullable is a 400.** `PATCH /settings/permissions` with
   `"grants": null` answered 500.
 - **The message after a customer is renamed** no longer shows the old name.

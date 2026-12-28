@@ -79,7 +79,8 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
 
     const {
         data: newCustomers,
-        isLoadingError,
+        isFetching,
+        isError,
         refetch,
     } = useGetNewCustomerStats(
         {
@@ -97,7 +98,7 @@ export const TrendChart = ({ stats, period }: TrendChartProps) => {
         return <Skeleton className='h-[300px] sm:h-[340px]' />;
     }
 
-    const hasFailed = series === 'newCustomers' && isLoadingError;
+    const hasFailed = series === 'newCustomers' && isError && !isFetching;
 
     if (series === 'newCustomers' && canViewCustomerStats && !newCustomers && !hasFailed) {
         return <Skeleton className='h-[300px] sm:h-[340px]' />;

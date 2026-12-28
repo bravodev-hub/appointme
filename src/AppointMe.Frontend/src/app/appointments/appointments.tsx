@@ -32,7 +32,7 @@ export const Appointments = () => {
 
     const { mutateAsync: cancelAppointmentMutation } = useCancelAppointment();
 
-    const { data, isFetching, isLoadingError, refetch } = useGetAppointments(dateRange ?? { from: '', to: '' }, {
+    const { data, isFetching, isError, refetch } = useGetAppointments(dateRange ?? { from: '', to: '' }, {
         query: { enabled: dateRange !== null, placeholderData: keepPreviousData },
     });
 
@@ -124,7 +124,7 @@ export const Appointments = () => {
                     onDatesSet={handleDatesSet}
                 />
                 {/* On top of the calendar, which has to stay mounted for the toolbar to move it. */}
-                {isLoadingError && (
+                {isError && !isFetching && (
                     <div className='bg-background/90 absolute inset-0 z-20 flex'>
                         <ErrorWidget title='Failed to load appointments' onRetry={() => refetch()} />
                     </div>

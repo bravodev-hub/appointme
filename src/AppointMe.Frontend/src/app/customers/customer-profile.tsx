@@ -21,7 +21,8 @@ export const CustomerProfile = () => {
     const {
         data: customer,
         error,
-        isLoadingError,
+        isFetching,
+        isError,
         refetch,
     } = useGetCustomerById(id!, {
         query: {
@@ -33,7 +34,7 @@ export const CustomerProfile = () => {
         return <Navigate to='/not-found' replace />;
     }
 
-    if (isLoadingError) {
+    if (isError && !isFetching) {
         return <ErrorWidget title='Failed to load the customer' onRetry={() => refetch()} />;
     }
 

@@ -40,12 +40,12 @@ export const PeakHeatmap = () => {
         };
     }, [timeZone]);
 
-    const { data, isLoadingError, refetch } = useGetPeakHours(
+    const { data, isFetching, isError, refetch } = useGetPeakHours(
         { from: range.from, to: range.to, timeZone },
         { query: { staleTime: 5 * 60 * 1000 } },
     );
 
-    if (isLoadingError) {
+    if (isError && !isFetching) {
         return (
             <Card>
                 <ErrorWidget title='Failed to load peak hours' onRetry={() => refetch()} />

@@ -42,7 +42,8 @@ const DashboardContent = () => {
 
     const {
         data: stats,
-        isLoadingError,
+        isFetching,
+        isError,
         refetch,
     } = useGetDashboardStats(
         {
@@ -56,7 +57,7 @@ const DashboardContent = () => {
         { query: { enabled: canViewAppointmentStats, placeholderData: keepPreviousData } },
     );
 
-    if (isLoadingError) {
+    if (isError && !isFetching) {
         return (
             <div className='flex min-h-[50vh] items-center justify-center p-6'>
                 <ErrorWidget title='Failed to load dashboard' onRetry={() => refetch()} />

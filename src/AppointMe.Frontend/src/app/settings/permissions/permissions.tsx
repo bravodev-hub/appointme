@@ -13,7 +13,7 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
 
 export const Permissions = () => {
-    const { data, isLoading, isLoadingError, refetch } = useGetPermissions();
+    const { data, isLoading, isFetching, isError, refetch } = useGetPermissions();
     const { mutateAsync: savePermissions, isPending: isSaving } = useUpdatePermissions();
     const { mutateAsync: resetPermissions, isPending: isResetting } = useResetPermissions();
     const editor = usePermissionEditor(data);
@@ -96,7 +96,7 @@ export const Permissions = () => {
                 </div>
             </div>
 
-            {isLoadingError ? (
+            {isError && !isFetching ? (
                 <ErrorWidget title='Failed to load permissions' onRetry={() => refetch()} />
             ) : (
                 <>

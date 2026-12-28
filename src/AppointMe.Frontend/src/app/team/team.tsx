@@ -44,7 +44,7 @@ export const Team = () => {
         data: team,
         isLoading,
         isFetching,
-        isLoadingError,
+        isError,
         refetch,
     } = useGetTeam(
         {
@@ -155,7 +155,7 @@ export const Team = () => {
                     )}
                 </div>
             </div>
-            {isLoadingError ? (
+            {isError && !isFetching ? (
                 <ErrorWidget title='Failed to load the team' onRetry={() => refetch()} />
             ) : (
                 <>

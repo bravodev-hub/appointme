@@ -61,7 +61,7 @@ export const Customers = () => {
         data: response,
         isLoading,
         isFetching,
-        isLoadingError,
+        isError,
         refetch,
     } = useGetCustomers(
         {
@@ -133,7 +133,7 @@ export const Customers = () => {
                     )}
                 </div>
             </div>
-            {isLoadingError ? (
+            {isError && !isFetching ? (
                 <ErrorWidget title='Failed to load customers' onRetry={() => refetch()} />
             ) : (
                 <>
