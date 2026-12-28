@@ -29,11 +29,6 @@ public sealed partial class EntraIdentityProvider(
         await TrySendInvitation(email, displayName: null, redirectUri, cancellationToken);
     }
 
-    public async Task ResendInvitationEmail(string email, string redirectUri, CancellationToken cancellationToken)
-    {
-        await TrySendInvitation(email, displayName: null, redirectUri, cancellationToken);
-    }
-
     private async Task<bool> TrySendInvitation(
         string email,
         string? displayName,

@@ -43,7 +43,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
 
     const handleResendInvitation = async () => {
         await resendInvitation({ id: row.original.id });
-        toast.add({ type: 'success', title: `Invitation resent to ${row.original.email}.` });
+        toast.add({ type: 'success', title: 'Invitation renewed for 7 days' });
     };
 
     const handleCancelInvitation = async () => {

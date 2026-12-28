@@ -11,7 +11,7 @@ public sealed class EmployeeInvitationResentEventHandler(
 {
     public async Task HandleAsync(EmployeeInvitationResent @event, CancellationToken cancellationToken)
     {
-        await identityProvider.ResendInvitationEmail(
+        await identityProvider.InviteUser(
             @event.Email,
             redirectUri: frontendOptions.Value.InvitationUrl,
             cancellationToken
