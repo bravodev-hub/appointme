@@ -15,7 +15,7 @@ internal static class RateLimitingExtensions
             return services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-                options.OnRejected = (context, _) => WriteRejectionAsync(context);
+                options.OnRejected = (context, _) => WriteRejection(context);
 
                 // Modules register their endpoints' policies. The per-client-IP limits that endpoints declare run here,
                 // as the global limiter, so they are applied before any policy (see ClientRateLimit).
@@ -24,7 +24,7 @@ internal static class RateLimitingExtensions
         }
     }
 
-    private static async ValueTask WriteRejectionAsync(OnRejectedContext context)
+    private static async ValueTask WriteRejection(OnRejectedContext context)
     {
         var message = "Too many requests. Try again later.";
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))

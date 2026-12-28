@@ -12,6 +12,6 @@ internal sealed class ResendInvitationEndpoint : IEndpoint
 
     private static async Task ResendInvitation(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
-        await bus.InvokeAsync(new ResendInvitationCommand { Id = id }, cancellationToken);
+        await bus.InvokeAsync(new ResendInvitationCommand { InvitationId = id }, cancellationToken);
     }
 }

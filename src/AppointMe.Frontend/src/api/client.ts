@@ -291,185 +291,6 @@ export function useLoginSuspense<TData = Awaited<ReturnType<typeof login>>, TErr
     return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCurrentUserAccess = (signal?: AbortSignal) => {
-    return apiClient<GetCurrentUserAccessResponse>({ url: `/api/v1/me/access`, method: 'GET', signal });
-};
-
-export const getGetCurrentUserAccessQueryKey = () => {
-    const queryKey = [`/api/v1/me/access`] as const;
-    return queryKey as DataTag<
-        typeof queryKey,
-        Awaited<ReturnType<typeof getCurrentUserAccess>>,
-        ErrorType<ApiProblem>
-    >;
-};
-
-export const getGetCurrentUserAccessQueryOptions = <
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
-}) => {
-    const { query: queryOptions } = options ?? {};
-
-    const queryKey = queryOptions?.queryKey ?? getGetCurrentUserAccessQueryKey();
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentUserAccess>>> = ({ signal }) =>
-        getCurrentUserAccess(signal);
-
-    return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-        Awaited<ReturnType<typeof getCurrentUserAccess>>,
-        TError,
-        TData
-    > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError> };
-};
-
-export type GetCurrentUserAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccess>>>;
-export type GetCurrentUserAccessQueryError = ErrorType<ApiProblem>;
-
-export function useGetCurrentUserAccess<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options: {
-        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> &
-            Pick<
-                DefinedInitialDataOptions<
-                    Awaited<ReturnType<typeof getCurrentUserAccess>>,
-                    TError,
-                    Awaited<ReturnType<typeof getCurrentUserAccess>>
-                >,
-                'initialData'
-            >;
-    },
-    queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-};
-export function useGetCurrentUserAccess<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options?: {
-        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> &
-            Pick<
-                UndefinedInitialDataOptions<
-                    Awaited<ReturnType<typeof getCurrentUserAccess>>,
-                    TError,
-                    Awaited<ReturnType<typeof getCurrentUserAccess>>
-                >,
-                'initialData'
-            >;
-    },
-    queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-};
-export function useGetCurrentUserAccess<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> },
-    queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-};
-export function useGetCurrentUserAccess<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> },
-    queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-} {
-    const queryOptions = getGetCurrentUserAccessQueryOptions(options);
-
-    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-    };
-
-    return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getGetCurrentUserAccessSuspenseQueryOptions = <
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(options?: {
-    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
-}) => {
-    const { query: queryOptions } = options ?? {};
-
-    const queryKey = queryOptions?.queryKey ?? getGetCurrentUserAccessQueryKey();
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentUserAccess>>> = ({ signal }) =>
-        getCurrentUserAccess(signal);
-
-    return queryOptionsBuilder({
-        queryKey,
-        ...queryOptions,
-        queryFn: queryOptions?.queryFn ?? queryFn,
-    }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData> & {
-        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-    } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } };
-};
-
-export type GetCurrentUserAccessSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccess>>>;
-export type GetCurrentUserAccessSuspenseQueryError = ErrorType<ApiProblem>;
-
-export function useGetCurrentUserAccessSuspense<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options: {
-        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
-    },
-    queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-};
-export function useGetCurrentUserAccessSuspense<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options?: {
-        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
-    },
-    queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-};
-export function useGetCurrentUserAccessSuspense<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options?: {
-        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
-    },
-    queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-};
-export function useGetCurrentUserAccessSuspense<
-    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
-    TError = ErrorType<ApiProblem>,
->(
-    options?: {
-        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
-    },
-    queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-} {
-    const queryOptions = getGetCurrentUserAccessSuspenseQueryOptions(options);
-
-    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
-        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
-    };
-
-    return withQueryKey(query, queryOptions.queryKey);
-}
-
 export const updatePermissions = (updatePermissionsRequest: UpdatePermissionsRequest, signal?: AbortSignal) => {
     return apiClient<void>({
         url: `/api/v1/settings/permissions`,
@@ -760,6 +581,185 @@ export const useResetPermissions = <TError = ErrorType<ApiProblem>, TContext = u
     const backupQueryClient = useQueryClient();
     return useMutation(getResetPermissionsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
 };
+
+export const getCurrentUserAccess = (signal?: AbortSignal) => {
+    return apiClient<GetCurrentUserAccessResponse>({ url: `/api/v1/me/access`, method: 'GET', signal });
+};
+
+export const getGetCurrentUserAccessQueryKey = () => {
+    const queryKey = [`/api/v1/me/access`] as const;
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof getCurrentUserAccess>>,
+        ErrorType<ApiProblem>
+    >;
+};
+
+export const getGetCurrentUserAccessQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
+}) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetCurrentUserAccessQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentUserAccess>>> = ({ signal }) =>
+        getCurrentUserAccess(signal);
+
+    return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentUserAccess>>,
+        TError,
+        TData
+    > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError> };
+};
+
+export type GetCurrentUserAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccess>>>;
+export type GetCurrentUserAccessQueryError = ErrorType<ApiProblem>;
+
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getCurrentUserAccess>>,
+                    TError,
+                    Awaited<ReturnType<typeof getCurrentUserAccess>>
+                >,
+                'initialData'
+            >;
+    },
+    queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+};
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getCurrentUserAccess>>,
+                    TError,
+                    Awaited<ReturnType<typeof getCurrentUserAccess>>
+                >,
+                'initialData'
+            >;
+    },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+};
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+};
+export function useGetCurrentUserAccess<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>> },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+} {
+    const queryOptions = getGetCurrentUserAccessQueryOptions(options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetCurrentUserAccessSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
+}) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetCurrentUserAccessQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentUserAccess>>> = ({ signal }) =>
+        getCurrentUserAccess(signal);
+
+    return queryOptionsBuilder({
+        queryKey,
+        ...queryOptions,
+        queryFn: queryOptions?.queryFn ?? queryFn,
+    }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+    } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } };
+};
+
+export type GetCurrentUserAccessSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccess>>>;
+export type GetCurrentUserAccessSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useGetCurrentUserAccessSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
+    },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+};
+export function useGetCurrentUserAccessSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
+    },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+};
+export function useGetCurrentUserAccessSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
+    },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+};
+export function useGetCurrentUserAccessSuspense<
+    TData = Awaited<ReturnType<typeof getCurrentUserAccess>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccess>>, TError, TData>>;
+    },
+    queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+} {
+    const queryOptions = getGetCurrentUserAccessSuspenseQueryOptions(options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccess>>, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getCurrentUser = (signal?: AbortSignal) => {
     return apiClient<GetCurrentUserResponse>({ url: `/api/v1/me`, method: 'GET', signal });

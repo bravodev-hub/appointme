@@ -11,7 +11,7 @@ internal sealed class CancelInvitationEndpoint : IEndpoint
 
     private static async Task<NoContent> CancelInvitation(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
-        await bus.InvokeAsync(new CancelInvitationCommand { Id = id }, cancellationToken);
+        await bus.InvokeAsync(new CancelInvitationCommand { InvitationId = id }, cancellationToken);
         return TypedResults.NoContent();
     }
 }

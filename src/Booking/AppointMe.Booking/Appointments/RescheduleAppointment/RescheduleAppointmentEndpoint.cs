@@ -19,7 +19,16 @@ internal sealed class RescheduleAppointmentEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        await bus.InvokeAsync(request.ToCommand(id), cancellationToken);
+        await bus.InvokeAsync(
+            new RescheduleAppointmentCommand
+            {
+                AppointmentId = id,
+                ProviderId = request.ProviderId,
+                Start = request.Start,
+                End = request.End,
+            },
+            cancellationToken
+        );
         return TypedResults.NoContent();
     }
 }

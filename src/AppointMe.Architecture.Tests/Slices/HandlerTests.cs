@@ -1,15 +1,27 @@
 using System.Reflection;
 using AppointMe.Shared.Authorization.Principals;
+using AppointMe.Shared.Companies;
 using AppointMe.Shared.Domain;
 using AppointMe.Shared.Endpoints;
 using Wolverine;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
+using Identity = AppointMe.Shared.Authentication.Identity;
+
 public class HandlerTests
 {
     private static readonly string[] HandlerMethodNames = ["Handle", "HandleAsync", "Consume", "ConsumeAsync"];
-    private static readonly string[] HandlerSuffixes = ["CommandHandler", "QueryHandler", "EventHandler"];
+    private static readonly string[] MessageSuffixes = ["CommandHandler", "QueryHandler"];
+    private static readonly string[] HandlerSuffixes = [.. MessageSuffixes, "EventHandler"];
+
+    private static readonly Type[] ParametersAfterTheMessage =
+    [
+        typeof(CompanyId),
+        typeof(Principal),
+        typeof(Identity),
+        typeof(CancellationToken),
+    ];
 
     private static IEnumerable<Type> Handlers =>
         Solution
@@ -48,19 +60,27 @@ public class HandlerTests
     private static IEnumerable<string> DependencyNames(Type type) =>
         type.Dependencies.Select(dependency => dependency.Target.FullName);
 
-    /// <summary>The endpoint creates the message itself, or a type of its slice does, such as the request.</summary>
     private static IEnumerable<Type> HandlersBehind(Type endpoint)
     {
-        var used = DependencyNames(endpoint).ToHashSet();
-        var usedBySlice = Solution
-            .Types.Where(type => type.Namespace == endpoint.Namespace && used.Contains(type.FullName!))
-            .SelectMany(DependencyNames);
-        var messages = used.Concat(usedBySlice).ToHashSet();
+        var messages = DependencyNames(endpoint).ToHashSet();
 
         return Handlers.Where(handler =>
             HandlerMethods(handler).Any(method => messages.Contains(method.GetParameters()[0].ParameterType.FullName!))
         );
     }
+
+    private static bool HasParametersInOrder(MethodInfo method)
+    {
+        var positions = method
+            .GetParameters()
+            .Skip(1)
+            .Select(parameter => Array.IndexOf(ParametersAfterTheMessage, parameter.ParameterType))
+            .ToArray();
+
+        return positions.SequenceEqual(positions.Order());
+    }
+
+    private static string SliceOf(Type handler) => handler.Name[..^MessageSuffixes.First(handler.HasNameEnding).Length];
 
     private static bool ChecksWhatTheCallerMayDo(Type handler) =>
         handler.Calls(typeof(PrincipalAuthorizationExtensions), nameof(PrincipalAuthorizationExtensions.Require))
@@ -73,7 +93,7 @@ public class HandlerTests
     }
 
     [Fact]
-    public void should_find_the_handler_behind_every_endpoint()
+    public void should_receive_a_message_that_the_endpoint_creates_itself()
     {
         var violations = EndpointsThatSendAMessage
             .Where(endpoint => !HandlersBehind(endpoint).Any())
@@ -81,8 +101,8 @@ public class HandlerTests
 
         Rule.HasNoViolations(
             violations,
-            "The permission rule can't check an endpoint without knowing its handler. The endpoint, or a request in its "
-                + "slice, creates the command or query:"
+            "An endpoint creates its command or query itself, not in a method of the request, so that it shows what it "
+                + "sends. The permission rule also finds the handler this way:"
         );
     }
 
@@ -175,6 +195,35 @@ public class HandlerTests
         Rule.HasNoViolations(
             violations,
             "A handler does not return an event. An aggregate raises it, and only a raised event is sent as the system:"
+        );
+    }
+
+    [Fact]
+    public void should_take_their_parameters_in_the_same_order()
+    {
+        var violations = Handlers
+            .SelectMany(HandlerMethods)
+            .Where(method => !HasParametersInOrder(method))
+            .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}");
+
+        Rule.HasNoViolations(
+            violations,
+            "The parameters of a handler are the message, `CompanyId`, `Principal`, `Identity` and `CancellationToken`, in "
+                + "this order, without those it doesn't need:"
+        );
+    }
+
+    [Fact]
+    public void should_live_in_a_slice_named_after_their_message()
+    {
+        var violations = Solution
+            .ModuleTypes.Where(type => type.IsClass && MessageSuffixes.Any(type.HasNameEnding))
+            .Where(type => !type.Namespace!.EndsWith("." + SliceOf(type), StringComparison.Ordinal))
+            .Select(type => type.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "The folder of a slice is named after its action: `RegisterCustomerCommandHandler` is in `RegisterCustomer`:"
         );
     }
 

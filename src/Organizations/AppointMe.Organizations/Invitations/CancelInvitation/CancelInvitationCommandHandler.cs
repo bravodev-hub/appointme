@@ -15,7 +15,7 @@ public sealed class CancelInvitationCommandHandler(OrganizationsDbContext dbCont
         principal.Require(InvitationPermissions.Cancel);
 
         var invitation = await dbContext.Invitations.LoadAsync(
-            new EmployeeInvitationId(command.Id),
+            new EmployeeInvitationId(command.InvitationId),
             companyId,
             cancellationToken
         );

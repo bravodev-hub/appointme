@@ -18,7 +18,7 @@ using Wolverine.SqlServer;
 
 namespace AppointMe.Api.Wolverine;
 
-public static class HostBuilderExtensions
+public static class WolverineHostBuilderExtensions
 {
     private const int DuplicateKey = 2627;
 

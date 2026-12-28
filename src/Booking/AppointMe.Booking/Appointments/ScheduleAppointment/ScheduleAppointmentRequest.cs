@@ -8,21 +8,3 @@ public sealed record ScheduleAppointmentRequest
     public required DateTimeOffset End { get; init; }
     public string? Notes { get; init; }
 }
-
-public static class ScheduleAppointmentRequestExtensions
-{
-    extension(ScheduleAppointmentRequest request)
-    {
-        public ScheduleAppointmentCommand ToCommand()
-        {
-            return new ScheduleAppointmentCommand
-            {
-                ProviderId = request.ProviderId,
-                AttendeeId = request.AttendeeId,
-                Start = request.Start,
-                End = request.End,
-                Notes = request.Notes,
-            };
-        }
-    }
-}

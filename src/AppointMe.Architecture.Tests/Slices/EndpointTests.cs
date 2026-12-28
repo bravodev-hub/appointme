@@ -1,4 +1,6 @@
 using System.Reflection;
+using AppointMe.Shared.Domain.Common;
+using AppointMe.Shared.Domain.Errors;
 using AppointMe.Shared.Endpoints;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -10,6 +12,9 @@ public class EndpointTests
     private static IEnumerable<Type> Endpoints =>
         Solution.ModuleTypes.Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type));
 
+    private static IEnumerable<Type> Requests =>
+        Solution.ModuleTypes.Where(type => type.HasNameEnding("Request") || type.HasNameEnding("RequestExtensions"));
+
     private static IEnumerable<Type> AnonymousEndpoints =>
         Solution
             .Types.Where(type => type.IsClass && typeof(IEndpoint).IsAssignableFrom(type))
@@ -19,6 +24,15 @@ public class EndpointTests
                     nameof(AuthorizationEndpointConventionBuilderExtensions.AllowAnonymous)
                 )
             );
+
+    private static bool ValidatesInput(Type type) =>
+        type.Dependencies.Any(dependency =>
+            dependency.Target.FullName == typeof(ValidationException).FullName
+            || (
+                dependency.Target.Namespace.FullName == typeof(EmailFactory).Namespace
+                && dependency.Target.Name.EndsWith("Factory", StringComparison.Ordinal)
+            )
+        );
 
     [Fact]
     public void should_find_endpoints()
@@ -59,6 +73,32 @@ public class EndpointTests
             .Select(type => type.FullName!);
 
         Rule.HasNoViolations(violations, "A class named …Endpoint is not mapped unless it implements IEndpoint:");
+    }
+
+    [Fact]
+    public void should_live_in_a_slice_named_after_them()
+    {
+        var violations = Endpoints
+            .Where(type => type.HasNameEnding("Endpoint"))
+            .Where(type => !type.Namespace!.EndsWith("." + type.Name[..^"Endpoint".Length], StringComparison.Ordinal))
+            .Select(type => type.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "The folder of a slice is named after its action: `RegisterCustomerEndpoint` is in `RegisterCustomer`:"
+        );
+    }
+
+    [Fact]
+    public void should_leave_validation_to_the_handler()
+    {
+        var violations = Endpoints.Concat(Requests).Where(ValidatesInput).Select(type => type.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "An endpoint copies the values of the request into the command or query. The handler creates the value objects "
+                + "and rejects what is invalid, whoever sends the message:"
+        );
     }
 
     [Fact]

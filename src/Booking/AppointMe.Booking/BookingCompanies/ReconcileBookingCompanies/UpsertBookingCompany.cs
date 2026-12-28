@@ -21,7 +21,7 @@ public static class UpsertBookingCompany
 
             if (bookingCompany is null)
             {
-                await bookingCompanies.AddAsync(BookingCompany.Create(id, name, timeZone), cancellationToken);
+                bookingCompanies.Add(BookingCompany.Create(id, name, timeZone));
             }
             else
             {

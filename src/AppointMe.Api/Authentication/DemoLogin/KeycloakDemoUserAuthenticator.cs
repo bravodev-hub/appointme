@@ -15,7 +15,7 @@ internal sealed partial class KeycloakDemoUserAuthenticator(
     ILogger<KeycloakDemoUserAuthenticator> logger
 ) : IDemoUserAuthenticator
 {
-    public async Task<string?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken)
+    public async Task<string?> Authenticate(string email, string password, CancellationToken cancellationToken)
     {
         var tokenEndpoint = $"{providerOptions.Authority.TrimEnd('/')}/protocol/openid-connect/token";
 

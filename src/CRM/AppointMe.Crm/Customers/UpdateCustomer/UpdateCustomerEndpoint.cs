@@ -17,7 +17,18 @@ internal sealed class UpdateCustomerEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        await bus.InvokeAsync(request.ToCommand(id), cancellationToken);
+        await bus.InvokeAsync(
+            new UpdateCustomerCommand
+            {
+                CustomerId = id,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                DateOfBirth = request.DateOfBirth,
+                Gender = request.Gender,
+                Email = request.Email,
+            },
+            cancellationToken
+        );
         return TypedResults.NoContent();
     }
 }

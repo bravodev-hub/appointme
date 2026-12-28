@@ -1,4 +1,4 @@
-namespace AppointMe.Organizations.UserAccess;
+namespace AppointMe.Organizations.Me.GetCurrentUserAccess;
 
 internal sealed class GetCurrentUserAccessEndpoint : IEndpoint
 {

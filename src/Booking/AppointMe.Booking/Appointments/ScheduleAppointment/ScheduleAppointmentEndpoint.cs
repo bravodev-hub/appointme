@@ -17,7 +17,17 @@ internal sealed class ScheduleAppointmentEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        var result = await bus.InvokeAsync<ScheduleAppointmentResponse>(request.ToCommand(), cancellationToken);
+        var result = await bus.InvokeAsync<ScheduleAppointmentResponse>(
+            new ScheduleAppointmentCommand
+            {
+                ProviderId = request.ProviderId,
+                AttendeeId = request.AttendeeId,
+                Start = request.Start,
+                End = request.End,
+                Notes = request.Notes,
+            },
+            cancellationToken
+        );
         return TypedResults.CreatedAtRoute(
             result,
             nameof(GetAppointmentByIdEndpoint.GetAppointment),

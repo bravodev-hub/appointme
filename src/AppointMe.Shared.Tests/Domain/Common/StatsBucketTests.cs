@@ -29,4 +29,12 @@ public class StatsBucketTests
 
         Assert.Equal($"Unknown bucket '{value}'. Expected 'day', 'week' or 'month'.", error.Message);
     }
+
+    [Theory]
+    [InlineData(StatsBucket.Day, 366)]
+    [InlineData(StatsBucket.Month, 20 * 366)]
+    public void should_allow_a_leap_year_of_days_and_twenty_years_of_months(StatsBucket bucket, int days)
+    {
+        Assert.True(bucket.MaxPeriod >= TimeSpan.FromDays(days));
+    }
 }

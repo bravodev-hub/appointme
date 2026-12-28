@@ -32,5 +32,15 @@ public static class DateTimeOffsetPeriodFactory
 
             return period;
         }
+
+        public static DateTimeOffsetPeriod? CreateOrNull(DateTimeOffset? start, DateTimeOffset? end, TimeSpan maxLength)
+        {
+            return (start, end) switch
+            {
+                (null, null) => null,
+                ({ } from, { } to) => Create(from, to, maxLength),
+                _ => throw new ValidationException("Start and end must be provided together."),
+            };
+        }
     }
 }

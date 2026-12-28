@@ -26,7 +26,7 @@ public sealed class ServiceProviderSynchronizer(BookingDbContext dbContext)
         await (
             ServiceProviderChange.Decide(existing, snapshot) switch
             {
-                ProviderCreation creation => CreateServiceProvider(creation.Snapshot, cancellationToken),
+                ProviderCreation creation => CreateServiceProvider(creation.Snapshot),
                 ProviderUpdate update => UpdateServiceProvider(update.Existing, update.Snapshot),
                 ProviderDeletion deletion => DeleteServiceProvider(deletion.Existing),
                 NoProviderChange => Task.CompletedTask,
@@ -51,13 +51,14 @@ public sealed class ServiceProviderSynchronizer(BookingDbContext dbContext)
         return Task.CompletedTask;
     }
 
-    private async Task CreateServiceProvider(EmployeeSnapshot snapshot, CancellationToken cancellationToken)
+    private Task CreateServiceProvider(EmployeeSnapshot snapshot)
     {
         var serviceProvider = ServiceProvider.Create(
             id: new ServiceProviderId(snapshot.EmployeeId),
             companyId: snapshot.CompanyId,
             name: PersonName.Create(snapshot.FirstName, snapshot.LastName)
         );
-        await dbContext.ServiceProviders.AddAsync(serviceProvider, cancellationToken);
+        dbContext.ServiceProviders.Add(serviceProvider);
+        return Task.CompletedTask;
     }
 }

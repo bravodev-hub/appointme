@@ -12,7 +12,7 @@ public sealed class RolePermissionOverridesCache(OrganizationsDbContext dbContex
         LocalCacheExpiration = TimeSpan.FromMinutes(5),
     };
 
-    public ValueTask<IReadOnlyList<RolePermissionOverride>> GetAsync(
+    public ValueTask<IReadOnlyList<RolePermissionOverride>> Get(
         CompanyId companyId,
         CancellationToken cancellationToken
     )
@@ -32,7 +32,7 @@ public sealed class RolePermissionOverridesCache(OrganizationsDbContext dbContex
         );
     }
 
-    public ValueTask InvalidateAsync(CompanyId companyId, CancellationToken cancellationToken = default)
+    public ValueTask Invalidate(CompanyId companyId, CancellationToken cancellationToken = default)
     {
         return cache.RemoveAsync(KeyFor(companyId), cancellationToken);
     }

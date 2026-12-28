@@ -16,9 +16,3 @@ public sealed record TeamMemberDto
     public bool IsPrimaryOwner { get; init; }
     public IReadOnlyList<Role> LockedRoles { get; init; } = [];
 }
-
-public enum TeamMemberType
-{
-    Employee,
-    Invitation,
-}

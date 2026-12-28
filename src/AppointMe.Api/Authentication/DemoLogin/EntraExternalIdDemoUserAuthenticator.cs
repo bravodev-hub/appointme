@@ -28,14 +28,14 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
-    public async Task<string?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken)
+    public async Task<string?> Authenticate(string email, string password, CancellationToken cancellationToken)
     {
         var entra = options.Value;
         var clientId = entra.ClientId;
         var baseUrl = BuildNativeAuthBaseUrl(entra.Authority);
 
         // 1) initiate — start the sign-in flow for the username.
-        var initiate = await PostFormAsync<NativeAuthResponse>(
+        var initiate = await PostForm<NativeAuthResponse>(
             baseUrl + "initiate",
             new Dictionary<string, string>
             {
@@ -51,7 +51,7 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
         }
 
         // 2) challenge — Entra selects the authentication method; we require "password".
-        var challenge = await PostFormAsync<NativeAuthResponse>(
+        var challenge = await PostForm<NativeAuthResponse>(
             baseUrl + "challenge",
             new Dictionary<string, string>
             {
@@ -73,7 +73,7 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
         }
 
         // 3) token — submit the password and obtain the tokens.
-        var token = await PostFormAsync<TokenResponse>(
+        var token = await PostForm<TokenResponse>(
             baseUrl + "token",
             new Dictionary<string, string>
             {
@@ -89,7 +89,7 @@ internal sealed partial class EntraExternalIdDemoUserAuthenticator(
         return token?.IdToken;
     }
 
-    private async Task<TResponse?> PostFormAsync<TResponse>(
+    private async Task<TResponse?> PostForm<TResponse>(
         string url,
         Dictionary<string, string> form,
         CancellationToken cancellationToken

@@ -18,10 +18,14 @@ public sealed class GetDashboardStatsQueryHandler(
     {
         principal.Require(AppointmentPermissions.ViewStatistics);
 
+        var bucket = StatsBucket.Parse(query.Bucket);
+        var period = DateTimeOffsetPeriod.Create(query.From, query.To, bucket.MaxPeriod);
+        var comparePeriod = DateTimeOffsetPeriod.CreateOrNull(query.CompareFrom, query.CompareTo, bucket.MaxPeriod);
         var timeZone = TimeZoneInfo.Create(query.TimeZone);
-        var rows = await repository.GetAppointmentRows(query.Period, companyId, cancellationToken);
-        var compareRows = query.ComparePeriod is not null
-            ? await repository.GetAppointmentRows(query.ComparePeriod, companyId, cancellationToken)
+
+        var rows = await repository.GetAppointmentRows(period, companyId, cancellationToken);
+        var compareRows = comparePeriod is not null
+            ? await repository.GetAppointmentRows(comparePeriod, companyId, cancellationToken)
             : null;
         var providers = await providersRepository.GetAll(companyId, cancellationToken);
 
@@ -29,9 +33,9 @@ public sealed class GetDashboardStatsQueryHandler(
             rows,
             compareRows,
             providers,
-            query.Period,
-            query.ComparePeriod,
-            query.Bucket,
+            period,
+            comparePeriod,
+            bucket,
             timeZone
         );
     }

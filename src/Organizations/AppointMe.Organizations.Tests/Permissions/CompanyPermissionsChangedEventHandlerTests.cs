@@ -1,5 +1,5 @@
 using AppointMe.Organizations.Contracts.Settings.Permissions.Events;
-using AppointMe.Organizations.Settings.Permissions.Infrastructure;
+using AppointMe.Organizations.Settings.Permissions.ClearPermissionsCache;
 using Wolverine;
 
 namespace AppointMe.Organizations.Tests.Permissions;

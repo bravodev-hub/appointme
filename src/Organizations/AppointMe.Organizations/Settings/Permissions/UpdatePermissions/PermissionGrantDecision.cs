@@ -1,13 +1,5 @@
 namespace AppointMe.Organizations.Settings.Permissions.UpdatePermissions;
 
-public enum PermissionGrantAction
-{
-    NoOp,
-    Add,
-    Update,
-    Remove,
-}
-
 public static class PermissionGrantDecision
 {
     public static PermissionGrantAction Decide(bool requestedGrant, bool defaultGranted, bool? existingGrant)

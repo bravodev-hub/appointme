@@ -62,7 +62,7 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
             canManageSystemRoles: principal.HasPermission(EmployeePermissions.ManageOwners)
         );
 
-        await dbContext.Invitations.AddAsync(invitation, cancellationToken);
+        dbContext.Invitations.Add(invitation);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new InviteEmployeeResponse { Id = invitation.Id.Value };

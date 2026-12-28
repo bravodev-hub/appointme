@@ -25,7 +25,7 @@ public sealed class MemberPrincipalFactory(
             throw new AccessDeniedException("You don't have access to this company.");
         }
 
-        var permissionOverrides = await permissionOverridesCache.GetAsync(companyId, cancellationToken);
+        var permissionOverrides = await permissionOverridesCache.Get(companyId, cancellationToken);
 
         var userRoles = roles.ToHashSet();
         return new MemberPrincipal(

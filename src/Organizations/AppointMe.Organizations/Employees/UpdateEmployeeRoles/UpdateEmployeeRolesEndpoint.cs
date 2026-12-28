@@ -16,6 +16,9 @@ internal sealed class UpdateEmployeeRolesEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        await bus.InvokeAsync(new UpdateEmployeeRolesCommand { Id = id, Roles = request.Roles }, cancellationToken);
+        await bus.InvokeAsync(
+            new UpdateEmployeeRolesCommand { EmployeeId = id, Roles = request.Roles },
+            cancellationToken
+        );
     }
 }

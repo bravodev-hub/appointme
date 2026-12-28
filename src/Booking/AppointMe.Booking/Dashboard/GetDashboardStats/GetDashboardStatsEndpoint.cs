@@ -13,6 +13,17 @@ internal sealed class GetDashboardStatsEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<GetDashboardStatsResponse>(request.ToQuery(), cancellationToken);
+        return await bus.InvokeAsync<GetDashboardStatsResponse>(
+            new GetDashboardStatsQuery
+            {
+                From = request.From,
+                To = request.To,
+                CompareFrom = request.CompareFrom,
+                CompareTo = request.CompareTo,
+                Bucket = request.Bucket,
+                TimeZone = request.TimeZone,
+            },
+            cancellationToken
+        );
     }
 }

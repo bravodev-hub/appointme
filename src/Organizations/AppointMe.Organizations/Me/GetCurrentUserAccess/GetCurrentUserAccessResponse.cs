@@ -1,4 +1,4 @@
-namespace AppointMe.Organizations.UserAccess;
+namespace AppointMe.Organizations.Me.GetCurrentUserAccess;
 
 public sealed record GetCurrentUserAccessResponse
 {

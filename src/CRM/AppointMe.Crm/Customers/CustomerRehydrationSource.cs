@@ -7,7 +7,7 @@ namespace AppointMe.Crm.Customers;
 
 internal sealed class CustomerRehydrationSource(CrmDbContext dbContext) : ICustomerRehydrationSource
 {
-    public async Task<PagedResult<CustomerSnapshot>> GetByCompanyAsync(
+    public async Task<PagedResult<CustomerSnapshot>> GetByCompany(
         Guid companyId,
         PaginationFilter pagination,
         CancellationToken cancellationToken

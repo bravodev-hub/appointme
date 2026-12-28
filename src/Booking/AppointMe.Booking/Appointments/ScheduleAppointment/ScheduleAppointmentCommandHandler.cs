@@ -46,7 +46,7 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
             scheduledAt: timeProvider.GetUtcNow()
         );
 
-        await dbContext.Appointments.AddAsync(appointment, cancellationToken);
+        dbContext.Appointments.Add(appointment);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new ScheduleAppointmentResponse { Id = appointment.Id.Value };

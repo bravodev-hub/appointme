@@ -8,21 +8,3 @@ public sealed record RegisterCustomerRequest
     public string? Gender { get; init; }
     public string? Email { get; init; }
 }
-
-public static class RegisterCustomerRequestExtensions
-{
-    extension(RegisterCustomerRequest request)
-    {
-        public RegisterCustomerCommand ToCommand()
-        {
-            return new RegisterCustomerCommand
-            {
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                DateOfBirth = request.DateOfBirth,
-                Gender = request.Gender,
-                Email = request.Email,
-            };
-        }
-    }
-}

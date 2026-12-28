@@ -1,6 +1,6 @@
 using AppointMe.Organizations.Contracts.Settings.Permissions.Events;
 
-namespace AppointMe.Organizations.Settings.Permissions.Infrastructure;
+namespace AppointMe.Organizations.Settings.Permissions.ClearPermissionsCache;
 
 public sealed class CompanyPermissionsChangedEventHandler(IMessageBus bus)
 {

@@ -9,6 +9,6 @@ internal sealed class DeleteEmployeeEndpoint : IEndpoint
 
     private static async Task DeleteEmployee(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
-        await bus.InvokeAsync(new DeleteEmployeeCommand { Id = id }, cancellationToken);
+        await bus.InvokeAsync(new DeleteEmployeeCommand { EmployeeId = id }, cancellationToken);
     }
 }

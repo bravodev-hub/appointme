@@ -22,7 +22,7 @@ public sealed partial class ReconcileAttendeesCommandHandler(
             await ReconcileAttendee(snapshot, companyId, cancellationToken);
         }
 
-        LogReconciliationFinished(companyId);
+        LogReconciliationFinished(companyId.Value);
     }
 
     private async IAsyncEnumerable<CustomerSnapshot> GetCustomerSnapshots(
@@ -35,7 +35,7 @@ public sealed partial class ReconcileAttendeesCommandHandler(
 
         while (hasMore)
         {
-            var page = await source.GetByCompanyAsync(
+            var page = await source.GetByCompany(
                 companyId.Value,
                 new PaginationFilter(limit: PageSize, page: pageNumber),
                 cancellationToken
@@ -64,15 +64,15 @@ public sealed partial class ReconcileAttendeesCommandHandler(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            LogAttendeeReconciliationFailed(exception, snapshot.CustomerId, companyId);
+            LogAttendeeReconciliationFailed(exception, snapshot.CustomerId, companyId.Value);
 
             dbContext.ChangeTracker.Clear();
         }
     }
 
     [LoggerMessage(LogLevel.Information, "Finished attendee reconciliation for company {CompanyId}.")]
-    private partial void LogReconciliationFinished(CompanyId companyId);
+    private partial void LogReconciliationFinished(Guid companyId);
 
     [LoggerMessage(LogLevel.Error, "Failed to reconcile attendee {CustomerId} in company {CompanyId}.")]
-    private partial void LogAttendeeReconciliationFailed(Exception exception, Guid customerId, CompanyId companyId);
+    private partial void LogAttendeeReconciliationFailed(Exception exception, Guid customerId, Guid companyId);
 }

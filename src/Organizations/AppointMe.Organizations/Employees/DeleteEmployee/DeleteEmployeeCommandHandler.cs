@@ -17,7 +17,11 @@ public sealed class DeleteEmployeeCommandHandler(OrganizationsDbContext dbContex
     {
         principal.Require(EmployeePermissions.Remove);
 
-        var employee = await dbContext.Employees.LoadAsync(new EmployeeId(command.Id), companyId, cancellationToken);
+        var employee = await dbContext.Employees.LoadAsync(
+            new EmployeeId(command.EmployeeId),
+            companyId,
+            cancellationToken
+        );
         if (identity is UserIdentity currentUser && employee.UserId == currentUser.Id)
         {
             throw new ValidationException("You cannot remove yourself from the company.");

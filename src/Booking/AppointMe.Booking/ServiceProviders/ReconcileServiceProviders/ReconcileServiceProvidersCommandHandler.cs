@@ -35,12 +35,12 @@ public sealed partial class ReconcileServiceProvidersCommandHandler(
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                LogProviderReconciliationFailed(exception, existing?.Id.Value ?? snapshot?.EmployeeId, companyId);
+                LogProviderReconciliationFailed(exception, existing?.Id.Value ?? snapshot?.EmployeeId, companyId.Value);
                 dbContext.ChangeTracker.Clear();
             }
         }
     }
 
     [LoggerMessage(LogLevel.Error, "Failed to reconcile service provider {ProviderId} in company {CompanyId}.")]
-    private partial void LogProviderReconciliationFailed(Exception exception, Guid? providerId, CompanyId companyId);
+    private partial void LogProviderReconciliationFailed(Exception exception, Guid? providerId, Guid companyId);
 }

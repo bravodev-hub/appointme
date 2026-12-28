@@ -74,6 +74,36 @@ public class DateTimeOffsetPeriodTests
     }
 
     [Fact]
+    public void should_have_no_period_when_neither_endpoint_is_provided()
+    {
+        Assert.Null(DateTimeOffsetPeriod.CreateOrNull(null, null, maxLength: TimeSpan.FromDays(1)));
+    }
+
+    [Fact]
+    public void should_create_period_when_both_endpoints_are_provided()
+    {
+        var period = DateTimeOffsetPeriod.CreateOrNull(Start, End, maxLength: TimeSpan.FromDays(1));
+
+        Assert.Equal(new DateTimeOffsetPeriod(Start, End), period);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void should_throw_validation_exception_when_only_one_endpoint_is_provided(bool hasStart)
+    {
+        var error = Assert.Throws<ValidationException>(() =>
+            DateTimeOffsetPeriod.CreateOrNull(
+                hasStart ? Start : null,
+                hasStart ? null : End,
+                maxLength: TimeSpan.FromDays(1)
+            )
+        );
+
+        Assert.Equal("Start and end must be provided together.", error.Message);
+    }
+
+    [Fact]
     public void should_validate_offset_before_chronology_when_both_invariants_are_violated()
     {
         var localEnd = new DateTimeOffset(2026, 4, 26, 9, 0, 0, TimeSpan.FromHours(2));

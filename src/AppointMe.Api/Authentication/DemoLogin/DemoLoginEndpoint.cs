@@ -59,7 +59,7 @@ internal sealed partial class DemoLoginEndpoint : IEndpoint
             return TypedResults.Redirect(frontendOptions.Value.BaseUrl.ToString());
         }
 
-        var idToken = await authenticator.AuthenticateAsync(demoUser.Email, demoUser.Password, cancellationToken);
+        var idToken = await authenticator.Authenticate(demoUser.Email, demoUser.Password, cancellationToken);
         if (idToken is null)
         {
             LogAuthenticationFailed(logger, demoUser.Email);

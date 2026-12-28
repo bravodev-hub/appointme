@@ -1,4 +1,6 @@
-namespace AppointMe.Organizations.Settings.Permissions.Infrastructure;
+using AppointMe.Organizations.Settings.Permissions.Infrastructure;
+
+namespace AppointMe.Organizations.Settings.Permissions.ClearPermissionsCache;
 
 public sealed class ClearPermissionsCacheCommandHandler(RolePermissionOverridesCache cache)
 {
@@ -8,6 +10,6 @@ public sealed class ClearPermissionsCacheCommandHandler(RolePermissionOverridesC
         CancellationToken cancellationToken
     )
     {
-        return cache.InvalidateAsync(companyId, cancellationToken);
+        return cache.Invalidate(companyId, cancellationToken);
     }
 }

@@ -8,8 +8,8 @@ public sealed class GetPermissionsQueryHandler(PermissionRegistry registry, Orga
 {
     public async Task<GetPermissionsResponse> HandleAsync(
         GetPermissionsQuery query,
-        Principal principal,
         CompanyId companyId,
+        Principal principal,
         CancellationToken cancellationToken
     )
     {

@@ -235,8 +235,9 @@ Customers/
 ```
 
 Slice rules:
-- Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`.
-- Requests, commands, queries, responses and DTOs are sealed records with `required … { get; init; }` properties, not positional parameters, so every value is named where it is set. An optional property leaves out `required`. Collections in them are `IReadOnlyList` or `IReadOnlyDictionary`.
+- Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`. Its parameters are the message, `CompanyId`, `Principal`, `Identity` and `CancellationToken`, in this order, without those it doesn't need.
+- An endpoint creates its command or query itself and only copies the values of the request into it. The handler creates the value objects and rejects what is invalid, so the rules hold whoever sends the message.
+- Requests, commands, queries, responses and DTOs are sealed records with `required … { get; init; }` properties, not positional parameters, so every value is named where it is set. An optional property leaves out `required`. Collections in them are `IReadOnlyList` or `IReadOnlyDictionary`. An id in a command or query is named after what it identifies: `EmployeeId`, not `Id`.
 - Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
 - A public method of a Dapper repository ends with `CompanyId companyId, CancellationToken cancellationToken`. EF Core reads are scoped by the `DbContext` query filter, which every entity with a `CompanyId` must have; hand-written SQL has no such net, so the signature is the guard. The test checks the signature only: the `WHERE [CompanyId] = @CompanyId` is still yours to write.
 - Events (domain and integration) are sealed positional records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`). An aggregate raises them with `Raise`. A handler does not return an event: only a raised event is sent as the system.
@@ -246,6 +247,7 @@ Slice rules:
 - Domain operations on aggregates are expressed as extension methods co-located with the slice (`extension(Aggregate)` for factories, `extension(Aggregate instance)` for mutators) — see `RegisterCustomer.cs`, `UpdateCustomer.cs`, `DeleteCustomer.cs`.
 - Use CRUD-style verbs (`Create`, `Update`, `Delete`) for projection/synchronization slices, and domain-specific verbs (`Register`, `Schedule`, `Cancel`) for slices that own business intent on the source aggregate.
 - Shared infrastructure (EF type configurations, Dapper queries reused across slices, ID types, the aggregate itself) lives alongside the slices in the parent feature folder, not inside any one slice.
+- Endpoints, job registrars and the `…Queries` classes that extend a `DbSet` are `internal`: only their module uses them.
 
 **Endpoint Convention**: Implement `IEndpoint` interface. Endpoints are auto-discovered via Scrutor.
 
@@ -274,7 +276,7 @@ Next to it, the module declares `[assembly: WolverineModule]`. Without it, Wolve
 **What can go on the queue**: The queue keeps the company of a message, but not its user. So only a message sent as the system can go there. A user's command is refused with an exception where it is sent, whether an endpoint publishes it or a handler returns it. Run it with `bus.InvokeAsync(command)`, or let the aggregate raise an event.
 
 **CQRS Pattern**:
-- Writes use Entity Framework Core
+- Writes use Entity Framework Core. An entity comes with its id, so it is added with `Add`, not `AddAsync`
 - Reads use Dapper with `IDbConnectionFactory` where hand-written SQL earns its place (paging, search, unions, reporting); a simple read may use EF Core directly
 
 **Authentication**: Hybrid auth scheme (JWT Bearer for API calls, Cookies for browser flows) with Keycloak.
@@ -319,9 +321,13 @@ The same rule applies inside event handlers that build projections from cross-mo
 
 **Sealed types**: A class or record is `sealed` until another type inherits from it. Test classes are the exception.
 
+**One type per file**: A file holds one type and has its name. Its extensions and its factory, private helpers, and the cases of a union stay in the same file.
+
+**Log messages**: A `[LoggerMessage]` method takes the `Guid` of an id (`companyId.Value`). The id itself is logged as `CompanyId { Value = … }`.
+
 ### Naming Conventions
 
-**Async suffix**: In async-only APIs, asynchronous behavior is implicit; the `Async` suffix is used only to disambiguate from synchronous alternatives. Handler methods are the exception: Wolverine's `HandleAsync` / `Handle` pair is exactly that disambiguation.
+**Async suffix**: In async-only APIs, asynchronous behavior is implicit; the `Async` suffix is used only to disambiguate from synchronous alternatives: `CustomersRepository.GetRegistrationDates`, not `GetRegistrationDatesAsync`. Such an alternative exists for the names that Wolverine uses (`HandleAsync` / `Handle` of a handler, `LoadAsync` / `Load` of a middleware) and for an extension of a library type that has both versions of its methods (`LoadAsync` on an `IQueryable`, next to EF Core's `Load`). `IDbConnectionFactory.OpenConnectionAsync` keeps the suffix too, because it stands for ADO.NET's `OpenAsync`, next to `Open`. A name that a library expects, such as `InvokeAsync` of a middleware, stays as it is.
 
 **Lambda parameters**: Use full, descriptive names — not one- or two-letter abbreviations. Prefer `appointment => appointment.Id` over `a => a.Id`, `customer => customer.Name` over `c => c.Name`. Applies especially to EF `IEntityTypeConfiguration`, LINQ chains, and converter lambdas. Exceptions: single-char names are fine when the lambda is purely structural and the identifier carries no domain meaning (e.g. `x => x` in a trivial selector), but default to the full name.
 

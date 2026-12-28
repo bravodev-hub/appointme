@@ -22,7 +22,7 @@ public sealed class RegisterCustomerCommandHandler(CrmDbContext dbContext, TimeP
             registrationDate: timeProvider.GetUtcNow()
         );
 
-        await dbContext.Customers.AddAsync(customer, cancellationToken);
+        dbContext.Customers.Add(customer);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new RegisterCustomerResponse { Id = customer.Id.Value };

@@ -15,7 +15,7 @@ public sealed class ResendInvitationCommandHandler(OrganizationsDbContext dbCont
         principal.Require(InvitationPermissions.Resend);
 
         var invitation = await dbContext.Invitations.LoadAsync(
-            new EmployeeInvitationId(command.Id),
+            new EmployeeInvitationId(command.InvitationId),
             companyId,
             cancellationToken
         );

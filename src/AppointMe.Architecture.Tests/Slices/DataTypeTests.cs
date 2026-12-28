@@ -7,7 +7,8 @@ namespace AppointMe.Architecture.Tests.Slices;
 /// <summary>What goes into a slice and comes out of it.</summary>
 public class DataTypeTests
 {
-    private static readonly string[] Suffixes = ["Request", "Command", "Query", "Response", "Dto"];
+    private static readonly string[] Messages = ["Command", "Query"];
+    private static readonly string[] Suffixes = [.. Messages, "Request", "Response", "Dto"];
     private static readonly Type[] ReadOnlyCollections = [typeof(IReadOnlyList<>), typeof(IReadOnlyDictionary<,>)];
 
     private static IEnumerable<Type> DataTypes =>
@@ -72,6 +73,16 @@ public class DataTypeTests
             violations,
             "A property of a request, command, query, response or DTO is `init`, not `set`:"
         );
+    }
+
+    [Fact]
+    public void should_name_an_id_after_what_it_identifies()
+    {
+        var violations = Properties
+            .Where(property => property.Name == "Id" && Messages.Any(property.DeclaringType!.HasNameEnding))
+            .Select(property => $"{property.DeclaringType!.FullName}.{property.Name}");
+
+        Rule.HasNoViolations(violations, "An id in a command or query is named in full, `EmployeeId` and not `Id`:");
     }
 
     [Fact]

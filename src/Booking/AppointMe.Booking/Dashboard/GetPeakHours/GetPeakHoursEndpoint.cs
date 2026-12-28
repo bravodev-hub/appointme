@@ -13,6 +13,14 @@ internal sealed class GetPeakHoursEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<GetPeakHoursResponse>(request.ToQuery(), cancellationToken);
+        return await bus.InvokeAsync<GetPeakHoursResponse>(
+            new GetPeakHoursQuery
+            {
+                From = request.From,
+                To = request.To,
+                TimeZone = request.TimeZone,
+            },
+            cancellationToken
+        );
     }
 }

@@ -13,18 +13,22 @@ public sealed class GetNewCustomerStatsQueryHandler(CustomersRepository reposito
     {
         principal.Require(CustomerPermissions.ViewStatistics);
 
+        var bucket = StatsBucket.Parse(query.Bucket);
+        var period = DateTimeOffsetPeriod.Create(query.From, query.To, bucket.MaxPeriod);
+        var comparePeriod = DateTimeOffsetPeriod.CreateOrNull(query.CompareFrom, query.CompareTo, bucket.MaxPeriod);
         var timeZone = TimeZoneInfo.Create(query.TimeZone);
-        var registrations = await repository.GetRegistrationDates(query.Period, companyId, cancellationToken);
-        var compareRegistrations = query.ComparePeriod is not null
-            ? await repository.GetRegistrationDates(query.ComparePeriod, companyId, cancellationToken)
+
+        var registrations = await repository.GetRegistrationDates(period, companyId, cancellationToken);
+        var compareRegistrations = comparePeriod is not null
+            ? await repository.GetRegistrationDates(comparePeriod, companyId, cancellationToken)
             : null;
 
         return NewCustomerStatsCalculator.Calculate(
             registrations,
             compareRegistrations,
-            query.Period,
-            query.ComparePeriod,
-            query.Bucket,
+            period,
+            comparePeriod,
+            bucket,
             timeZone
         );
     }

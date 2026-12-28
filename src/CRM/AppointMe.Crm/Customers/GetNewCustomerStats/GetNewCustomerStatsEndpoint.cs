@@ -13,6 +13,17 @@ internal sealed class GetNewCustomerStatsEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<GetNewCustomerStatsResponse>(request.ToQuery(), cancellationToken);
+        return await bus.InvokeAsync<GetNewCustomerStatsResponse>(
+            new GetNewCustomerStatsQuery
+            {
+                From = request.From,
+                To = request.To,
+                CompareFrom = request.CompareFrom,
+                CompareTo = request.CompareTo,
+                Bucket = request.Bucket,
+                TimeZone = request.TimeZone,
+            },
+            cancellationToken
+        );
     }
 }

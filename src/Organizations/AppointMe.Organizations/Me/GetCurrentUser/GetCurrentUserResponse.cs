@@ -1,4 +1,4 @@
-namespace AppointMe.Organizations.Me;
+namespace AppointMe.Organizations.Me.GetCurrentUser;
 
 public sealed record GetCurrentUserResponse
 {
@@ -11,11 +11,4 @@ public sealed record GetCurrentUserResponse
     public IReadOnlyList<CompanyMembership>? Companies { get; init; }
     public bool HasMembership { get; init; }
     public bool IsSuperAdmin { get; init; }
-}
-
-public sealed record CompanyMembership
-{
-    public required Guid CompanyId { get; init; }
-    public required string CompanyName { get; init; }
-    public required string TimeZone { get; init; }
 }

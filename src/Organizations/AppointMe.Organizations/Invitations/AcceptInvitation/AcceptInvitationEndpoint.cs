@@ -13,6 +13,6 @@ internal sealed class AcceptInvitationEndpoint : IEndpoint
 
     private static async Task AcceptInvitation(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
-        await bus.InvokeAsync(new AcceptInvitationCommand { Id = id }, cancellationToken);
+        await bus.InvokeAsync(new AcceptInvitationCommand { InvitationId = id }, cancellationToken);
     }
 }

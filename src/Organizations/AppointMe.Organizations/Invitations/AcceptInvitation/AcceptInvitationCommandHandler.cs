@@ -19,7 +19,7 @@ public sealed class AcceptInvitationCommandHandler(OrganizationsDbContext dbCont
         }
 
         var invitation = await dbContext.Invitations.LoadForRecipientAsync(
-            new EmployeeInvitationId(command.Id),
+            new EmployeeInvitationId(command.InvitationId),
             currentUser.Email,
             cancellationToken
         );
@@ -37,7 +37,7 @@ public sealed class AcceptInvitationCommandHandler(OrganizationsDbContext dbCont
             registrationDate: now
         );
 
-        await dbContext.Employees.AddAsync(employee, cancellationToken);
+        dbContext.Employees.Add(employee);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

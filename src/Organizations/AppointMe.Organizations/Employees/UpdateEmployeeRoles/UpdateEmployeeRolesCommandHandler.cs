@@ -17,7 +17,11 @@ public sealed class UpdateEmployeeRolesCommandHandler(OrganizationsDbContext dbC
     {
         principal.Require(EmployeePermissions.UpdateRoles);
 
-        var employee = await dbContext.Employees.LoadAsync(new EmployeeId(command.Id), companyId, cancellationToken);
+        var employee = await dbContext.Employees.LoadAsync(
+            new EmployeeId(command.EmployeeId),
+            companyId,
+            cancellationToken
+        );
         var company = await dbContext.Companies.LoadAsync(companyId, cancellationToken);
 
         employee.UpdateRoles(

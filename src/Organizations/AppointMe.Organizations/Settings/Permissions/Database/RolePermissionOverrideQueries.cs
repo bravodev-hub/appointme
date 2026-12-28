@@ -1,6 +1,6 @@
 namespace AppointMe.Organizations.Settings.Permissions.Database;
 
-public static class RolePermissionOverrideQueries
+internal static class RolePermissionOverrideQueries
 {
     extension(IQueryable<RolePermissionOverride> overrides)
     {

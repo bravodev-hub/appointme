@@ -51,7 +51,7 @@ public class DemoLoginEndpointTests
     {
         public bool WasAsked { get; private set; }
 
-        public Task<string?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken)
+        public Task<string?> Authenticate(string email, string password, CancellationToken cancellationToken)
         {
             WasAsked = true;
             return Task.FromResult<string?>(null);

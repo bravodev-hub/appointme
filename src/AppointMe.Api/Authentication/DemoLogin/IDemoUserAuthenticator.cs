@@ -7,5 +7,5 @@ namespace AppointMe.Api.Authentication.DemoLogin;
 /// </summary>
 internal interface IDemoUserAuthenticator
 {
-    Task<string?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken);
+    Task<string?> Authenticate(string email, string password, CancellationToken cancellationToken);
 }

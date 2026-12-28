@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace AppointMe.Booking.Appointments.TopUpDemoAppointments;
 
-public sealed class TopUpDemoAppointmentsJobRegistrar(IConfiguration configuration) : IRecurringJobRegistrar
+internal sealed class TopUpDemoAppointmentsJobRegistrar(IConfiguration configuration) : IRecurringJobRegistrar
 {
     private const string JobId = "booking:top-up-demo-appointments";
     private const string CronExpression = "0 3 * * *"; // daily at 03:00 UTC

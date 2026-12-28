@@ -24,10 +24,10 @@ public sealed class OnboardingCommandHandler(OrganizationsDbContext dbContext, T
             registrationDate: timeProvider.GetUtcNow()
         );
 
-        await dbContext.Companies.AddAsync(company, cancellationToken);
+        dbContext.Companies.Add(company);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        await dbContext.Employees.AddAsync(owner, cancellationToken);
+        dbContext.Employees.Add(owner);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         company.AssignPrimaryOwner(owner.Id);

@@ -103,7 +103,7 @@ public sealed class DeleteEmployeeCommandHandler(OrganizationsDbContext dbContex
     {
         principal.Require(EmployeePermissions.Remove);
 
-        var employee = await dbContext.Employees.LoadAsync(new EmployeeId(command.Id), companyId, cancellationToken);
+        var employee = await dbContext.Employees.LoadAsync(new EmployeeId(command.EmployeeId), companyId, cancellationToken);
         if (identity is UserIdentity currentUser && employee.UserId == currentUser.Id)
         {
             throw new ValidationException("You cannot remove yourself from the company.");
@@ -242,7 +242,7 @@ public class MemberPrincipalFactory(
             throw new AccessDeniedException("User is not authorized to access requested company.");
         }
 
-        var permissionOverrides = await permissionOverridesCache.GetAsync(companyId, cancellationToken);
+        var permissionOverrides = await permissionOverridesCache.Get(companyId, cancellationToken);
 
         var userRoles = roles.ToHashSet();
         return new MemberPrincipal(

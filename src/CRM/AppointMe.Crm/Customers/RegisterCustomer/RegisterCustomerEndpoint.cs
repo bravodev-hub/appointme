@@ -17,7 +17,17 @@ internal sealed class RegisterCustomerEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        var result = await bus.InvokeAsync<RegisterCustomerResponse>(request.ToCommand(), cancellationToken);
+        var result = await bus.InvokeAsync<RegisterCustomerResponse>(
+            new RegisterCustomerCommand
+            {
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                DateOfBirth = request.DateOfBirth,
+                Gender = request.Gender,
+                Email = request.Email,
+            },
+            cancellationToken
+        );
         return TypedResults.CreatedAtRoute(result, nameof(GetCustomerByIdEndpoint.GetCustomer), new { id = result.Id });
     }
 }

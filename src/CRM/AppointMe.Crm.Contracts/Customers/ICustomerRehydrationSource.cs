@@ -4,7 +4,7 @@ namespace AppointMe.Crm.Contracts.Customers;
 
 public interface ICustomerRehydrationSource
 {
-    Task<PagedResult<CustomerSnapshot>> GetByCompanyAsync(
+    Task<PagedResult<CustomerSnapshot>> GetByCompany(
         Guid companyId,
         PaginationFilter pagination,
         CancellationToken cancellationToken

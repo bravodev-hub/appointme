@@ -3,7 +3,7 @@ using AppointMe.Organizations.Employees.Database;
 using AppointMe.Organizations.Invitations;
 using AppointMe.Organizations.Invitations.Database;
 
-namespace AppointMe.Organizations.Me;
+namespace AppointMe.Organizations.Me.GetCurrentUser;
 
 public sealed class GetCurrentUserQueryHandler(OrganizationsDbContext dbContext, SuperAdminRegistry superAdmins)
 {

@@ -40,7 +40,7 @@ public class MessagingTests
     private static bool RunsWithoutUser(Type type) =>
         type.HasNameEnding("Job")
         || type.IsAssignableTo(typeof(IHostedService))
-        || type == typeof(HostBuilderExtensions)
+        || type == typeof(WolverineHostBuilderExtensions)
         || ReceivesOnlyEvents(type);
 
     /// <summary>A user can send the command that reaches a handler or starts a saga, but not an event.</summary>
@@ -97,7 +97,7 @@ public class MessagingTests
     [Fact]
     public void should_register_every_handler_policy_and_envelope_rule()
     {
-        var registered = typeof(HostBuilderExtensions)
+        var registered = typeof(WolverineHostBuilderExtensions)
             .Dependencies.Select(dependency => dependency.Target.FullName)
             .ToHashSet();
 

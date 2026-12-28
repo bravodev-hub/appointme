@@ -30,7 +30,7 @@ public static class UpsertAttendee
                     email: email
                 );
 
-                await attendees.AddAsync(attendee, cancellationToken);
+                attendees.Add(attendee);
             }
             else
             {
