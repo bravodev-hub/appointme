@@ -71,7 +71,7 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                 gender: data.gender ?? null,
             },
         });
-        toast.add({ type: 'success', title: `${customer?.fullName} has been updated.` });
+        toast.add({ type: 'success', title: 'Customer updated successfully' });
         resolve();
     };
 

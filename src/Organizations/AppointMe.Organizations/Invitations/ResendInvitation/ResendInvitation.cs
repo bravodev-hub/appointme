@@ -16,11 +16,6 @@ public static class ResendInvitation
                 throw new ValidationException("Invitation is not pending.");
             }
 
-            if (invitation.ExpiresAt < now)
-            {
-                throw new ValidationException("Invitation has expired.");
-            }
-
             if (now - invitation.LastSentAt < Cooldown)
             {
                 throw new ValidationException(
@@ -30,6 +25,7 @@ public static class ResendInvitation
             }
 
             invitation.LastSentAt = now;
+            invitation.ExpiresAt = now + EmployeeInvitation.ValidFor;
             invitation.Raise(
                 new EmployeeInvitationResent(invitation.Id.Value, invitation.CompanyId.Value, invitation.Email.Value)
             );

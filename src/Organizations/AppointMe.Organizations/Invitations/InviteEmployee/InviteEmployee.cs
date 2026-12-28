@@ -42,7 +42,7 @@ public static class InviteEmployee
                 Email = email,
                 Roles = distinctRoles,
                 Status = InvitationStatus.Pending,
-                ExpiresAt = now.AddDays(7),
+                ExpiresAt = now + EmployeeInvitation.ValidFor,
                 InvitedBy = invitedBy,
                 InvitedAt = now,
                 LastSentAt = now,

@@ -12,6 +12,7 @@ internal static class JsonOptionsExtensions
         {
             return services.Configure<JsonOptions>(options =>
             {
+                options.SerializerOptions.RespectNullableAnnotations = true;
                 options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
                 options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 options.SerializerOptions.Converters.Add(new RoleJsonConverter());

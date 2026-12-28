@@ -46,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their pending invitations after signing in, and accepting one opens the new company.
 - **An expired invitation no longer blocks onboarding.** It counted as pending, so someone without
   a company was held on an invitation they could not accept.
+- **An expired invitation can be resent.** It was refused, and the same email couldn't be invited
+  again either, until someone cancelled the invitation. Resending now makes it valid for another
+  7 days.
+- **`null` for a property that isn't nullable is a 400.** `PATCH /settings/permissions` with
+  `"grants": null` answered 500.
+- **The message after a customer is renamed** no longer shows the old name.
 
 ## [1.4.0] — 2026-12-13
 

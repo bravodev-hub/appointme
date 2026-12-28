@@ -50,4 +50,15 @@ public class ResendInvitationTests
 
         Assert.Throws<ValidationException>(() => invitation.Resend(InvitedAt.AddMinutes(5).AddSeconds(59)));
     }
+
+    [Fact]
+    public void should_renew_an_expired_invitation()
+    {
+        var invitation = CreateInvitation();
+        var resentAt = invitation.ExpiresAt.AddDays(1);
+
+        invitation.Resend(resentAt);
+
+        Assert.Equal(resentAt.AddDays(7), invitation.ExpiresAt);
+    }
 }
