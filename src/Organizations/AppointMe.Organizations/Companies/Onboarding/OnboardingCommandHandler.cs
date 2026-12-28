@@ -33,6 +33,6 @@ public sealed class OnboardingCommandHandler(OrganizationsDbContext dbContext, T
         company.AssignPrimaryOwner(owner.Id);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new OnboardingResponse(company.Id.Value);
+        return new OnboardingResponse { Id = company.Id.Value };
     }
 }

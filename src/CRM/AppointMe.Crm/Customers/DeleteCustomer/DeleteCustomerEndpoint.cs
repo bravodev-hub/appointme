@@ -9,6 +9,6 @@ internal sealed class DeleteCustomerEndpoint : IEndpoint
 
     private static async Task DeleteCustomer(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
-        await bus.InvokeAsync(new DeleteCustomerCommand(id), cancellationToken);
+        await bus.InvokeAsync(new DeleteCustomerCommand { CustomerId = id }, cancellationToken);
     }
 }

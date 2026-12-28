@@ -16,7 +16,7 @@ public sealed class TopUpDemoAppointmentsJob(BookingDbContext dbContext, IMessag
         {
             await bus.InvokeAsSystem(
                 company.Id,
-                new TopUpDemoAppointmentsCommand(Count: AppointmentsPerCompany),
+                new TopUpDemoAppointmentsCommand { Count = AppointmentsPerCompany },
                 cancellationToken
             );
         }

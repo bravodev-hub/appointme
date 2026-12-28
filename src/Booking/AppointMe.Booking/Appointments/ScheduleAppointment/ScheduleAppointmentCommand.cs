@@ -1,6 +1,6 @@
 namespace AppointMe.Booking.Appointments.ScheduleAppointment;
 
-public sealed class ScheduleAppointmentCommand
+public sealed record ScheduleAppointmentCommand
 {
     public required Guid ProviderId { get; init; }
     public required Guid AttendeeId { get; init; }

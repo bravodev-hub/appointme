@@ -1,6 +1,6 @@
 namespace AppointMe.Crm.Customers.GetNewCustomerStats;
 
-public sealed class GetNewCustomerStatsQuery
+public sealed record GetNewCustomerStatsQuery
 {
     public required DateTimeOffsetPeriod Period { get; init; }
     public required DateTimeOffsetPeriod? ComparePeriod { get; init; }

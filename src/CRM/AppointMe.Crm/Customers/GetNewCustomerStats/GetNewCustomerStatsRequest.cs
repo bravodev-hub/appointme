@@ -1,6 +1,6 @@
 namespace AppointMe.Crm.Customers.GetNewCustomerStats;
 
-public sealed class GetNewCustomerStatsRequest
+public sealed record GetNewCustomerStatsRequest
 {
     public required DateTimeOffset From { get; init; }
     public required DateTimeOffset To { get; init; }

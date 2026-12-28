@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Organizations.Employees.GetTeam;
 
-public sealed class GetTeamRequest : PaginationRequest
+public sealed record GetTeamRequest : PaginationRequest
 {
     [FromQuery(Name = "search")]
     public string? Search { get; init; }

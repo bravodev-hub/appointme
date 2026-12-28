@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppointMe.Identity.Entra;
 
-public class EntraIdentityOptions
+public sealed class EntraIdentityOptions
 {
     [Required]
     public required string TenantId { get; init; }

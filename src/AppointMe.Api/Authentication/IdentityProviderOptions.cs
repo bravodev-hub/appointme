@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 
 namespace AppointMe.Api.Authentication;
 
-public class IdentityProviderOptions
+public sealed class IdentityProviderOptions
 {
     public required string Authority { get; init; }
     public required string OidcClientId { get; init; }

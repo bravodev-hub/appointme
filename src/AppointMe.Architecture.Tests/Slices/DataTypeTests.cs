@@ -1,0 +1,89 @@
+using System.Collections;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+
+namespace AppointMe.Architecture.Tests.Slices;
+
+/// <summary>What goes into a slice and comes out of it.</summary>
+public class DataTypeTests
+{
+    private static readonly string[] Suffixes = ["Request", "Command", "Query", "Response", "Dto"];
+    private static readonly Type[] ReadOnlyCollections = [typeof(IReadOnlyList<>), typeof(IReadOnlyDictionary<,>)];
+
+    private static IEnumerable<Type> DataTypes =>
+        Solution
+            .Types.Where(type =>
+                type is { IsClass: true, IsNested: false } and not { IsAbstract: true, IsSealed: true }
+            )
+            .Where(type => Suffixes.Any(type.HasNameEnding));
+
+    private static IEnumerable<PropertyInfo> Properties =>
+        DataTypes.SelectMany(type =>
+            type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        );
+
+    private static bool IsRecord(Type type) => type.GetMethod("<Clone>$") is not null;
+
+    private static bool CanBeSetLater(PropertyInfo property) =>
+        property.SetMethod is { } setter
+        && !setter.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit));
+
+    private static bool IsCollection(Type type) => type != typeof(string) && type.IsAssignableTo(typeof(IEnumerable));
+
+    private static bool IsReadOnlyCollection(Type type) =>
+        type.IsGenericType && ReadOnlyCollections.Contains(type.GetGenericTypeDefinition());
+
+    [Fact]
+    public void should_find_data_types_of_every_kind()
+    {
+        Assert.All(Suffixes, suffix => Assert.Contains(DataTypes, type => type.HasNameEnding(suffix)));
+    }
+
+    [Fact]
+    public void should_be_records()
+    {
+        var violations = DataTypes.Where(type => !IsRecord(type)).Select(type => type.FullName!);
+
+        Rule.HasNoViolations(violations, "A request, command, query, response or DTO is a record:");
+    }
+
+    [Fact]
+    public void should_name_every_value_where_it_is_set()
+    {
+        var violations = DataTypes
+            .Where(type => type.GetConstructors().Any(constructor => constructor.GetParameters().Length > 0))
+            .Select(type => type.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "A request, command, query, response or DTO has `required … { get; init; }` properties, not positional "
+                + "parameters:"
+        );
+    }
+
+    [Fact]
+    public void should_not_change_after_creation()
+    {
+        var violations = Properties
+            .Where(CanBeSetLater)
+            .Select(property => $"{property.DeclaringType!.FullName}.{property.Name}");
+
+        Rule.HasNoViolations(
+            violations,
+            "A property of a request, command, query, response or DTO is `init`, not `set`:"
+        );
+    }
+
+    [Fact]
+    public void should_have_read_only_collections()
+    {
+        var violations = Properties
+            .Where(property => IsCollection(property.PropertyType) && !IsReadOnlyCollection(property.PropertyType))
+            .Select(property => $"{property.DeclaringType!.FullName}.{property.Name}");
+
+        Rule.HasNoViolations(
+            violations,
+            "A collection in a request, command, query, response or DTO is an IReadOnlyList or IReadOnlyDictionary:"
+        );
+    }
+}

@@ -7,7 +7,7 @@ using Microsoft.OpenApi;
 namespace AppointMe.Api.OpenApi;
 
 // Any endpoint can fail, and the error handlers answer for all of them with the same body.
-public class ApiProblemOperationTransformer : IOpenApiOperationTransformer
+public sealed class ApiProblemOperationTransformer : IOpenApiOperationTransformer
 {
     public async Task TransformAsync(
         OpenApiOperation operation,

@@ -1,7 +1,7 @@
 namespace AppointMe.Organizations.Invitations.InviteEmployee;
 
-public sealed class InviteEmployeeCommand
+public sealed record InviteEmployeeCommand
 {
     public required string Email { get; init; }
-    public required Role[] Roles { get; init; }
+    public required IReadOnlyList<Role> Roles { get; init; }
 }

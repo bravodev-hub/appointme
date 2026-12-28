@@ -1,13 +1,13 @@
 namespace AppointMe.Shared.Configuration;
 
-public class DemoOptions
+public sealed class DemoOptions
 {
     public bool Enabled { get; init; }
 
     public DemoUserOptions? User { get; init; }
 }
 
-public class DemoUserOptions
+public sealed class DemoUserOptions
 {
     public required string Email { get; init; }
 

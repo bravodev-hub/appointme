@@ -1,6 +1,6 @@
 namespace AppointMe.Booking.Appointments.RescheduleAppointment;
 
-public sealed class RescheduleAppointmentCommand
+public sealed record RescheduleAppointmentCommand
 {
     public required Guid AppointmentId { get; init; }
     public required Guid ProviderId { get; init; }

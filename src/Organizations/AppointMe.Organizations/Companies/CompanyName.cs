@@ -1,6 +1,6 @@
 namespace AppointMe.Organizations.Companies;
 
-public record CompanyName(string Value)
+public sealed record CompanyName(string Value)
 {
     public const int MaxLength = 250;
 }

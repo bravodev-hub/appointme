@@ -9,6 +9,6 @@ internal sealed class GetCustomerByIdEndpoint : IEndpoint
 
     internal static async Task<CustomerDto> GetCustomer(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
-        return await bus.InvokeAsync<CustomerDto>(new GetCustomerByIdQuery(id), cancellationToken);
+        return await bus.InvokeAsync<CustomerDto>(new GetCustomerByIdQuery { CustomerId = id }, cancellationToken);
     }
 }

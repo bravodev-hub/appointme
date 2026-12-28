@@ -6,7 +6,7 @@ using Wolverine.Runtime.Handlers;
 
 namespace AppointMe.Api.Wolverine.Middleware;
 
-public class PrincipalPolicy : IHandlerPolicy
+public sealed class PrincipalPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppointMe.Api.Authentication.EntraExternalId;
 
-public class EntraExternalIdOptions
+public sealed class EntraExternalIdOptions
 {
     [Required]
     public required string Authority { get; init; }

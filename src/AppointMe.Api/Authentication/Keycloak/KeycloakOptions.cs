@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppointMe.Api.Authentication.Keycloak;
 
-public class KeycloakOptions
+public sealed class KeycloakOptions
 {
     [Required]
     public required string Authority { get; init; }

@@ -26,6 +26,6 @@ internal sealed class LogoutEndpoint : IEndpoint
         // The OIDC handler redirects to the end-session endpoint; the SPA navigates there instead.
         var endSessionUrl = context.Response.Headers.Location.ToString();
         context.Response.Headers.Remove(HeaderNames.Location);
-        return TypedResults.Ok(new LogoutResponse(endSessionUrl));
+        return TypedResults.Ok(new LogoutResponse { RedirectUrl = endSessionUrl });
     }
 }

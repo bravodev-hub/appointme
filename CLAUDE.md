@@ -236,9 +236,10 @@ Customers/
 
 Slice rules:
 - Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`.
+- Requests, commands, queries, responses and DTOs are sealed records with `required … { get; init; }` properties, not positional parameters, so every value is named where it is set. An optional property leaves out `required`. Collections in them are `IReadOnlyList` or `IReadOnlyDictionary`.
 - Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
 - A public method of a Dapper repository ends with `CompanyId companyId, CancellationToken cancellationToken`. EF Core reads are scoped by the `DbContext` query filter, which every entity with a `CompanyId` must have; hand-written SQL has no such net, so the signature is the guard. The test checks the signature only: the `WHERE [CompanyId] = @CompanyId` is still yours to write.
-- Events (domain and integration) are sealed records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`). An aggregate raises them with `Raise`. A handler does not return an event: only a raised event is sent as the system.
+- Events (domain and integration) are sealed positional records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`). An aggregate raises them with `Raise`. A handler does not return an event: only a raised event is sent as the system.
 - A command that another project sends (the API's `DemoSeedingSaga`, another module) lives in the module's `Contracts` project under `<Feature>/Commands/`, next to `Events/`; its handler stays in the slice. Commands used only inside the module stay in their slice.
 - `AppointMe.Api` uses a module only through its `Configuration` namespace (the `Add…Module()` registration) and its `Contracts`. A module registers its own services; the API never names a module's internal type.
 - Event handlers live in the slice whose domain operation they invoke (e.g. `CustomerRegisteredEventHandler` sits in `ReconcileAttendees/`, because it brings an attendee up to date with its customer), **not** in a shared `Handlers/` folder.
@@ -315,6 +316,8 @@ The same rule applies inside event handlers that build projections from cross-mo
 **Error messages**: The message of a `DomainException` is what the user reads, so write it for them, without ids, permission names or other internal words. An exception that needs such details in the log keeps them in `Message` and overrides `UserMessage`, which is what the API answers (`NotFoundException`, `MissingPermissionException`). Refused requests (400, 404, 409) are logged at `Debug`, which is on only in Development. There, the answer to an unexpected error (500) also contains the exception.
 
 **Error codes**: An error that a caller reacts to in particular gets an `ErrorCode`: `throw new ConflictException("…", code: InvitationErrorCodes.EmployeeAlreadyExists)`. Declare it as a `public static readonly ErrorCode` field on a static class ending with `ErrorCodes`, next to the feature that throws it. `.AddErrorCodes(assembly)` in the module's registration finds the codes and puts them on the `ErrorCode` list in the API contract, so a new code needs `/regenerate-api`.
+
+**Sealed types**: A class or record is `sealed` until another type inherits from it. Test classes are the exception.
 
 ### Naming Conventions
 

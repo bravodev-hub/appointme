@@ -1,6 +1,6 @@
 namespace AppointMe.Organizations.Invitations.CancelInvitation;
 
-public sealed class CancelInvitationCommand
+public sealed record CancelInvitationCommand
 {
     public required Guid Id { get; init; }
 }

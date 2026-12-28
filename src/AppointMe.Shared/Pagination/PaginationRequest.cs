@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Shared.Pagination;
 
-public class PaginationRequest
+public record PaginationRequest
 {
     [FromQuery(Name = "limit")]
     public int? Limit { get; init; }

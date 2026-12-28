@@ -3,7 +3,7 @@ using AppointMe.Organizations.Settings.Permissions.Infrastructure;
 
 namespace AppointMe.Organizations.Infrastructure;
 
-public class MemberPrincipalFactory(
+public sealed class MemberPrincipalFactory(
     OrganizationsDbContext dbContext,
     PermissionResolver permissionResolver,
     RolePermissionOverridesCache permissionOverridesCache

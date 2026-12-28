@@ -8,8 +8,10 @@ using AppointMe.Organizations.Settings.Permissions.Database;
 
 namespace AppointMe.Organizations.Database;
 
-public class OrganizationsDbContext(DbContextOptions<OrganizationsDbContext> options, IMessageContext messageContext)
-    : DbContext(options)
+public sealed class OrganizationsDbContext(
+    DbContextOptions<OrganizationsDbContext> options,
+    IMessageContext messageContext
+) : DbContext(options)
 {
     public const string DefaultSchema = "organizations";
 

@@ -1,32 +1,32 @@
 namespace AppointMe.Organizations.Settings.Permissions.GetPermissions;
 
-public sealed class GetPermissionsResponse
+public sealed record GetPermissionsResponse
 {
     public required IReadOnlyList<RoleDefinitionDto> Roles { get; init; }
     public required IReadOnlyList<PermissionGroupDto> Groups { get; init; }
 }
 
-public sealed class RoleDefinitionDto
+public sealed record RoleDefinitionDto
 {
     public required Role Role { get; init; }
     public required bool AllowsPermissionOverrides { get; init; }
 }
 
-public sealed class PermissionGroupDto
+public sealed record PermissionGroupDto
 {
     public required string Name { get; init; }
     public required IReadOnlyList<PermissionDto> Permissions { get; init; }
 }
 
-public sealed class PermissionDto
+public sealed record PermissionDto
 {
     public required string Key { get; init; }
 
-    public required Dictionary<Role, PermissionGrantDto> Grants { get; init; }
+    public required IReadOnlyDictionary<Role, PermissionGrantDto> Grants { get; init; }
 }
 
-public sealed class PermissionGrantDto
+public sealed record PermissionGrantDto
 {
     public required bool IsGranted { get; init; }
-    public required bool IsOverridden { get; set; }
+    public required bool IsOverridden { get; init; }
 }

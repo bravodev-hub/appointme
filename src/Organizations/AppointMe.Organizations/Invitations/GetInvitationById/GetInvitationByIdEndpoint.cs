@@ -13,6 +13,9 @@ internal sealed class GetInvitationByIdEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<InvitationDto>(new GetInvitationByIdQuery(id), cancellationToken);
+        return await bus.InvokeAsync<InvitationDto>(
+            new GetInvitationByIdQuery { InvitationId = id },
+            cancellationToken
+        );
     }
 }

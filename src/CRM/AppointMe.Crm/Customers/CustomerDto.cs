@@ -1,6 +1,6 @@
 namespace AppointMe.Crm.Customers;
 
-public sealed class CustomerDto
+public sealed record CustomerDto
 {
     public required Guid Id { get; init; }
     public required string FullName { get; init; }

@@ -1,3 +1,3 @@
 namespace AppointMe.Organizations.Settings.Permissions.GetPermissions;
 
-public sealed class GetPermissionsQuery;
+public sealed record GetPermissionsQuery;

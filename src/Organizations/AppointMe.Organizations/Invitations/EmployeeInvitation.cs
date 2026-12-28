@@ -3,7 +3,7 @@ using AppointMe.Shared.Users;
 
 namespace AppointMe.Organizations.Invitations;
 
-public record EmployeeInvitation : AggregateRoot
+public sealed record EmployeeInvitation : AggregateRoot
 {
     public required EmployeeInvitationId Id { get; init; }
     public required CompanyId CompanyId { get; init; }

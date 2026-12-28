@@ -57,7 +57,12 @@ public sealed class DemoSeedingSaga : Saga
             MarkCompleted();
         }
 
-        return new SeedDemoAppointmentsCommand(@event.AttendeeId, AppointmentsPerAttendee).AsSystem(@event.CompanyId);
+        var command = new SeedDemoAppointmentsCommand
+        {
+            AttendeeId = @event.AttendeeId,
+            Count = AppointmentsPerAttendee,
+        };
+        return command.AsSystem(@event.CompanyId);
     }
 
     // Attendees keep being projected for as long as a company lives, while its saga exists only during the
@@ -85,6 +90,6 @@ public sealed class DemoSeedingSaga : Saga
         }
 
         CustomerSeedingTriggered = true;
-        return new SeedDemoCustomersCommand(CustomerCount).AsSystem(companyId);
+        return new SeedDemoCustomersCommand { Count = CustomerCount }.AsSystem(companyId);
     }
 }

@@ -1,8 +1,8 @@
 namespace AppointMe.Shared.Pagination;
 
-public sealed class PagedResult<T>
+public sealed record PagedResult<T>
 {
-    public required T[] Items { get; init; }
+    public required IReadOnlyList<T> Items { get; init; }
     public int TotalPages => Limit > 0 ? (int)Math.Ceiling(TotalCount / (decimal)Limit) : 1;
     public required int TotalCount { get; init; }
     public required int Page { get; init; }

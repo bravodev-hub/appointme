@@ -13,6 +13,9 @@ internal sealed class GetAppointmentByIdEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<AppointmentDto>(new GetAppointmentByIdQuery(id), cancellationToken);
+        return await bus.InvokeAsync<AppointmentDto>(
+            new GetAppointmentByIdQuery { AppointmentId = id },
+            cancellationToken
+        );
     }
 }

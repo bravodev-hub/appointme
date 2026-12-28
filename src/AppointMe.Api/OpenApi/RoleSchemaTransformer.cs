@@ -5,7 +5,7 @@ using Microsoft.OpenApi;
 
 namespace AppointMe.Api.OpenApi;
 
-public class RoleSchemaTransformer : IOpenApiSchemaTransformer
+public sealed class RoleSchemaTransformer : IOpenApiSchemaTransformer
 {
     public async Task TransformAsync(
         OpenApiSchema schema,

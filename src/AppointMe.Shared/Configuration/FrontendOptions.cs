@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppointMe.Shared.Configuration;
 
-public class FrontendOptions
+public sealed class FrontendOptions
 {
     private const string InvitationPath = "/auth/login";
 

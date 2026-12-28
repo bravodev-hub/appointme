@@ -1,6 +1,6 @@
 namespace AppointMe.Organizations.Invitations.AcceptInvitation;
 
-public sealed class AcceptInvitationCommand
+public sealed record AcceptInvitationCommand
 {
     public required Guid Id { get; init; }
 }

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Api.Antiforgery;
 
-public class AntiforgeryMiddleware(
+public sealed class AntiforgeryMiddleware(
     RequestDelegate next,
     IAntiforgery antiforgery,
     IProblemDetailsService problemDetailsService

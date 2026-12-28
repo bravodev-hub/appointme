@@ -25,6 +25,6 @@ public sealed class RegisterCustomerCommandHandler(CrmDbContext dbContext, TimeP
         await dbContext.Customers.AddAsync(customer, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new RegisterCustomerResponse(customer.Id.Value);
+        return new RegisterCustomerResponse { Id = customer.Id.Value };
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.OpenApi;
 
 namespace AppointMe.Api.OpenApi;
 
-public class PermissionSchemaTransformer(IEnumerable<Permission> permissions) : IOpenApiSchemaTransformer
+public sealed class PermissionSchemaTransformer(IEnumerable<Permission> permissions) : IOpenApiSchemaTransformer
 {
     public Task TransformAsync(
         OpenApiSchema schema,

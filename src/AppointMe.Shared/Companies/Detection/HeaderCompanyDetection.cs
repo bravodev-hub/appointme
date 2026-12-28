@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace AppointMe.Shared.Companies.Detection;
 
-public class HeaderCompanyDetection(string headerName) : ICompanyDetection
+public sealed class HeaderCompanyDetection(string headerName) : ICompanyDetection
 {
     public CompanyId? Detect(HttpContext httpContext)
     {

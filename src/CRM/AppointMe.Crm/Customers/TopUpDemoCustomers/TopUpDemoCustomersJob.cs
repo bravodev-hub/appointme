@@ -13,7 +13,7 @@ public sealed class TopUpDemoCustomersJob(ICompanyRehydrationSource companySourc
         {
             await bus.InvokeAsSystem(
                 company.CompanyId,
-                new TopUpDemoCustomersCommand(CustomersPerCompany),
+                new TopUpDemoCustomersCommand { Count = CustomersPerCompany },
                 cancellationToken
             );
         }

@@ -1,6 +1,6 @@
 namespace AppointMe.Organizations.Settings.Permissions.UpdatePermissions;
 
-public sealed class UpdatePermissionsCommand
+public sealed record UpdatePermissionsCommand
 {
-    public required List<RolePermissionGrantDto> Grants { get; init; }
+    public required IReadOnlyList<RolePermissionGrantDto> Grants { get; init; }
 }

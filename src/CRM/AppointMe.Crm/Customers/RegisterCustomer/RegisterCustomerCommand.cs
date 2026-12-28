@@ -1,6 +1,6 @@
 namespace AppointMe.Crm.Customers.RegisterCustomer;
 
-public sealed class RegisterCustomerCommand
+public sealed record RegisterCustomerCommand
 {
     public required string FirstName { get; init; }
     public string? LastName { get; init; }

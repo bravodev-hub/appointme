@@ -1,6 +1,6 @@
 namespace AppointMe.Crm.Customers.UpdateCustomer;
 
-public sealed class UpdateCustomerCommand
+public sealed record UpdateCustomerCommand
 {
     public required Guid CustomerId { get; init; }
     public required string FirstName { get; init; }

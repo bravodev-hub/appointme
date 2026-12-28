@@ -1,3 +1,3 @@
 namespace AppointMe.Organizations.Invitations.GetPendingInvitations;
 
-public sealed class GetPendingInvitationsQuery;
+public sealed record GetPendingInvitationsQuery;

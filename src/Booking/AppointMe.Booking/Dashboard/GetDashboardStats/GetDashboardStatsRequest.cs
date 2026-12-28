@@ -1,6 +1,6 @@
 namespace AppointMe.Booking.Dashboard.GetDashboardStats;
 
-public sealed class GetDashboardStatsRequest
+public sealed record GetDashboardStatsRequest
 {
     public required DateTimeOffset From { get; init; }
     public required DateTimeOffset To { get; init; }

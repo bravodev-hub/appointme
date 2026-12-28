@@ -4,7 +4,7 @@ using Wolverine;
 
 namespace AppointMe.Api.MultiTenancy;
 
-public class CompanyResolutionMiddleware(RequestDelegate next, IEnumerable<ICompanyDetection> strategies)
+public sealed class CompanyResolutionMiddleware(RequestDelegate next, IEnumerable<ICompanyDetection> strategies)
 {
     public async Task InvokeAsync(HttpContext context, IMessageBus bus)
     {

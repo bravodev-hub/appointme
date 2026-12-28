@@ -1,6 +1,6 @@
 namespace AppointMe.Api.SecurityHeaders;
 
-public class SecurityHeadersMiddleware(RequestDelegate next)
+public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
     // What a page may load and run. Styles allow 'unsafe-inline', because the charts need inline styles.
     private const string ContentSecurityPolicy =

@@ -1,6 +1,6 @@
 namespace AppointMe.Crm.Customers.UpdateCustomer;
 
-public sealed class UpdateCustomerRequest
+public sealed record UpdateCustomerRequest
 {
     public required string FirstName { get; init; }
     public string? LastName { get; init; }

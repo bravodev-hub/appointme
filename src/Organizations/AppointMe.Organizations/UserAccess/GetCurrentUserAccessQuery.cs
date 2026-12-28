@@ -1,3 +1,3 @@
 namespace AppointMe.Organizations.UserAccess;
 
-public sealed class GetCurrentUserAccessQuery;
+public sealed record GetCurrentUserAccessQuery;

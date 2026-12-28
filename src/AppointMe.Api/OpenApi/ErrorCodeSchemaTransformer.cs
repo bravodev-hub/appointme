@@ -5,7 +5,7 @@ using Microsoft.OpenApi;
 
 namespace AppointMe.Api.OpenApi;
 
-public class ErrorCodeSchemaTransformer(IEnumerable<ErrorCode> errorCodes) : IOpenApiSchemaTransformer
+public sealed class ErrorCodeSchemaTransformer(IEnumerable<ErrorCode> errorCodes) : IOpenApiSchemaTransformer
 {
     public Task TransformAsync(
         OpenApiSchema schema,

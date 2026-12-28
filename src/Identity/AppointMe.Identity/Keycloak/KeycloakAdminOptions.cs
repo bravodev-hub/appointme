@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppointMe.Identity.Keycloak;
 
-public class KeycloakAdminOptions
+public sealed class KeycloakAdminOptions
 {
     [Required]
     public required string BaseUrl { get; init; }

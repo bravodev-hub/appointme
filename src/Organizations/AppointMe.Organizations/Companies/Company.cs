@@ -4,7 +4,7 @@ using AppointMe.Shared.Users;
 
 namespace AppointMe.Organizations.Companies;
 
-public record Company : AggregateRoot
+public sealed record Company : AggregateRoot
 {
     public required CompanyId Id { get; init; }
     public required CompanyName Name { get; init; }

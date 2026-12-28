@@ -1,6 +1,6 @@
 namespace AppointMe.Booking.Dashboard.GetPeakHours;
 
-public sealed class GetPeakHoursRequest
+public sealed record GetPeakHoursRequest
 {
     public required DateTimeOffset From { get; init; }
     public required DateTimeOffset To { get; init; }
