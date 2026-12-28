@@ -42,9 +42,30 @@ entries under Security. They affect every release since 1.0.0.
 
 **Upgrading a running deployment:**
 
-1. Let the queues drain. Messages queued by 1.4.0 don't say who sent them, so the new version
+1. Check the stored role names. 1.4.0 accepted any name through the API. The new version knows only
+   the ones in `Role.BuiltIn` and refuses every request that reads another one, with
+   `Unknown role: '…'`. This query must return no rows:
+
+   ```sql
+   SELECT Stored.[Table], Stored.[Id], Stored.[Role]
+   FROM (
+       SELECT 'Employees' AS [Table], Employees.[Id], Names.[value] AS [Role]
+       FROM [organizations].[Employees] Employees CROSS APPLY OPENJSON(Employees.[Roles]) Names
+       UNION ALL
+       SELECT 'EmployeeInvitations', Invitations.[Id], Names.[value]
+       FROM [organizations].[EmployeeInvitations] Invitations CROSS APPLY OPENJSON(Invitations.[Roles]) Names
+       UNION ALL
+       SELECT 'RolePermissionOverrides', Overrides.[CompanyId], Overrides.[Role]
+       FROM [organizations].[RolePermissionOverrides] Overrides
+   ) Stored
+   WHERE Stored.[Role] COLLATE Latin1_General_BIN2 NOT IN ('Owner', 'Manager', 'Staff', 'Receptionist');
+   ```
+
+   Take an unknown name out of the `Roles` of an employee or an invitation, and leave at least one
+   known role. Delete such a row of `RolePermissionOverrides`; its `Id` in the result is the company.
+2. Let the queues drain. Messages queued by 1.4.0 don't say who sent them, so the new version
    refuses them and they go to dead letters.
-2. Stop the app and run this as the database admin. It moves Wolverine's tables to the schema
+3. Stop the app and run this as the database admin. It moves Wolverine's tables to the schema
    where the new version looks for them:
 
    ```sql
@@ -62,13 +83,17 @@ entries under Security. They affect every release since 1.0.0.
    DROP TYPE IF EXISTS dbo.EnvelopeIdList;
    ```
 
-3. Make sure the identity provider sends the email address. A user whose token has no verified
+4. Make sure the identity provider sends the email address. A user whose token has no verified
    address is refused. For Entra, add the optional claim `email` to the ID token and the access
    token. A Keycloak of your own, from 26.8 on, also has to give the client that calls its admin
    API the `kc-admin-api` scope.
-4. Start the new version. It adds one column to the invitations table by itself.
-5. On Azure, follow `infra/README.md` to move the environment off the SQL password and off the
+5. Start the new version. It adds one column to the invitations table by itself.
+6. On Azure, follow `infra/README.md` to move the environment off the SQL password and off the
    storage account key. Everyone has to sign in again once.
+
+If the new version started before the script of step 3 ran, it created new, empty tables, and the
+script fails because they exist. The app works, but it never handles the messages left in the old
+tables in `dbo`. Look through them, redo what still matters, and delete the old tables.
 
 **Updating a local clone:** Keycloak starts with a new realm, and your database still refers to its
 old users. Run **Reset local data** on `appointme-sql` in the Aspire dashboard once; it deletes all

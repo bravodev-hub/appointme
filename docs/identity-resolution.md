@@ -7,7 +7,7 @@ So it helps to split the concept into two abstractions.
 **Identity — who are you?**
 
 ```csharp
-public union Identity(AnonymousIdentity, UserIdentity, SystemIdentity);
+public readonly union Identity(AnonymousIdentity, UserIdentity, SystemIdentity);
 ```
 
 A C# 15 union is a closed set of case types: any of the three records converts implicitly to `Identity`, and the compiler knows the full set, so a `switch` over an identity needs no default arm.
@@ -37,25 +37,21 @@ public union Principal(AnonymousPrincipal, UserPrincipal, MemberPrincipal, Syste
 {
     public bool HasRole(Role role) => this switch
     {
-        AnonymousPrincipal anonymous => anonymous.HasRole(role),
-        SystemPrincipal system => system.HasRole(role),
+        SystemPrincipal => true,
         MemberPrincipal member => member.HasRole(role),
-        UserPrincipal => false,
-        null => false,
+        _ => false,
     };
 
     public bool HasPermission(Permission permission) => this switch
     {
-        AnonymousPrincipal anonymous => anonymous.HasPermission(permission),
-        SystemPrincipal system => system.HasPermission(permission),
+        SystemPrincipal => true,
         MemberPrincipal member => member.HasPermission(permission),
-        UserPrincipal => false,
-        null => false,
+        _ => false,
     };
 }
 ```
 
-Like `Identity`, it is a union, and it forwards the two questions to whichever case it holds. The `null` arms cover a default, unset principal, which is denied everything.
+Like `Identity`, it is a union, and it answers the two questions by the case it holds. The `_` arms deny everyone else, including a default, unset principal.
 
 A member of a company has roles and permissions granted within it:
 
@@ -70,21 +66,13 @@ public sealed record MemberPrincipal(CompanyId CompanyId, IReadOnlySet<Role> Rol
 The system can do anything:
 
 ```csharp
-public sealed record SystemPrincipal
-{
-    public bool HasRole(Role role) => true;
-    public bool HasPermission(Permission permission) => true;
-}
+public sealed record SystemPrincipal;
 ```
 
 and an anonymous caller can do nothing:
 
 ```csharp
-public sealed record AnonymousPrincipal
-{
-    public bool HasRole(Role role) => false;
-    public bool HasPermission(Permission permission) => false;
-}
+public sealed record AnonymousPrincipal;
 ```
 
 Neither can a user who is signed in but not acting for a company, for example during onboarding. Roles and permissions are granted within a company, so there are none to load:
@@ -109,13 +97,18 @@ public sealed class DeleteEmployeeCommandHandler(OrganizationsDbContext dbContex
             throw new ValidationException("You cannot remove yourself from the company.");
         }
 
-        employee.Delete();
+        var company = await dbContext.Companies.LoadAsync(companyId, cancellationToken);
+
+        employee.Delete(
+            company.LockedRolesFor(employee.Id).ToHashSet(),
+            canManageSystemRoles: principal.HasPermission(EmployeePermissions.ManageOwners));
+
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }
 ```
 
-The principal guarantees the authorization check. The identity lets us enforce a business rule the principal can't express — you can't delete yourself from the company. Two questions, two abstractions, both answered cleanly inside the handler.
+The principal guarantees the authorization check. The identity lets us enforce a business rule the principal can't express — you can't delete yourself from the company. The rules about owners stay in `Delete`, and the handler only passes in what they need: the roles this member can't lose, and whether the caller may manage owners. Two questions, two abstractions, both answered cleanly inside the handler.
 
 Notice that the handler simply *receives* `Principal` and `Identity` as parameters. It doesn't reach into `HttpContext`, doesn't call a static accessor, doesn't know where the user came from. That's deliberate — and it's also where the hard part begins.
 
@@ -225,7 +218,7 @@ Three things worth noting. `ToAuthenticatedUser()` reads the provider's normaliz
 ## Where the principal actually comes from
 
 ```csharp
-public class MemberPrincipalFactory(
+public sealed class MemberPrincipalFactory(
     OrganizationsDbContext dbContext,
     PermissionResolver permissionResolver,
     RolePermissionOverridesCache permissionOverridesCache)
@@ -239,7 +232,7 @@ public class MemberPrincipalFactory(
 
         if (roles is null || roles.Count == 0)
         {
-            throw new AccessDeniedException("User is not authorized to access requested company.");
+            throw new AccessDeniedException("You don't have access to this company.");
         }
 
         var permissionOverrides = await permissionOverridesCache.Get(companyId, cancellationToken);
@@ -290,7 +283,7 @@ Note that this handler only resolves *identity*, and only to **gate** the endpoi
 ## Seam 2 — Wolverine, via a handler policy
 
 ```csharp
-public class IdentityPolicy : IHandlerPolicy
+public sealed class IdentityPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
@@ -319,7 +312,7 @@ At code-generation time, Wolverine puts the `LoadAsync` step in front of every h
 Identity is only half of what `DeleteEmployeeCommandHandler` asked for back in part 1 — it also takes `Principal`. That's wired by a second policy:
 
 ```csharp
-public class PrincipalPolicy : IHandlerPolicy
+public sealed class PrincipalPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {

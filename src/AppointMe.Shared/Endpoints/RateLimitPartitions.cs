@@ -24,8 +24,8 @@ public static class RateLimitPartitions
     public static RateLimitPartition<string> AllClients(int permits, TimeSpan window) =>
         FixedWindow("all", permits, window);
 
-    // The client IP after the forwarded-headers middleware. It is trusted from any peer (audit M-05), so a client
-    // that reaches the origin directly can choose it; per-user limits don't have that weakness.
+    // The client IP after the forwarded-headers middleware. It is trusted from any peer, so a client that
+    // reaches the origin directly can choose it; per-user limits don't have that weakness.
     internal static string ClientKey(HttpContext context) => $"ip:{context.Connection.RemoteIpAddress}";
 
     internal static RateLimitPartition<string> FixedWindow(string key, int permits, TimeSpan window) =>

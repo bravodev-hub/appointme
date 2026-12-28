@@ -25,8 +25,8 @@ terms (Hangfire, LGPL-3.0) so you can make an informed choice.
 
 | License | Components |
 |---|---|
-| **MIT** | .NET runtime & ASP.NET Core, Entity Framework Core, `Microsoft.Extensions.*`, `Microsoft.Data.SqlClient`, `Microsoft.AspNetCore.Authentication.*`, `Microsoft.AspNetCore.OpenApi`, Asp.Versioning, .NET Aspire (`Aspire.Hosting.*`), `Azure.Identity`, `Azure.Extensions.AspNetCore.DataProtection.Blobs`, `Azure.Extensions.AspNetCore.DataProtection.Keys`, `Microsoft.Graph`, Bogus, Scrutor, Wolverine (`WolverineFx.*`), `Schick.Keycloak.RestApiClient`, `Microsoft.NET.Test.Sdk`, `Microsoft.Extensions.TimeProvider.Testing` |
-| **Apache-2.0** | Dapper & `Dapper.SqlBuilder`, OpenTelemetry (`OpenTelemetry.*`), xUnit |
+| **MIT** | .NET runtime & ASP.NET Core, Entity Framework Core, `Microsoft.Extensions.*`, `Microsoft.Data.SqlClient`, `Microsoft.AspNetCore.Authentication.*`, `Microsoft.AspNetCore.OpenApi`, Asp.Versioning, .NET Aspire (`Aspire.Hosting.*`), `Azure.Identity`, `Azure.Extensions.AspNetCore.DataProtection.Blobs`, `Azure.Extensions.AspNetCore.DataProtection.Keys`, `Azure.Monitor.OpenTelemetry.Exporter`, `Microsoft.Graph`, Bogus, Scrutor, Wolverine (`WolverineFx.*`), `Schick.Keycloak.RestApiClient`, YamlDotNet, `Microsoft.NET.Test.Sdk`, `Microsoft.Extensions.TimeProvider.Testing` |
+| **Apache-2.0** | Dapper & `Dapper.SqlBuilder`, OpenTelemetry (`OpenTelemetry.*`), xUnit, ArchUnitNET |
 | **LGPL-3.0** *(or commercial)* | Hangfire (`Hangfire.Core`, `Hangfire.AspNetCore`, `Hangfire.SqlServer`) — see note below |
 
 ### Note on Hangfire (LGPL-3.0)
@@ -44,9 +44,10 @@ against it imposes no such obligation.
 
 | License | Components |
 |---|---|
-| **MIT** | React & React-DOM, Vite, Tailwind CSS, Radix UI (`@radix-ui/*`), TanStack (Query / Table / Pacer / Hotkeys), FullCalendar (`@fullcalendar/react`, `@fullcalendar/core`, `@full-ui/headless-calendar`), axios, Zod, Recharts, react-hook-form, react-router-dom, sonner, clsx, class-variance-authority, tailwind-merge, nuqs, cmdk, vaul, embla-carousel, next-themes, orval, Vite+ (bundles Oxlint, Oxfmt, Vitest) |
-| **Apache-2.0** | TypeScript |
+| **MIT** | React & React-DOM, React Router, Vite, Tailwind CSS, tw-animate-css, shadcn/ui (`shadcn`, `@shadcn/react`), `cn`, Base UI (`@base-ui/react`), Radix UI (`@radix-ui/*`, through cmdk), TanStack (Query / Table / Pacer / Hotkeys), FullCalendar (`@fullcalendar/react`, `@fullcalendar/core`, `@full-ui/headless-calendar`), axios, Zod, Recharts, react-hook-form, react-day-picker, react-resizable-panels, react-is, input-otp, nuqs, cmdk, embla-carousel, Shiki, temporal-polyfill, orval, vite-plugin-svgr, Vite+ (bundles Oxlint, Oxfmt, Vitest) |
+| **Apache-2.0** | TypeScript, class-variance-authority |
 | **ISC** | lucide-react |
+| **OFL-1.1** | Inter font (`@fontsource-variable/inter`) |
 
 ## Bundled local-development services (containers)
 

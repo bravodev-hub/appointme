@@ -5,7 +5,7 @@ targetScope = 'resourceGroup'
 @maxLength(10)
 param environmentName string
 
-@description('Azure region. Default: uksouth.')
+@description('Azure region. Default: the region of the resource group.')
 param location string = resourceGroup().location
 
 @description('Name of the Microsoft Entra user or group that administers the SQL server.')

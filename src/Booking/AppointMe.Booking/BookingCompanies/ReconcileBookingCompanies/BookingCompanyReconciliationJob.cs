@@ -10,9 +10,9 @@ public sealed partial class BookingCompanyReconciliationJob(
     public async Task Run(CancellationToken cancellationToken)
     {
         await bus.InvokeAsSystemWithoutCompany(new ReconcileBookingCompaniesCommand(), cancellationToken);
-        LogReconciliationScheduled();
+        LogReconciliationFinished();
     }
 
-    [LoggerMessage(LogLevel.Information, "Booking company reconciliation scheduled.")]
-    private partial void LogReconciliationScheduled();
+    [LoggerMessage(LogLevel.Information, "Booking company reconciliation finished.")]
+    private partial void LogReconciliationFinished();
 }
