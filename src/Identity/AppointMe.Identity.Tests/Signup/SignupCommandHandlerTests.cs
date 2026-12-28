@@ -62,6 +62,9 @@ public class SignupCommandHandlerTests
             return Task.FromResult(true);
         }
 
+        public Task InviteUser(string email, string redirectUri, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task ResendInvitationEmail(string email, string redirectUri, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
     }

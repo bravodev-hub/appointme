@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An expired invitation can be resent.** It was refused, and the same email couldn't be invited
   again either, until someone cancelled the invitation. Resending now makes it valid for another
   7 days.
+- **Inviting someone again sends the email again.** Someone who hadn't set up their account got no
+  email when their invitation was cancelled and they were invited again.
 - **`null` for a property that isn't nullable is a 400.** `PATCH /settings/permissions` with
   `"grants": null` answered 500.
 - **The message after a customer is renamed** no longer shows the old name.

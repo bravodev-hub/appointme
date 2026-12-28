@@ -62,21 +62,41 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
         return true;
     }
 
+    public async Task InviteUser(string email, string redirectUri, CancellationToken cancellationToken)
+    {
+        var created = await TryCreateUserWithPasswordSetup(email, name: null, redirectUri, cancellationToken);
+        if (created)
+        {
+            return;
+        }
+
+        var options = adminOptions.Value;
+        using var httpClient = CreateHttpClient(options);
+        using var usersApi = ApiClientFactory.Create<UsersApi>(httpClient);
+
+        // An earlier invitation can have created the account. Until its password is set, nobody can sign in to it,
+        // so the email asks for the steps that are left.
+        var user = await FindUser(usersApi, options.Realm, email, cancellationToken);
+        if (user.RequiredActions?.Contains(RequiredActionUpdatePassword) == true)
+        {
+            await usersApi.PutUsersExecuteActionsEmailByUserIdAsync(
+                options.Realm,
+                user.Id,
+                clientId: options.ClientId,
+                redirectUri: redirectUri,
+                requestBody: user.RequiredActions,
+                cancellationToken: cancellationToken
+            );
+        }
+    }
+
     public async Task ResendInvitationEmail(string email, string redirectUri, CancellationToken cancellationToken)
     {
         var options = adminOptions.Value;
         using var httpClient = CreateHttpClient(options);
         using var usersApi = ApiClientFactory.Create<UsersApi>(httpClient);
 
-        var users = await usersApi.GetUsersAsync(
-            options.Realm,
-            email: email,
-            exact: true,
-            cancellationToken: cancellationToken
-        );
-        var user = users.FirstOrDefault()
-            ?? throw new InvalidOperationException($"No Keycloak user found for email '{email}'.");
-
+        var user = await FindUser(usersApi, options.Realm, email, cancellationToken);
         await usersApi.PutUsersSendVerifyEmailByUserIdAsync(
             options.Realm,
             user.Id,
@@ -85,6 +105,23 @@ public sealed class KeycloakIdentityProvider(IOptions<KeycloakAdminOptions> admi
             redirectUri: redirectUri,
             cancellationToken
         );
+    }
+
+    private static async Task<UserRepresentation> FindUser(
+        UsersApi usersApi,
+        string realm,
+        string email,
+        CancellationToken cancellationToken
+    )
+    {
+        var users = await usersApi.GetUsersAsync(
+            realm,
+            email: email,
+            exact: true,
+            cancellationToken: cancellationToken
+        );
+        return users.FirstOrDefault()
+            ?? throw new InvalidOperationException($"No Keycloak user found for email '{email}'.");
     }
 
     private static AuthenticationHttpClient CreateHttpClient(KeycloakAdminOptions options)

@@ -24,6 +24,11 @@ public sealed partial class EntraIdentityProvider(
         return TrySendInvitation(email, name?.FullName, redirectUri, cancellationToken);
     }
 
+    public async Task InviteUser(string email, string redirectUri, CancellationToken cancellationToken)
+    {
+        await TrySendInvitation(email, displayName: null, redirectUri, cancellationToken);
+    }
+
     public async Task ResendInvitationEmail(string email, string redirectUri, CancellationToken cancellationToken)
     {
         await TrySendInvitation(email, displayName: null, redirectUri, cancellationToken);

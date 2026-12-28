@@ -11,11 +11,10 @@ public sealed class EmployeeInvitedEventHandler(
 {
     public async Task HandleAsync(EmployeeInvited @event, CancellationToken cancellationToken)
     {
-        await identityProvider.TryCreateUserWithPasswordSetup(
-            email: @event.Email,
-            name: null,
+        await identityProvider.InviteUser(
+            @event.Email,
             redirectUri: frontendOptions.Value.InvitationUrl,
-            cancellationToken: cancellationToken
+            cancellationToken
         );
     }
 }
