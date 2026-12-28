@@ -13,6 +13,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui';
+import { usePaginationQueryState } from '@/hooks/use-pagination-query-state';
 import { runForEach } from '@/lib/run-for-each';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -27,7 +28,7 @@ export const Customers = () => {
     const modalDialog = useModalDialog();
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+    const [pagination, setPagination] = usePaginationQueryState();
 
     const { mutateAsync: deleteCustomer } = useDeleteCustomer({ mutation: { meta: { showsOwnError: true } } });
 
@@ -54,10 +55,7 @@ export const Customers = () => {
         setRowSelection(Object.fromEntries(failedRows.map(row => [row.id, true])));
     };
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
-    const [debouncedSearch] = useDebouncedValue(search, {
-        wait: 400,
-        onExecute: () => setPagination(p => ({ ...p, pageIndex: 0 })),
-    });
+    const [debouncedSearch] = useDebouncedValue(search, { wait: 400 });
 
     const {
         data: response,
@@ -106,7 +104,10 @@ export const Customers = () => {
                         aria-label='Search customers'
                         placeholder='Search by name, email...'
                         value={search}
-                        onChange={event => setSearch(event.target.value)}
+                        onChange={event => {
+                            void setSearch(event.target.value);
+                            void setPagination({ pageIndex: 0 });
+                        }}
                     />
                 </InputGroup>
                 <div className='ms-auto flex items-center gap-2'>

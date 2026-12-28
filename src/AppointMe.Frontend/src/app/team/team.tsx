@@ -17,6 +17,7 @@ import {
     InputGroupInput,
     Separator,
 } from '@/components/ui';
+import { usePaginationQueryState } from '@/hooks/use-pagination-query-state';
 import { runForEach } from '@/lib/run-for-each';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -32,14 +33,11 @@ export const Team = () => {
     const canRemove = usePermission('employees:remove');
     const canManageOwners = usePermission('employees:manage_owners');
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+    const [pagination, setPagination] = usePaginationQueryState();
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
     const [debouncedSearch] = useDebouncedValue(search, {
         wait: 400,
-        onExecute: () => {
-            setPagination({ ...pagination, pageIndex: 0 });
-            setRowSelection({});
-        },
+        onExecute: () => setRowSelection({}),
     });
 
     const {
@@ -129,7 +127,10 @@ export const Team = () => {
                         aria-label='Search team members'
                         placeholder='Search by name, email...'
                         value={search}
-                        onChange={event => setSearch(event.target.value)}
+                        onChange={event => {
+                            void setSearch(event.target.value);
+                            void setPagination({ pageIndex: 0 });
+                        }}
                     />
                 </InputGroup>
                 <div className='ml-auto'>

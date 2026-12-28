@@ -27,7 +27,7 @@ function createCurrentCompanyStore() {
 
     const subscribe = (listener: Listener) => {
         listeners.add(listener);
-        return () => listeners.delete(listener);
+        return () => void listeners.delete(listener);
     };
 
     return { get, set, subscribe };
