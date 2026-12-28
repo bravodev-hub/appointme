@@ -155,7 +155,7 @@ Zod schema is **co-located** with the dialog, not in a separate file. Submit but
 ### Auth and permissions
 
 - `useCurrentUser()` → full `GetCurrentUserResponse` (auth state, memberships).
-- `useCurrentCompany()` → current `CompanyMembership` (`companyId`, `companyName`, `timeZone`).
+- `useCurrentCompany()` → current `CompanyMembershipDto` (`companyId`, `companyName`, `timeZone`).
 - `<Can permission='appointments:schedule'>…</Can>` gates UI by permission key. Permission strings are colon-namespaced (`<resource>:<action>`).
 
 ### Date / time / timezone — `components/format/`

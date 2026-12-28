@@ -8,7 +8,7 @@ public sealed record GetCurrentUserResponse
     public string? Initials { get; init; }
     public string? Email { get; init; }
     public bool HasPendingInvitations { get; init; }
-    public IReadOnlyList<CompanyMembership>? Companies { get; init; }
+    public IReadOnlyList<CompanyMembershipDto>? Companies { get; init; }
     public bool HasMembership { get; init; }
     public bool IsSuperAdmin { get; init; }
 }

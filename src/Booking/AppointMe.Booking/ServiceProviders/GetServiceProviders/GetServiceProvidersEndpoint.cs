@@ -7,14 +7,11 @@ internal sealed class GetServiceProvidersEndpoint : IEndpoint
         builder.MapGet("/booking/service-providers", GetServiceProviders).WithName(nameof(GetServiceProviders));
     }
 
-    private static async Task<IReadOnlyList<ServiceProviderDto>> GetServiceProviders(
+    private static async Task<GetServiceProvidersResponse> GetServiceProviders(
         IMessageBus bus,
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<IReadOnlyList<ServiceProviderDto>>(
-            new GetServiceProvidersQuery(),
-            cancellationToken
-        );
+        return await bus.InvokeAsync<GetServiceProvidersResponse>(new GetServiceProvidersQuery(), cancellationToken);
     }
 }

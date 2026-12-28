@@ -7,7 +7,7 @@ public sealed class GetAppointmentsQueryHandler(AppointmentsRepository repositor
     // The response is unpaged, so the range is capped instead. The calendar's month view asks for six weeks.
     private static readonly TimeSpan MaxRange = TimeSpan.FromDays(62);
 
-    public async Task<IReadOnlyList<AppointmentDto>> HandleAsync(
+    public async Task<GetAppointmentsResponse> HandleAsync(
         GetAppointmentsQuery query,
         CompanyId companyId,
         Principal principal,
@@ -19,6 +19,9 @@ public sealed class GetAppointmentsQueryHandler(AppointmentsRepository repositor
         var period = DateTimeOffsetPeriod.Create(query.From, query.To, MaxRange);
         var appointments = await repository.GetByDateRange(period, companyId, cancellationToken);
 
-        return [.. appointments.Select(appointment => appointment.Enrich())];
+        return new GetAppointmentsResponse
+        {
+            Appointments = [.. appointments.Select(appointment => appointment.Enrich())],
+        };
     }
 }

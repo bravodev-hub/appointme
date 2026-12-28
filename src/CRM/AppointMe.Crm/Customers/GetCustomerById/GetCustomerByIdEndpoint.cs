@@ -4,10 +4,14 @@ internal sealed class GetCustomerByIdEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/customers/{id:guid}", GetCustomer).WithName(nameof(GetCustomer));
+        builder.MapGet("/customers/{id:guid}", GetCustomerById).WithName(nameof(GetCustomerById));
     }
 
-    internal static async Task<CustomerDto> GetCustomer(Guid id, IMessageBus bus, CancellationToken cancellationToken)
+    internal static async Task<CustomerDto> GetCustomerById(
+        Guid id,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         return await bus.InvokeAsync<CustomerDto>(new GetCustomerByIdQuery { CustomerId = id }, cancellationToken);
     }

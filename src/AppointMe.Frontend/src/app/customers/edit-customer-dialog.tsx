@@ -1,5 +1,5 @@
 import { Gender } from '@/api/client.schemas';
-import { useGetCustomer, useUpdateCustomer } from '@/api/client.ts';
+import { useGetCustomerById, useUpdateCustomer } from '@/api/client.ts';
 import { ErrorWidget } from '@/components/error';
 import { SubmitButton } from '@/components/form';
 import { IModalProps } from '@/components/modal-dialog';
@@ -42,7 +42,7 @@ interface EditCustomerDialogProps extends IModalProps<void> {
 }
 
 export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustomerDialogProps) => {
-    const { data: customer, isLoadingError, refetch } = useGetCustomer(customerId);
+    const { data: customer, isLoadingError, refetch } = useGetCustomerById(customerId);
     const { mutateAsync: updateCustomer } = useUpdateCustomer();
 
     const { control, formState, handleSubmit, reset } = useForm<EditCustomerFormValues>({

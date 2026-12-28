@@ -1,9 +1,11 @@
+using System.Collections;
 using System.Reflection;
 using AppointMe.Shared.Domain.Common;
 using AppointMe.Shared.Domain.Errors;
 using AppointMe.Shared.Endpoints;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
@@ -24,6 +26,37 @@ public class EndpointTests
                     nameof(AuthorizationEndpointConventionBuilderExtensions.AllowAnonymous)
                 )
             );
+
+    private const BindingFlags AnyMethod =
+        BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+    /// <summary>The method that answers the request. Its name is the name of the operation in the API contract.</summary>
+    private static IEnumerable<MethodInfo> Operations => Endpoints.Select(OperationOf).OfType<MethodInfo>();
+
+    private static string SliceOf(Type endpoint) => endpoint.Name[..^"Endpoint".Length];
+
+    private static MethodInfo? OperationOf(Type endpoint) => endpoint.GetMethod(SliceOf(endpoint), AnyMethod);
+
+    /// <summary>What the operation answers: `Ok` and `NotFound` for a `Task` of `Results` of the two.</summary>
+    private static IEnumerable<Type> AnswersOf(MethodInfo operation)
+    {
+        var answer = operation.ReturnType;
+        if (answer.IsGenericType && answer.GetGenericTypeDefinition() == typeof(Task<>))
+        {
+            answer = answer.GetGenericArguments()[0];
+        }
+
+        return answer.IsGenericType && answer.IsAssignableTo(typeof(IResult))
+            ? [answer, .. answer.GetGenericArguments()]
+            : [answer];
+    }
+
+    private static bool IsEmptyOk(Type answer) =>
+        answer == typeof(void) || answer == typeof(Task) || answer == typeof(ValueTask) || answer == typeof(Ok);
+
+    private static bool IsList(Type answer) => answer != typeof(string) && answer.IsAssignableTo(typeof(IEnumerable));
+
+    private static string Describe(MethodInfo method) => $"{method.DeclaringType!.FullName}.{method.Name}";
 
     private static bool ValidatesInput(Type type) =>
         type.Dependencies.Any(dependency =>
@@ -80,7 +113,7 @@ public class EndpointTests
     {
         var violations = Endpoints
             .Where(type => type.HasNameEnding("Endpoint"))
-            .Where(type => !type.Namespace!.EndsWith("." + type.Name[..^"Endpoint".Length], StringComparison.Ordinal))
+            .Where(type => !type.Namespace!.EndsWith("." + SliceOf(type), StringComparison.Ordinal))
             .Select(type => type.FullName!);
 
         Rule.HasNoViolations(
@@ -105,18 +138,46 @@ public class EndpointTests
     public void should_name_the_result_it_returns()
     {
         var violations = Endpoints
-            .SelectMany(type =>
-                type.GetMethods(
-                    BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                )
-            )
+            .SelectMany(type => type.GetMethods(AnyMethod))
             .Where(method => method.ReturnType == typeof(IResult) || method.ReturnType == typeof(Task<IResult>))
-            .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}");
+            .Select(Describe);
 
         Rule.HasNoViolations(
             violations,
             "The API contract describes an IResult as a 200, whatever the endpoint answers. Return the type itself, such as "
                 + "NoContent or Created<T>, and Results<…> when there are several:"
+        );
+    }
+
+    [Fact]
+    public void should_have_a_method_named_after_the_slice()
+    {
+        var violations = Endpoints.Where(type => OperationOf(type) is null).Select(type => type.FullName!);
+
+        Rule.HasNoViolations(
+            violations,
+            "The method of an endpoint is named after its slice, because its name is the name of the operation in the API "
+                + "contract: `GetCustomerByIdEndpoint.GetCustomerById`:"
+        );
+    }
+
+    [Fact]
+    public void should_answer_NoContent_when_there_is_nothing_to_return()
+    {
+        var violations = Operations.Where(method => AnswersOf(method).Any(IsEmptyOk)).Select(Describe);
+
+        Rule.HasNoViolations(violations, "An answer without a body is a 204, so the endpoint returns NoContent:");
+    }
+
+    [Fact]
+    public void should_return_a_list_inside_a_response()
+    {
+        var violations = Operations.Where(method => AnswersOf(method).Any(IsList)).Select(Describe);
+
+        Rule.HasNoViolations(
+            violations,
+            "Nothing can be added next to a bare list without breaking its callers. Return a response with the list in a "
+                + "property:"
         );
     }
 

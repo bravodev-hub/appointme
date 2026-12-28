@@ -4,10 +4,10 @@ internal sealed class GetInvitationByIdEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/invitations/{id:guid}", GetInvitation).WithName(nameof(GetInvitation));
+        builder.MapGet("/invitations/{id:guid}", GetInvitationById).WithName(nameof(GetInvitationById));
     }
 
-    internal static async Task<InvitationDto> GetInvitation(
+    internal static async Task<InvitationDto> GetInvitationById(
         Guid id,
         IMessageBus bus,
         CancellationToken cancellationToken

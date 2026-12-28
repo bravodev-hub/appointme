@@ -5,7 +5,7 @@ namespace AppointMe.Booking.ServiceProviders.GetServiceProviders;
 
 public sealed class GetServiceProvidersQueryHandler(ServiceProvidersRepository repository)
 {
-    public async Task<IReadOnlyList<ServiceProviderDto>> HandleAsync(
+    public async Task<GetServiceProvidersResponse> HandleAsync(
         GetServiceProvidersQuery query,
         CompanyId companyId,
         Principal principal,
@@ -15,6 +15,9 @@ public sealed class GetServiceProvidersQueryHandler(ServiceProvidersRepository r
         principal.Require(AppointmentPermissions.View);
 
         var providers = await repository.GetAll(companyId, cancellationToken);
-        return [.. providers.Select(provider => provider.Enrich())];
+        return new GetServiceProvidersResponse
+        {
+            ServiceProviders = [.. providers.Select(provider => provider.Enrich())],
+        };
     }
 }

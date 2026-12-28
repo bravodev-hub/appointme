@@ -58,7 +58,12 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
     const [debouncedSearch] = useDebouncedValue(clientSearch, { wait: 300 });
     const [selectedClient, setSelectedClient] = useState<CustomerDto | null>(null);
 
-    const { data: providers, isLoadingError: providersFailed, refetch: refetchProviders } = useGetServiceProviders();
+    const {
+        data: providersResponse,
+        isLoadingError: providersFailed,
+        refetch: refetchProviders,
+    } = useGetServiceProviders();
+    const providers = providersResponse?.serviceProviders ?? [];
     const {
         data: customersResponse,
         isLoadingError: customersFailed,
@@ -227,7 +232,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                     </FieldLabel>
                                     <Select
                                         name='providerId'
-                                        items={(providers ?? []).map(provider => ({
+                                        items={providers.map(provider => ({
                                             value: provider.id,
                                             label: provider.fullName,
                                         }))}
@@ -238,7 +243,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                             <SelectValue placeholder='Select staff' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
-                                            {(providers ?? []).map(provider => (
+                                            {providers.map(provider => (
                                                 <SelectItem key={provider.id} value={provider.id}>
                                                     {provider.fullName}
                                                 </SelectItem>

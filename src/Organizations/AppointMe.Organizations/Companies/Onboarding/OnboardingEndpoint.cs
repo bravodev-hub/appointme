@@ -25,6 +25,10 @@ internal sealed class OnboardingEndpoint : IEndpoint
             new OnboardingCommand { Name = request.CompanyName, TimeZone = request.TimeZone },
             cancellationToken
         );
-        return TypedResults.CreatedAtRoute(result, nameof(GetCompanyByIdEndpoint.GetCompany), new { id = result.Id });
+        return TypedResults.CreatedAtRoute(
+            result,
+            nameof(GetCompanyByIdEndpoint.GetCompanyById),
+            new { id = result.Id }
+        );
     }
 }

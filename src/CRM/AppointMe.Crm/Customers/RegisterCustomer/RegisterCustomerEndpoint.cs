@@ -28,6 +28,10 @@ internal sealed class RegisterCustomerEndpoint : IEndpoint
             },
             cancellationToken
         );
-        return TypedResults.CreatedAtRoute(result, nameof(GetCustomerByIdEndpoint.GetCustomer), new { id = result.Id });
+        return TypedResults.CreatedAtRoute(
+            result,
+            nameof(GetCustomerByIdEndpoint.GetCustomerById),
+            new { id = result.Id }
+        );
     }
 }

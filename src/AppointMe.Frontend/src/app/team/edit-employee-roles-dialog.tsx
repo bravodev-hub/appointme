@@ -1,7 +1,7 @@
 import { RoleCheckboxGroup } from './role-checkbox-group';
 import { roleSchema } from './roles';
 import { Role, TeamMemberDto } from '@/api/client.schemas.ts';
-import { useUpdateRoles } from '@/api/client.ts';
+import { useUpdateEmployeeRoles } from '@/api/client.ts';
 import { usePermission } from '@/components/auth';
 import { SubmitButton } from '@/components/form';
 import { IModalProps } from '@/components/modal-dialog';
@@ -32,7 +32,7 @@ interface EditEmployeeRolesDialogProps extends IModalProps<void> {
 
 export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmployeeRolesDialogProps) => {
     const canManageOwners = usePermission('employees:manage_owners');
-    const { mutateAsync: updateRoles } = useUpdateRoles();
+    const { mutateAsync: updateEmployeeRoles } = useUpdateEmployeeRoles();
 
     const { control, formState, handleSubmit } = useForm<EditRolesFormValues>({
         resolver: zodResolver(formSchema),
@@ -42,7 +42,7 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
     });
 
     const onSubmit = async (data: EditRolesFormValues) => {
-        await updateRoles({ id: employee.id, data: { roles: data.roles } });
+        await updateEmployeeRoles({ id: employee.id, data: { roles: data.roles } });
         toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` });
         resolve();
     };

@@ -7,13 +7,13 @@ internal sealed class GetAppointmentsEndpoint : IEndpoint
         builder.MapGet("/appointments", GetAppointments).WithName(nameof(GetAppointments));
     }
 
-    private static async Task<IReadOnlyList<AppointmentDto>> GetAppointments(
+    private static async Task<GetAppointmentsResponse> GetAppointments(
         [AsParameters] GetAppointmentsRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken
     )
     {
-        return await bus.InvokeAsync<IReadOnlyList<AppointmentDto>>(
+        return await bus.InvokeAsync<GetAppointmentsResponse>(
             new GetAppointmentsQuery { From = request.From, To = request.To },
             cancellationToken
         );

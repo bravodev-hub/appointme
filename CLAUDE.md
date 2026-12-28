@@ -237,7 +237,7 @@ Customers/
 Slice rules:
 - Handlers are `sealed`. A handler method that returns a `Task` or `ValueTask` is `HandleAsync`; a synchronous one is `Handle`. Its parameters are the message, `CompanyId`, `Principal`, `Identity` and `CancellationToken`, in this order, without those it doesn't need.
 - An endpoint creates its command or query itself and only copies the values of the request into it. The handler creates the value objects and rejects what is invalid, so the rules hold whoever sends the message.
-- Requests, commands, queries, responses and DTOs are sealed records with `required … { get; init; }` properties, not positional parameters, so every value is named where it is set. An optional property leaves out `required`. Collections in them are `IReadOnlyList` or `IReadOnlyDictionary`. An id in a command or query is named after what it identifies: `EmployeeId`, not `Id`.
+- Requests, commands, queries, responses and DTOs are sealed records with `required … { get; init; }` properties, not positional parameters, so every value is named where it is set. An optional property leaves out `required`. A type inside a request or response is a `…Dto`. Collections in them are `IReadOnlyList` or `IReadOnlyDictionary`. An id in a command or query is named after what it identifies: `EmployeeId`, not `Id`.
 - Dapper is used only inside `Database` namespaces (repositories and their records). A query handler may read through a Dapper repository or through EF Core, whichever fits the query.
 - A public method of a Dapper repository ends with `CompanyId companyId, CancellationToken cancellationToken`. EF Core reads are scoped by the `DbContext` query filter, which every entity with a `CompanyId` must have; hand-written SQL has no such net, so the signature is the guard. The test checks the signature only: the `WHERE [CompanyId] = @CompanyId` is still yours to write.
 - Events (domain and integration) are sealed positional records named for what happened, without an `Event` suffix: `CustomerRegistered`, not `CustomerRegisteredEvent`. Their handlers keep the `EventHandler` suffix (`CustomerRegisteredEventHandler`). An aggregate raises them with `Raise`. A handler does not return an event: only a raised event is sent as the system.
@@ -249,7 +249,11 @@ Slice rules:
 - Shared infrastructure (EF type configurations, Dapper queries reused across slices, ID types, the aggregate itself) lives alongside the slices in the parent feature folder, not inside any one slice.
 - Endpoints, job registrars and the `…Queries` classes that extend a `DbSet` are `internal`: only their module uses them.
 
-**Endpoint Convention**: Implement `IEndpoint` interface. Endpoints are auto-discovered via Scrutor.
+**Endpoint Convention**: Implement `IEndpoint` interface. Endpoints are auto-discovered via Scrutor. What callers see follows one shape:
+
+- The method of an endpoint is named after its slice (`GetCustomerByIdEndpoint.GetCustomerById`), and `.WithName(nameof(…))` makes that the name of the operation, so the generated hook is `useGetCustomerById`.
+- An answer without a body is a 204: the endpoint returns `NoContent`.
+- A list is a property of a response (`GetAppointmentsResponse.Appointments`), never the answer itself, so that something can be added next to it later.
 
 **Module Registration**: Each module exposes extension methods:
 ```csharp

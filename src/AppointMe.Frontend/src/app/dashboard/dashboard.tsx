@@ -46,12 +46,12 @@ const DashboardContent = () => {
         refetch,
     } = useGetDashboardStats(
         {
-            From: period.from,
-            To: period.to,
-            CompareFrom: period.compareFrom,
-            CompareTo: period.compareTo,
-            Bucket: period.bucket,
-            TimeZone: period.timeZone,
+            from: period.from,
+            to: period.to,
+            compareFrom: period.compareFrom,
+            compareTo: period.compareTo,
+            bucket: period.bucket,
+            timeZone: period.timeZone,
         },
         { query: { enabled: canViewAppointmentStats, placeholderData: keepPreviousData } },
     );

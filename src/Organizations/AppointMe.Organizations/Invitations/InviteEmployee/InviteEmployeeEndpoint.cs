@@ -26,7 +26,7 @@ internal sealed class InviteEmployeeEndpoint : IEndpoint
         );
         return TypedResults.CreatedAtRoute(
             result,
-            nameof(GetInvitationByIdEndpoint.GetInvitation),
+            nameof(GetInvitationByIdEndpoint.GetInvitationById),
             new { id = result.Id }
         );
     }

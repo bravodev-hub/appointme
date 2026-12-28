@@ -82,7 +82,7 @@ export interface CompanyDto {
     timeZone: string;
 }
 
-export interface CompanyMembership {
+export interface CompanyMembershipDto {
     companyId: string;
     companyName: string;
     timeZone: string;
@@ -111,6 +111,10 @@ export interface CustomerDto {
     registrationDate: string;
 }
 
+export interface GetAppointmentsResponse {
+    appointments: AppointmentDto[];
+}
+
 export interface GetCurrentUserAccessResponse {
     companyId: string;
     roles: string[];
@@ -129,7 +133,7 @@ export interface GetCurrentUserResponse {
     email?: string | null;
     hasPendingInvitations?: boolean;
     /** @nullable */
-    companies?: CompanyMembership[] | null;
+    companies?: CompanyMembershipDto[] | null;
     hasMembership?: boolean;
     isSuperAdmin?: boolean;
 }
@@ -252,6 +256,20 @@ export interface PermissionGroupDto {
 export interface GetPermissionsResponse {
     roles: RoleDefinitionDto[];
     groups: PermissionGroupDto[];
+}
+
+export interface ServiceProviderDto {
+    id: string;
+    /** @nullable */
+    firstName?: string | null;
+    /** @nullable */
+    lastName?: string | null;
+    /** @nullable */
+    fullName?: string | null;
+}
+
+export interface GetServiceProvidersResponse {
+    serviceProviders: ServiceProviderDto[];
 }
 
 export type TeamMemberType = (typeof TeamMemberType)[keyof typeof TeamMemberType];
@@ -399,16 +417,6 @@ export interface ScheduleAppointmentResponse {
     id: string;
 }
 
-export interface ServiceProviderDto {
-    id: string;
-    /** @nullable */
-    firstName?: string | null;
-    /** @nullable */
-    lastName?: string | null;
-    /** @nullable */
-    fullName?: string | null;
-}
-
 export interface SignupRequest {
     name: string;
     email: string;
@@ -452,30 +460,30 @@ export type GetCustomersParams = {
 };
 
 export type GetNewCustomerStatsParams = {
-    From: string;
-    To: string;
-    CompareFrom?: string;
-    CompareTo?: string;
-    Bucket: string;
-    TimeZone: string;
+    from: string;
+    to: string;
+    compareFrom?: string;
+    compareTo?: string;
+    bucket: string;
+    timeZone: string;
 };
 
 export type GetPeakHoursParams = {
-    From: string;
-    To: string;
-    TimeZone: string;
+    from: string;
+    to: string;
+    timeZone: string;
 };
 
 export type GetDashboardStatsParams = {
-    From: string;
-    To: string;
-    CompareFrom?: string;
-    CompareTo?: string;
-    Bucket: string;
-    TimeZone: string;
+    from: string;
+    to: string;
+    compareFrom?: string;
+    compareTo?: string;
+    bucket: string;
+    timeZone: string;
 };
 
 export type GetAppointmentsParams = {
-    From: string;
-    To: string;
+    from: string;
+    to: string;
 };

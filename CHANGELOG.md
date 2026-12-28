@@ -30,6 +30,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DROP TYPE IF EXISTS dbo.EnvelopeIdList;
   ```
 
+- **The API contract follows one shape.** The generated client covers it; another caller of the API
+  has to change:
+  - An answer without a body is a 204 instead of an empty 200.
+  - `GET /appointments` answers `{ "appointments": […] }` and `GET /booking/service-providers` answers
+    `{ "serviceProviders": […] }`, not a bare list.
+  - Operations are named after their action: `GetCustomerById`, `GetAppointmentById`, `GetCompanyById`,
+    `GetInvitationById` and `UpdateEmployeeRoles`.
+  - Query parameters are in camel case, such as `timeZone`. The old spelling still works.
+
 ## [1.4.0] — 2026-12-13
 
 The **.NET 11 and guardrails** release. Every project moves to .NET 11 and C# 15, with

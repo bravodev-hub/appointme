@@ -17,13 +17,13 @@ internal sealed class SignupEndpoint : IEndpoint
             .RequireRateLimiting(SignupRateLimit.Policy);
     }
 
-    private static async Task<Ok> Signup(
+    private static async Task<NoContent> Signup(
         [FromBody] SignupRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken
     )
     {
         await bus.InvokeAsync(new SignupCommand { Name = request.Name, Email = request.Email }, cancellationToken);
-        return TypedResults.Ok();
+        return TypedResults.NoContent();
     }
 }

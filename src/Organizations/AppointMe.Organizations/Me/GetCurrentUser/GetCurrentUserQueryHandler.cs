@@ -24,7 +24,7 @@ public sealed class GetCurrentUserQueryHandler(OrganizationsDbContext dbContext,
             .Where(employee => employee.UserId == user.Id)
             .Join(dbContext.Companies, employee => employee.CompanyId, company => company.Id, (_, company) => company)
             .OrderBy(company => company.Name)
-            .Select(company => new CompanyMembership
+            .Select(company => new CompanyMembershipDto
             {
                 CompanyId = company.Id.Value,
                 CompanyName = company.Name.Value,

@@ -35,13 +35,13 @@ export const PeakHeatmap = () => {
         const today = Temporal.Now.plainDateISO(timeZone);
         const toUtcIso = (date: Temporal.PlainDate) => date.toZonedDateTime(timeZone).toInstant().toString();
         return {
-            From: toUtcIso(today.subtract({ days: 27 })),
-            To: toUtcIso(today.add({ days: 1 })),
+            from: toUtcIso(today.subtract({ days: 27 })),
+            to: toUtcIso(today.add({ days: 1 })),
         };
     }, [timeZone]);
 
     const { data, isLoadingError, refetch } = useGetPeakHours(
-        { From: range.From, To: range.To, TimeZone: timeZone },
+        { from: range.from, to: range.to, timeZone },
         { query: { staleTime: 5 * 60 * 1000 } },
     );
 

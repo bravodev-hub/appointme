@@ -28,21 +28,16 @@ export const Appointments = () => {
     const initialView: ViewKey = isMobile ? 'day' : 'week';
 
     const [preview, setPreview] = useState<{ appointment: AppointmentDto; x: number; y: number } | null>(null);
-    const [dateRange, setDateRange] = useState<{ From: string; To: string } | null>(null);
+    const [dateRange, setDateRange] = useState<{ from: string; to: string } | null>(null);
 
     const { mutateAsync: cancelAppointmentMutation } = useCancelAppointment();
 
-    const {
-        data: appointments,
-        isFetching,
-        isLoadingError,
-        refetch,
-    } = useGetAppointments(dateRange ?? { From: '', To: '' }, {
+    const { data, isFetching, isLoadingError, refetch } = useGetAppointments(dateRange ?? { from: '', to: '' }, {
         query: { enabled: dateRange !== null, placeholderData: keepPreviousData },
     });
 
     const handleDatesSet = useCallback(({ start, end }: DatesSetInfo) => {
-        queueMicrotask(() => setDateRange({ From: start.toISOString(), To: end.toISOString() }));
+        queueMicrotask(() => setDateRange({ from: start.toISOString(), to: end.toISOString() }));
     }, []);
 
     const openScheduleDialog = useCallback(
@@ -96,20 +91,20 @@ export const Appointments = () => {
 
     const events = useMemo(
         () =>
-            appointments?.map(appointment => ({
+            data?.appointments.map(appointment => ({
                 id: appointment.id,
                 start: appointment.start,
                 end: appointment.end,
                 extendedProps: appointment,
             })) ?? [],
-        [appointments],
+        [data],
     );
 
     return (
         <div className='flex min-h-0 w-full flex-1 flex-col'>
             <CalendarToolbar
                 initialView={initialView}
-                range={dateRange && { start: dateRange.From, end: dateRange.To }}
+                range={dateRange && { start: dateRange.from, end: dateRange.to }}
                 onToday={() => calendarController.today()}
                 onPrev={() => calendarController.prev()}
                 onNext={() => calendarController.next()}

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+
 namespace AppointMe.Organizations.Employees.DeleteEmployee;
 
 internal sealed class DeleteEmployeeEndpoint : IEndpoint
@@ -7,8 +9,9 @@ internal sealed class DeleteEmployeeEndpoint : IEndpoint
         builder.MapDelete("/employees/{id:guid}", DeleteEmployee).WithName(nameof(DeleteEmployee));
     }
 
-    private static async Task DeleteEmployee(Guid id, IMessageBus bus, CancellationToken cancellationToken)
+    private static async Task<NoContent> DeleteEmployee(Guid id, IMessageBus bus, CancellationToken cancellationToken)
     {
         await bus.InvokeAsync(new DeleteEmployeeCommand { EmployeeId = id }, cancellationToken);
+        return TypedResults.NoContent();
     }
 }

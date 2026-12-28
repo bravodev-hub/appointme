@@ -1,5 +1,5 @@
 import { EditCustomerDialog } from './edit-customer-dialog';
-import { useGetCustomer } from '@/api/client';
+import { useGetCustomerById } from '@/api/client';
 import { Can } from '@/components/auth/can';
 import { ErrorWidget } from '@/components/error';
 import { FormattedDate } from '@/components/format';
@@ -23,7 +23,7 @@ export const CustomerProfile = () => {
         error,
         isLoadingError,
         refetch,
-    } = useGetCustomer(id!, {
+    } = useGetCustomerById(id!, {
         query: {
             enabled: !!id,
         },

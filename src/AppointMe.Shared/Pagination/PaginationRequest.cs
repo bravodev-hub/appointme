@@ -1,13 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
-
 namespace AppointMe.Shared.Pagination;
 
 public record PaginationRequest
 {
-    [FromQuery(Name = "limit")]
     public int? Limit { get; init; }
-
-    [FromQuery(Name = "page")]
     public int? Page { get; init; }
 }
 

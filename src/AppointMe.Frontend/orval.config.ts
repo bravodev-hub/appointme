@@ -22,7 +22,7 @@ export default defineConfig({
                         },
                         {
                             onMutations: ['updateCustomer'],
-                            invalidates: ['getCustomers', { query: 'getCustomer', params: ['id'] }],
+                            invalidates: ['getCustomers', { query: 'getCustomerById', params: ['id'] }],
                         },
                         {
                             onMutations: ['scheduleAppointment', 'rescheduleAppointment', 'cancelAppointment'],
@@ -33,7 +33,7 @@ export default defineConfig({
                                 'inviteEmployee',
                                 'resendInvitation',
                                 'cancelInvitation',
-                                'updateRoles',
+                                'updateEmployeeRoles',
                                 'deleteEmployee',
                             ],
                             invalidates: ['getTeam'],

@@ -34,6 +34,10 @@ public class DataTypeTests
     private static bool IsReadOnlyCollection(Type type) =>
         type.IsGenericType && ReadOnlyCollections.Contains(type.GetGenericTypeDefinition());
 
+    /// <summary>The type of a value, or of the items of a list, a page or a dictionary.</summary>
+    private static IEnumerable<Type> TypesIn(Type type) =>
+        type.IsGenericType ? type.GetGenericArguments().SelectMany(TypesIn) : [type];
+
     [Fact]
     public void should_find_data_types_of_every_kind()
     {
@@ -73,6 +77,19 @@ public class DataTypeTests
             violations,
             "A property of a request, command, query, response or DTO is `init`, not `set`:"
         );
+    }
+
+    [Fact]
+    public void should_have_the_Dto_suffix_inside_a_request_or_response()
+    {
+        var violations = Properties
+            .Where(property => !Messages.Any(property.DeclaringType!.HasNameEnding))
+            .SelectMany(property => TypesIn(property.PropertyType))
+            .Where(type => type.IsClass && Solution.ModuleTypes.Contains(type) && !type.HasNameEnding("Dto"))
+            .Select(type => type.FullName!)
+            .Distinct();
+
+        Rule.HasNoViolations(violations, "A type inside a request, response or DTO is a …Dto:");
     }
 
     [Fact]

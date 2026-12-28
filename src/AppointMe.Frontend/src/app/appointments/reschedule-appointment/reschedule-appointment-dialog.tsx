@@ -35,7 +35,8 @@ interface RescheduleAppointmentDialogProps extends IModalProps<boolean> {
 
 export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: RescheduleAppointmentDialogProps) => {
     const timeZone = useTimeZone();
-    const { data: providers, isLoadingError, refetch } = useGetServiceProviders();
+    const { data: providersResponse, isLoadingError, refetch } = useGetServiceProviders();
+    const providers = providersResponse?.serviceProviders ?? [];
     const { mutateAsync: reschedule } = useRescheduleAppointment();
 
     const { control, formState, handleSubmit } = useForm<FormValues>({
@@ -79,7 +80,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                     </FieldLabel>
                                     <Select
                                         name='providerId'
-                                        items={(providers ?? []).map(provider => ({
+                                        items={providers.map(provider => ({
                                             value: provider.id,
                                             label: provider.fullName,
                                         }))}
@@ -90,7 +91,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                             <SelectValue placeholder='Select provider' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
-                                            {(providers ?? []).map(p => (
+                                            {providers.map(p => (
                                                 <SelectItem key={p.id} value={p.id}>
                                                     {p.fullName}
                                                 </SelectItem>

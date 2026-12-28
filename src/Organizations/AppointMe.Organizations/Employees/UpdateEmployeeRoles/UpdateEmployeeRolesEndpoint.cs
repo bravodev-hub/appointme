@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Organizations.Employees.UpdateEmployeeRoles;
@@ -6,10 +7,10 @@ internal sealed class UpdateEmployeeRolesEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapPut("/employees/{id:guid}/roles", UpdateRoles).WithName(nameof(UpdateRoles));
+        builder.MapPut("/employees/{id:guid}/roles", UpdateEmployeeRoles).WithName(nameof(UpdateEmployeeRoles));
     }
 
-    private static async Task UpdateRoles(
+    private static async Task<NoContent> UpdateEmployeeRoles(
         Guid id,
         [FromBody] UpdateEmployeeRolesRequest request,
         IMessageBus bus,
@@ -20,5 +21,6 @@ internal sealed class UpdateEmployeeRolesEndpoint : IEndpoint
             new UpdateEmployeeRolesCommand { EmployeeId = id, Roles = request.Roles },
             cancellationToken
         );
+        return TypedResults.NoContent();
     }
 }

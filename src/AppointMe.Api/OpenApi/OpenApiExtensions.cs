@@ -12,6 +12,7 @@ internal static class OpenApiExtensions
             services.AddOpenApi(options =>
             {
                 options.AddOperationTransformer<ApiProblemOperationTransformer>();
+                options.AddOperationTransformer<CamelCaseQueryOperationTransformer>();
                 options.AddSchemaTransformer<PermissionSchemaTransformer>();
                 options.AddSchemaTransformer<RoleSchemaTransformer>();
                 options.AddSchemaTransformer<ErrorCodeSchemaTransformer>();

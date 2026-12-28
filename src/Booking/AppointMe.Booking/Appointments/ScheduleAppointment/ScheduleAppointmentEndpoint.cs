@@ -30,7 +30,7 @@ internal sealed class ScheduleAppointmentEndpoint : IEndpoint
         );
         return TypedResults.CreatedAtRoute(
             result,
-            nameof(GetAppointmentByIdEndpoint.GetAppointment),
+            nameof(GetAppointmentByIdEndpoint.GetAppointmentById),
             new { id = result.Id }
         );
     }

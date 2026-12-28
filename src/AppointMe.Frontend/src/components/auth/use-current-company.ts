@@ -1,8 +1,8 @@
-import { CompanyMembership } from '@/api/client.schemas';
+import { CompanyMembershipDto } from '@/api/client.schemas';
 import { createContext, use } from 'react';
 
 export interface CurrentCompanyContextValue {
-    currentCompany: CompanyMembership;
+    currentCompany: CompanyMembershipDto;
     setCurrentCompany: (companyId: string) => void;
 }
 
