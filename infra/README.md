@@ -236,14 +236,17 @@ git push origin v1.2.0
 The `devtest` workflow first builds and tests, then builds the container image
 in ACR (tagged with the release version, which the app's footer shows, and the
 commit's short SHA), points the Web App at it and restarts it. EF migrations run
-on container startup before the API serves traffic. To redeploy an existing
-release, run the workflow manually from the Actions tab against that tag. To
-deploy `main` without cutting a release, run it manually against `main`; the
-footer then shows `main-<short sha>`. A manual run against any other branch
-only builds and tests.
+on container startup before the API serves traffic. The run is green only once
+the new version is running: its page names the version, and `/health` answers. If
+that takes longer than 10 minutes, the run fails, and the Web App's log stream
+says why.
 
-Verify: the run is green, and `https://<your-app-service>.azurewebsites.net`
-responds (allow a couple of minutes for the first container start).
+To redeploy an existing release, run the workflow manually from the Actions tab
+against that tag. To deploy `main` without cutting a release, run it manually
+against `main`; the footer then shows `main-<short sha>`. A manual run against
+any other branch only builds and tests.
+
+Verify: the run is green.
 
 ## Moving an existing environment off the SQL password
 

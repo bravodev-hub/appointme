@@ -6,9 +6,10 @@
 #   image          — build the container image, without pushing it (same triggers)
 #   infrastructure — compile the Bicep, without deploying it (same triggers)
 #   deploy-devtest — build the API container in ACR (az acr build, server-side),
-#                    repoint the devtest Web App at it, and restart it. Runs on a
-#                    pushed v* release tag, or on a manual run (workflow_dispatch)
-#                    against a v* tag or main. A push to main never deploys.
+#                    repoint the devtest Web App at it, restart it, and wait until
+#                    the new version is running. Runs on a pushed v* release tag, or
+#                    on a manual run (workflow_dispatch) against a v* tag or main. A
+#                    push to main never deploys.
 #
 # Releasing: `git tag v1.2.0 && git push origin v1.2.0`.
 #
@@ -220,3 +221,28 @@ jobs:
           az webapp restart \
             --name "${{ secrets.APP_SERVICE_NAME }}" \
             --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}"
+
+      # The restart doesn't wait for the app. The old version can still answer for a while, so a
+      # healthy app isn't enough: the page also has to name the version that was just deployed.
+      - name: Wait until the new version is running
+        run: |
+          host=$(az webapp show \
+            --name "${{ secrets.APP_SERVICE_NAME }}" \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --query defaultHostName --output tsv)
+
+          deadline=$((SECONDS + 600))
+          while (( SECONDS < deadline )); do
+            health=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' "https://$host/health" || true)
+            version=$(curl --silent --max-time 10 "https://$host/" | sed -n 's/.*<meta name="version" content="\([^"]*\)".*/\1/p')
+            echo "version: ${version:-no answer}, /health: $health"
+
+            if [[ "$version" == "$APP_VERSION" && "$health" == "200" ]]; then
+              exit 0
+            fi
+
+            sleep 10
+          done
+
+          echo "::error::$APP_VERSION isn't running after 10 minutes (version: ${version:-no answer}, /health: $health). The log stream of the Web App says why."
+          exit 1

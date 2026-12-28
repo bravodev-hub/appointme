@@ -14,6 +14,10 @@ export default defineConfig(({ mode }) => {
     const proxyTarget = aspireApiHttps || aspireApiHttp || env.VITE_API_PROXY_TARGET;
 
     return {
+        define: {
+            // Shown in the footer and in the page's <meta name="version">. The Dockerfile sets the real one.
+            'import.meta.env.VITE_APP_VERSION': JSON.stringify(env.VITE_APP_VERSION ?? 'dev'),
+        },
         lint: {
             // Oxlint's defaults (oxc, typescript, unicorn) plus React, with every correctness rule failing CI.
             plugins: ['oxc', 'typescript', 'unicorn', 'react'],
