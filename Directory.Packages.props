@@ -56,8 +56,6 @@
     <!-- Transitive pin: GHSA-r5w3-c3gf-w53h is fixed in 18.1.2; Aspire.Hosting 17.0.2 still resolves 18.1.0. Drop once
          Aspire references a fixed version. -->
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />

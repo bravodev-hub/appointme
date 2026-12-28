@@ -94,8 +94,7 @@ family's identity-preserving rename of `"Demo@AppointMe.DEV"` — both must fold
 to the same string, which only holds if this bucket preserves the user's own
 separators (e.g. the dot in `"Contoso.Booking"`) exactly as `identityBucket`
 does, rather than normalizing them to hyphens. The same value is also what
-keeps `main.bicep`'s apostrophe-quoted values in
-sync with `main.json`'s double-quoted compiled equivalents (`tokQuot`) and with
+keeps `main.bicep`'s apostrophe-quoted values in sync with
 `appointme-realm.json`'s own realm name and URL-path segments (`tokQuot`,
 `tokSlash`).
 
@@ -134,13 +133,13 @@ sits in a context stricter than either bucket above allows: `tokA` is
 `Program.cs`'s `var appointmeApi = ...` C# local (a literal hyphen or dot
 mid-identifier would not compile); `tokColon` is `orval.config.ts`'s unquoted
 object key `appointme: { ... }` (a hyphen there is a JS syntax error — caught
-for real by `npm run check`); `tokDollar` and `tokBrace` are `main.bicep`'s /
-`main.json`'s ACR and storage-account name construction
-(`"acrappointme${...}"` / `"acrappointme{0}{1}"`), which Azure restricts to
-lowercase alphanumeric only (no hyphens, no dots); `tokD` is the illustrative
+for real by `npm run check`); `tokDollar` is `main.bicep`'s ACR and
+storage-account name construction (`"acrappointme${...}"`), which Azure restricts
+to lowercase alphanumeric only (no hyphens, no dots); `tokD` is the illustrative
 `"acrappointmedevtest.azurecr.io"` description string for that same ACR name,
-kept consistent with it rather than given its own style; `tokUnder`
-has no occurrence at the moment (it was `main.bicepparam`'s SQL admin login).
+kept consistent with it rather than given its own style; `tokBrace` and `tokUnder`
+have no occurrence at the moment (they were the same names in the compiled Bicep and
+`main.bicepparam`'s SQL admin login).
 
 **Values that every project gets anew.** `secretFrontend`, `secretApi` and `secretDemo` replace the Keycloak client
 secrets wherever they occur (the realm file, `appsettings.Development.json`, `.gitleaks.toml`) with a generated value,

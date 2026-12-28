@@ -17,7 +17,7 @@ export const runForEach = async <TItem>(
     { nameOf, success, failure }: RunForEachOptions<TItem>,
 ): Promise<TItem[]> => {
     const results = await Promise.allSettled(items.map(action));
-    const failed = items.filter((_, index) => results[index].status === 'rejected');
+    const failed = items.filter((_, index) => results[index]?.status === 'rejected');
     const reasons = results.filter(result => result.status === 'rejected').map(result => errorMessage(result.reason));
 
     if (failed.length === 0) {

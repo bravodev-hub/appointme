@@ -12,13 +12,13 @@ interface ErrorBoundaryState {
 // Logging happens centrally in `createRoot`'s `onCaughtError` callback (React 19+),
 // so this boundary only needs to derive fallback state and render the screen.
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-    state: ErrorBoundaryState = { hasError: false };
+    override state: ErrorBoundaryState = { hasError: false };
 
     static getDerivedStateFromError(): ErrorBoundaryState {
         return { hasError: true };
     }
 
-    render() {
+    override render() {
         if (this.state.hasError) {
             return <ErrorScreen />;
         }

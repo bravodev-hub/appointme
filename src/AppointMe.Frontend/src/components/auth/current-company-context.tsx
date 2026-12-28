@@ -13,8 +13,10 @@ export const CurrentCompanyProvider = ({ children }: { children: ReactNode }) =>
     }, [companies, currentCompanyId]);
 
     useEffect(() => {
-        if (companies?.length && !currentCompany) {
-            setCurrentCompany(companies[0].companyId);
+        const firstCompany = companies?.[0];
+
+        if (firstCompany && !currentCompany) {
+            setCurrentCompany(firstCompany.companyId);
         }
     }, [companies, currentCompany, setCurrentCompany]);
 

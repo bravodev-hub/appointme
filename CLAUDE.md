@@ -44,6 +44,7 @@ the context. `.config/dotnet-ef.json` supplies the startup project (`src/Appoint
 `--startup-project` is not needed:
 
 ```bash
+dotnet tool restore        # once per clone, installs `dotnet ef`
 cd src/CRM/AppointMe.Crm
 dotnet ef migrations add AddSomething --context CrmDbContext
 dotnet ef migrations has-pending-model-changes --context CrmDbContext
