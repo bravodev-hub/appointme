@@ -65,6 +65,31 @@ sqlServer.WithCommand(
     }
 );
 
+appointmeApi.WithCommand(
+    "convert-id",
+    "Convert an id",
+    IdConverter.Convert,
+    new CommandOptions
+    {
+        Description = "Turns an id of the API into the GUID that the database and the logs have, or a GUID into an id.",
+        Arguments =
+        [
+            new InteractionInput
+            {
+                Name = "id",
+                Label = "Id or GUID",
+                Description =
+                    "For an id, write its prefix in front of the GUID: cus_01890a5d-ac96-774b-bcce-b302099a8057",
+                Placeholder = "cus_01h455vb4pex5vsknk084sn02q",
+                InputType = InputType.Text,
+                Required = true,
+            },
+        ],
+        IconName = "ArrowSwap",
+        IsHighlighted = true,
+    }
+);
+
 // AddViteApp runs `npm install` first and gives the app a single endpoint named "http". The dev server uses the
 // .NET dev certificate, and the Keycloak realm's redirect URIs and the API's Frontend:BaseUrl expect
 // https://localhost:5173, so that endpoint is pinned to 5173 and switched to https rather than adding a second one.

@@ -296,6 +296,8 @@ Next to it, the module declares `[assembly: WolverineModule]`. Without it, Wolve
 - Events, the other types in `Contracts`, the queue, the database and the logs have the `Guid`.
 - A property that can have ids of several kinds is a union, such as `TeamMemberId`.
 
+While Aspire is running, `aspire resource appointme-api convert-id --id cus_…` prints the GUID of an id, and `--id cus_<GUID>` the id.
+
 **Value Objects**: Value objects like `PersonName`, `DateOfBirth`, `Email`, `LongString` live in `AppointMe.Shared/Domain/Common`. They expose two kinds of constructors:
 
 - The **primary constructor** (`new DateOfBirth(value)`, `new Email(value)`, `new PersonName(...)`) is unvalidated. Reserve it for trusted paths only — EF Core materialization via `HasConversion`, Dapper projections, and similar infrastructure code.

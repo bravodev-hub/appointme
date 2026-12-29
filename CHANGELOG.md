@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Convert an id** in the Aspire dashboard, on the API, turns an id with a prefix into the GUID that
+  the database and the logs have, and back. In a terminal it is
+  `aspire resource appointme-api convert-id --id cus_…`.
+
 ### Changed
 
 - **Ids in the API have a prefix that says what they identify**, such as

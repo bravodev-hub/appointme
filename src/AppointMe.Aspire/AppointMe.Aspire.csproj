@@ -14,4 +14,7 @@
     <PackageReference Include="Aspire.Hosting.Keycloak" />
     <PackageReference Include="Aspire.Hosting.SqlServer" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\AppointMe.Shared\Identifiers\Base32.cs" Link="Base32.cs" />
+  </ItemGroup>
 </Project>

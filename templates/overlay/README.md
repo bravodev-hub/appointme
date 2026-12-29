@@ -73,6 +73,13 @@ Server resource and choose **Reset local data**. It deletes the database and all
 Keycloak data, and starts both again as on the first run. With Docker Compose, stop the
 API, run `docker compose down -v` and `docker compose up -d`, and start the API again.
 
+### Find the GUID of an id
+
+The API and the addresses of pages have ids with a prefix, such as
+`cus_01h455vb4pex5vsknk084sn02q`. The database and the logs have the GUID. To convert one,
+click ⇄ (**Convert an id**) in the row of the API in the Aspire dashboard. It also works the
+other way: write the prefix in front of the GUID, `cus_01890a5d-ac96-774b-bcce-b302099a8057`.
+
 ### When a background message fails
 
 When the handler of an event fails, the user sees nothing: the request that caused the

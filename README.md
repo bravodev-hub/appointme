@@ -182,6 +182,16 @@ In the Aspire dashboard, open the actions of `appointme-sql` and choose **Reset 
 
 With Docker Compose, stop the API, run `docker compose down -v` and `docker compose up -d`, and start the API again.
 
+### Find the GUID of an id
+
+The API and the addresses of pages have ids with a prefix, such as `cus_01h455vb4pex5vsknk084sn02q`. The database and the logs have the GUID. To convert one, click ⇄ (**Convert an id**) in the row of `appointme-api` in the Aspire dashboard, or run this, if you have the Aspire CLI:
+
+```bash
+aspire resource appointme-api convert-id --id cus_01h455vb4pex5vsknk084sn02q
+```
+
+It also works the other way: write the prefix in front of the GUID, `cus_01890a5d-ac96-774b-bcce-b302099a8057`.
+
 ### When a background message fails
 
 When the handler of an event fails, the user sees nothing: the request that caused the event has already succeeded. The API logs an error, `… was moved to the error queue`, with the exception, and keeps the message in the table `wolverine.wolverine_dead_letters` for 10 days.
