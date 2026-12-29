@@ -13,7 +13,7 @@ public sealed class DeleteCustomerCommandHandler(CrmDbContext dbContext)
     {
         principal.Require(CustomerPermissions.Delete);
 
-        var customer = await dbContext.Customers.LoadAsync(new CustomerId(command.CustomerId), cancellationToken);
+        var customer = await dbContext.Customers.LoadAsync(command.CustomerId, cancellationToken);
 
         customer.Delete();
         await dbContext.SaveChangesAsync(cancellationToken);

@@ -11,11 +11,13 @@ internal static class OpenApiExtensions
         {
             services.AddOpenApi(options =>
             {
+                options.CreateSchemaReferenceId = ResourceIdSchemaTransformer.CreateSchemaReferenceId;
                 options.AddOperationTransformer<ApiProblemOperationTransformer>();
                 options.AddOperationTransformer<CamelCaseQueryOperationTransformer>();
                 options.AddSchemaTransformer<PermissionSchemaTransformer>();
                 options.AddSchemaTransformer<RoleSchemaTransformer>();
                 options.AddSchemaTransformer<ErrorCodeSchemaTransformer>();
+                options.AddSchemaTransformer<ResourceIdSchemaTransformer>();
                 options.AddDocumentTransformer(
                     async (document, context, cancellationToken) =>
                     {

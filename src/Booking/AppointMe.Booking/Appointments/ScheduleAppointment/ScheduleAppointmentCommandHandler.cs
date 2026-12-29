@@ -1,4 +1,3 @@
-using AppointMe.Booking.Attendees;
 using AppointMe.Booking.Database;
 using AppointMe.Booking.ServiceProviders;
 
@@ -26,9 +25,8 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
             throw new ValidationException("This service provider no longer exists.");
         }
 
-        var attendeeId = new AttendeeId(command.AttendeeId);
         var attendeeExists = await dbContext.Attendees.AnyAsync(
-            attendee => attendee.Id == attendeeId,
+            attendee => attendee.Id == command.AttendeeId,
             cancellationToken
         );
 
@@ -40,7 +38,7 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
         var appointment = Appointment.Schedule(
             companyId: companyId,
             providerId: providerId,
-            attendeeId: attendeeId,
+            attendeeId: command.AttendeeId,
             period: DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration),
             notes: LongString.CreateOrNull(command.Notes),
             scheduledAt: timeProvider.GetUtcNow()

@@ -21,17 +21,18 @@ public sealed partial class SeedDemoAppointmentsCommandHandler(
             .ServiceProviders.Select(provider => provider.Id)
             .ToListAsync(cancellationToken);
 
-        var appointments = seeder.Generate(companyId, new AttendeeId(command.AttendeeId), providerIds, command.Count);
+        var attendeeId = new AttendeeId(command.AttendeeId);
+        var appointments = seeder.Generate(companyId, attendeeId, providerIds, command.Count);
 
         dbContext.Appointments.AddRange(appointments);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        LogDemoAppointmentsScheduled(command.Count, command.AttendeeId, companyId.Value);
+        LogDemoAppointmentsScheduled(command.Count, attendeeId, companyId.Value);
     }
 
     [LoggerMessage(
         LogLevel.Information,
         "Scheduled {Count} demo appointments for attendee {AttendeeId} in company {CompanyId}."
     )]
-    private partial void LogDemoAppointmentsScheduled(int count, Guid attendeeId, Guid companyId);
+    private partial void LogDemoAppointmentsScheduled(int count, ResourceId<AttendeeId> attendeeId, Guid companyId);
 }

@@ -2,5 +2,5 @@ namespace AppointMe.Crm.Customers.DeleteCustomer;
 
 public sealed record DeleteCustomerCommand
 {
-    public required Guid CustomerId { get; init; }
+    public required CustomerId CustomerId { get; init; }
 }

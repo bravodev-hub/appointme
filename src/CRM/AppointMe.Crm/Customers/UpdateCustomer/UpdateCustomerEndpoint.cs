@@ -7,11 +7,11 @@ internal sealed class UpdateCustomerEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapPut("/customers/{id:guid}", UpdateCustomer).WithName(nameof(UpdateCustomer));
+        builder.MapPut("/customers/{id}", UpdateCustomer).WithName(nameof(UpdateCustomer));
     }
 
     private static async Task<NoContent> UpdateCustomer(
-        Guid id,
+        ResourceId<CustomerId> id,
         [FromBody] UpdateCustomerRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken

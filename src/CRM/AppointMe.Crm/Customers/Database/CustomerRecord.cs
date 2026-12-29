@@ -20,7 +20,7 @@ internal static class CustomerRecordExtensions
             var personName = new PersonName(record.FirstName, record.LastName);
             return new CustomerDto
             {
-                Id = record.Id,
+                Id = new CustomerId(record.Id),
                 FirstName = personName.FirstName,
                 LastName = personName.LastName,
                 FullName = personName.FullName,

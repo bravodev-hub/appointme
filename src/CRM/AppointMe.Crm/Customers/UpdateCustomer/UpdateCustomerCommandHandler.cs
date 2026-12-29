@@ -13,7 +13,7 @@ public sealed class UpdateCustomerCommandHandler(CrmDbContext dbContext, TimePro
     {
         principal.Require(CustomerPermissions.Update);
 
-        var customer = await dbContext.Customers.LoadAsync(new CustomerId(command.CustomerId), cancellationToken);
+        var customer = await dbContext.Customers.LoadAsync(command.CustomerId, cancellationToken);
 
         customer.Update(
             name: PersonName.Create(command.FirstName, command.LastName),

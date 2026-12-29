@@ -1,3 +1,5 @@
+using AppointMe.Booking.Attendees;
+
 namespace AppointMe.Booking.Appointments.Database;
 
 internal sealed record AppointmentRecord
@@ -35,7 +37,7 @@ internal static class AppointmentRecordExtensions
                 ProviderLastName = providerName.LastName,
                 ProviderName = providerName.FullName,
                 ProviderInitials = providerName.Initials,
-                AttendeeId = record.AttendeeId,
+                AttendeeId = new AttendeeId(record.AttendeeId),
                 AttendeeFirstName = attendeeName.FirstName,
                 AttendeeLastName = attendeeName.LastName,
                 AttendeeName = attendeeName.FullName,

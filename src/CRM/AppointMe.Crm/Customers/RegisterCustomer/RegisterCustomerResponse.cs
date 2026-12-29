@@ -2,5 +2,5 @@ namespace AppointMe.Crm.Customers.RegisterCustomer;
 
 public sealed record RegisterCustomerResponse
 {
-    public required Guid Id { get; init; }
+    public required ResourceId<CustomerId> Id { get; init; }
 }

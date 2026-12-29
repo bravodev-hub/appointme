@@ -48,6 +48,12 @@ export const AppointmentStatus = {
     Cancelled: 'Cancelled',
 } as const;
 
+/**
+ * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
+ * @pattern ^cus_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type AttendeeId = string;
+
 export interface AppointmentDto {
     id: string;
     start: string;
@@ -59,7 +65,7 @@ export interface AppointmentDto {
     providerLastName?: string | null;
     providerName: string;
     providerInitials: string;
-    attendeeId: string;
+    attendeeId: AttendeeId;
     attendeeFirstName: string;
     /** @nullable */
     attendeeLastName?: string | null;
@@ -82,6 +88,12 @@ export interface CompanyMembershipDto {
     timeZone: string;
 }
 
+/**
+ * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
+ * @pattern ^cus_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type CustomerId = string;
+
 export type Gender = (typeof Gender)[keyof typeof Gender] | null;
 
 export const Gender = {
@@ -91,7 +103,7 @@ export const Gender = {
 } as const;
 
 export interface CustomerDto {
-    id: string;
+    id: CustomerId;
     fullName: string;
     firstName: string;
     /** @nullable */
@@ -381,7 +393,7 @@ export interface RegisterCustomerRequest {
 }
 
 export interface RegisterCustomerResponse {
-    id: string;
+    id: CustomerId;
 }
 
 export interface RescheduleAppointmentRequest {
@@ -398,7 +410,7 @@ export interface RolePermissionGrantDto {
 
 export interface ScheduleAppointmentRequest {
     providerId: string;
-    attendeeId: string;
+    attendeeId: AttendeeId;
     start: string;
     end: string;
     /** @nullable */

@@ -13,6 +13,6 @@ public sealed class GetCustomerByIdQueryHandler(CustomersRepository repository)
     {
         principal.Require(CustomerPermissions.View);
 
-        return await repository.LoadById(new CustomerId(query.CustomerId), companyId, cancellationToken);
+        return await repository.LoadById(query.CustomerId, companyId, cancellationToken);
     }
 }

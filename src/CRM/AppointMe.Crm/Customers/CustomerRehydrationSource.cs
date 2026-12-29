@@ -1,4 +1,3 @@
-using AppointMe.Crm.Contracts.Customers;
 using AppointMe.Crm.Customers.Database;
 using AppointMe.Crm.Database;
 using AppointMe.Shared.Pagination;

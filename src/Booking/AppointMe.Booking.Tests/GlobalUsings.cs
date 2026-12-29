@@ -5,4 +5,4 @@ global using AppointMe.Booking.ServiceProviders;
 global using AppointMe.Shared.Companies;
 global using AppointMe.Shared.Domain.Common;
 global using AppointMe.Shared.Domain.Errors;
-global using static AppointMe.Shared.Domain.Id;
+global using static AppointMe.Shared.Domain.IId;
