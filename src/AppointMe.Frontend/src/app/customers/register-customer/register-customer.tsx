@@ -46,7 +46,7 @@ export const RegisterCustomer = () => {
                 gender: data.gender ?? null,
             },
         });
-        toast.add({ type: 'success', title: 'Customer created successfully' });
+        toast.add({ type: 'success', title: 'Customer created.' });
         void navigate('/customers');
     };
 

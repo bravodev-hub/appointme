@@ -16,7 +16,7 @@ import * as z from 'zod';
 
 const formSchema = z.object({
     companyName: z.string().min(1, 'Company name is required').max(250, 'Company name is too long'),
-    timeZone: z.string().min(1, 'Timezone is required'),
+    timeZone: z.string().min(1, 'Time zone is required'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -47,7 +47,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
     return (
         <Card>
             <CardHeader className='text-center'>
-                <CardTitle className='text-xl'>Complete your account</CardTitle>
+                <CardTitle className='text-2xl'>Complete your account</CardTitle>
                 <CardDescription>Enter your company details to complete your account</CardDescription>
             </CardHeader>
             <CardContent>
@@ -82,7 +82,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='timeZone'>
-                                        Timezone <RequiredMark />
+                                        Time zone <RequiredMark />
                                     </FieldLabel>
                                     <Select
                                         name='timeZone'
@@ -94,7 +94,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                                         onValueChange={field.onChange}
                                     >
                                         <SelectTrigger id='timeZone' aria-invalid={fieldState.invalid}>
-                                            <SelectValue placeholder='Select timezone' />
+                                            <SelectValue placeholder='Select a time zone' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false} className='max-h-75'>
                                             {timeZones.map(timeZone => (
@@ -120,11 +120,8 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                         />
                         {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                         <Field>
-                            <SubmitButton
-                                isSubmitting={formState.isSubmitting}
-                                submittingLabel='Registering company...'
-                            >
-                                Complete Account
+                            <SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Registering company…'>
+                                Complete account
                             </SubmitButton>
                         </Field>
                     </FieldGroup>

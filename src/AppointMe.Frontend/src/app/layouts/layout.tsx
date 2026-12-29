@@ -1,13 +1,13 @@
 import { Footer } from './footer';
 import { Header } from './header';
 import { LoadingBar } from './loading-bar';
+import { PageAccess } from './page-access';
 import { AppSidebar } from './sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { Outlet } from 'react-router';
 
 export const Layout = () => {
     return (
-        <div className='flex h-dvh flex-col bg-gray-50'>
+        <div className='bg-muted flex min-h-svh flex-col'>
             <LoadingBar />
             <main className='flex-1'>
                 <SidebarProvider>
@@ -15,7 +15,7 @@ export const Layout = () => {
                     <SidebarInset>
                         <Header />
                         <div className='flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4'>
-                            <Outlet />
+                            <PageAccess />
                         </div>
                         <Footer />
                     </SidebarInset>

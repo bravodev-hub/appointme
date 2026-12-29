@@ -38,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All forms behave the same**: a required field has a star, fields are checked on submit, and a wrong
   one gets a red border and a message. That includes email addresses, for which the browser showed a
   message of its own.
+- **One word for one thing** on the pages and in the messages of the API: "customer", never "client";
+  "staff member" for the person who provides the service; "team member" for everyone in the company.
+- **The theme has a `success` and a `warning` colour**, next to `destructive`. The app used colours of
+  Tailwind's palette for them, which a change of the theme didn't reach.
 
 ### Fixed
 
@@ -52,10 +56,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A customer's gender can no longer be saved as a number.
 - The page of a customer who doesn't exist says so in place. It led to `/not-found`, without the menu
   and with the address lost.
+- A page that the user's role doesn't include says so. Only the dashboard did; the others said that
+  loading had failed.
+- Signup, onboarding and the invitations page show the logo instead of a placeholder icon.
 - Someone who isn't a member of the company is told so, instead of "User is not authenticated".
 - The calendar's header shows the right day in a browser whose time zone differs from the company's.
   Only the weekday was right.
 - The calendar can't be used to schedule or reschedule an appointment without the permission.
+- The button for a new appointment is fully visible on a phone, and on a tablet with the menu open. It was
+  cut off at the right edge.
 - A manager finds the permissions page in the menu and can read it. Only an owner can change
   something there, and only an owner is offered to.
 - Removing several team members checks the permission to cancel invitations for the invitations

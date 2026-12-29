@@ -4,6 +4,7 @@ import { useTimeZone } from '@/components/format';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
@@ -75,7 +76,7 @@ export const PeakHeatmap = () => {
                         {[0, 0.25, 0.5, 0.75, 1].map(intensity => (
                             <div
                                 key={intensity}
-                                className={`size-3.5 rounded-xs ${intensity === 0 ? 'bg-muted border' : ''}`}
+                                className={cn('size-3.5 rounded-xs', intensity === 0 && 'bg-muted border')}
                                 style={swatchStyle(intensity)}
                             />
                         ))}
@@ -124,9 +125,11 @@ export const PeakHeatmap = () => {
                                             <div
                                                 key={hour}
                                                 title={`${DAY_LABELS[day.isoWeekday - 1]} ${hour}:00 — ${value} avg`}
-                                                className={`flex h-6 w-full items-center justify-center rounded-sm font-mono text-[10px] font-medium sm:h-7 ${
-                                                    value === 0 ? 'bg-muted/50 border' : ''
-                                                } ${intensity > 0.55 ? 'text-background' : 'text-foreground'}`}
+                                                className={cn(
+                                                    'flex h-6 w-full items-center justify-center rounded-sm font-mono text-[10px] font-medium sm:h-7',
+                                                    value === 0 && 'bg-muted/50 border',
+                                                    intensity > 0.55 ? 'text-background' : 'text-foreground',
+                                                )}
                                                 style={swatchStyle(intensity)}
                                             >
                                                 {formatCellValue(value)}

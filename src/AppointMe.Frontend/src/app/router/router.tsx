@@ -1,5 +1,4 @@
 import { AnonymousRoutes, AppRoutes, AppShell, InvitationRoutes, OnboardingRoutes, StartPage } from './app-shell';
-import { FullScreenSpinner } from './full-screen-spinner';
 import { PageError } from './page-error';
 import { Appointments } from '@/app/appointments';
 import { Login } from '@/app/auth/login';
@@ -8,12 +7,14 @@ import { CustomerProfile, Customers, RegisterCustomer } from '@/app/customers';
 import { Dashboard } from '@/app/dashboard';
 import { Invitations } from '@/app/invitations';
 import { Layout, RootLayout } from '@/app/layouts';
+import { NoAccess } from '@/app/no-access';
 import { NotFound } from '@/app/not-found';
 import { Onboarding } from '@/app/onboarding';
 import { Permissions } from '@/app/settings/permissions';
 import { Team } from '@/app/team';
-import { CurrentCompanyProvider, UserAccessProvider } from '@/components/auth';
+import { Can, CurrentCompanyProvider, UserAccessProvider } from '@/components/auth';
 import { ErrorScreen } from '@/components/error';
+import { FullScreenSpinner } from '@/components/loading';
 import { ModalDialogProvider } from '@/components/modal-dialog';
 import { Suspense } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router';
@@ -93,7 +94,11 @@ export const router = createBrowserRouter([
                                                     { index: true, element: <Customers /> },
                                                     {
                                                         path: 'new',
-                                                        element: <RegisterCustomer />,
+                                                        element: (
+                                                            <Can permission='customers:create' fallback={<NoAccess />}>
+                                                                <RegisterCustomer />
+                                                            </Can>
+                                                        ),
                                                         handle: { breadcrumb: 'New customer' },
                                                     },
                                                     {

@@ -100,7 +100,7 @@ export const Customers = () => {
                         name='customer-search'
                         type='search'
                         aria-label='Search customers'
-                        placeholder='Search by name, email...'
+                        placeholder='Search by name or email…'
                         value={search}
                         onChange={event => {
                             void setSearch(event.target.value);

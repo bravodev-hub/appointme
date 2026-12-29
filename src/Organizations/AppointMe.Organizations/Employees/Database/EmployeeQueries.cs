@@ -11,7 +11,7 @@ internal static class EmployeeQueries
                 cancellationToken
             );
 
-            return employee ?? throw new NotFoundException("employee", id.Value);
+            return employee ?? throw new NotFoundException("team member", id.Value);
         }
     }
 }

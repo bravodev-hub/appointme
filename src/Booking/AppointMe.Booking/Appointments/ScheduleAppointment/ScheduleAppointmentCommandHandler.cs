@@ -20,7 +20,7 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
 
         if (!providerExists)
         {
-            throw new ValidationException("This service provider no longer exists.");
+            throw new ValidationException("This staff member no longer exists.");
         }
 
         var attendeeExists = await dbContext.Attendees.AnyAsync(

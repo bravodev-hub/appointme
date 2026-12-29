@@ -7,7 +7,7 @@ export const ErrorScreen = () => {
     const queryClient = useQueryClient();
 
     return (
-        <div className='flex min-h-screen items-center justify-center p-6'>
+        <div className='flex min-h-svh items-center justify-center p-6'>
             <Empty className='max-w-md'>
                 <EmptyHeader>
                     <EmptyMedia variant='icon'>

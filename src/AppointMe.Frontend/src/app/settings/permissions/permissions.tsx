@@ -79,7 +79,7 @@ export const Permissions = () => {
         <div className='flex flex-col gap-6'>
             <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
                 <div>
-                    <h1 className='text-xl font-semibold'>Role permissions</h1>
+                    <h1 className='text-2xl font-semibold tracking-tight'>Role permissions</h1>
                     <p className='text-muted-foreground mt-1 text-sm'>What each role can do within your company.</p>
                 </div>
                 <Can permission='permissions:manage'>

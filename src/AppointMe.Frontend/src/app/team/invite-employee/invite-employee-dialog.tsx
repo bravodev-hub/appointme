@@ -44,14 +44,14 @@ export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => 
     const onSubmit = async (data: FormValues) => {
         try {
             await inviteEmployee({ data: { email: data.email, roles: data.roles } });
-            toast.add({ type: 'success', title: 'Invitation sent successfully' });
+            toast.add({ type: 'success', title: 'Invitation sent.' });
             reset();
             resolve();
         } catch (error) {
             showFormError(error, setError, {
                 employee_already_exists: {
                     field: 'email',
-                    message: 'An employee with this email already exists',
+                    message: 'A team member with this email already exists',
                 },
                 invitation_already_exists: {
                     field: 'email',
@@ -65,7 +65,7 @@ export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => 
         <Dialog open={visible} onOpenChange={open => !open && resolve()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Invite employee</DialogTitle>
+                    <DialogTitle>Invite team member</DialogTitle>
                     <DialogDescription>
                         Send an invitation to join your company. They will receive an email to set up their account.
                     </DialogDescription>
@@ -83,7 +83,7 @@ export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => 
                                     <EmailInput
                                         {...field}
                                         id='invite-email'
-                                        placeholder='employee@example.com'
+                                        placeholder='jane@example.com'
                                         aria-invalid={fieldState.invalid}
                                     />
                                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

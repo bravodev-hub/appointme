@@ -36,11 +36,11 @@ import * as z from 'zod';
 const NOTES_MAX_LENGTH = 4000;
 
 const formSchema = z.object({
-    attendeeId: z.string().min(1, 'Client is required'),
+    attendeeId: z.string().min(1, 'Customer is required'),
     date: z.string().min(1, 'Date is required'),
     startTime: z.string().min(1, 'Start time is required'),
     endTime: z.string().min(1, 'End time is required'),
-    providerId: z.string().min(1, 'Staff is required'),
+    providerId: z.string().min(1, 'Staff member is required'),
     notes: z
         .string()
         .max(NOTES_MAX_LENGTH, `Notes must be ${NOTES_MAX_LENGTH} characters at max.`)
@@ -56,9 +56,9 @@ interface ScheduleAppointmentDialogProps extends ModalProps<boolean> {
 
 export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: ScheduleAppointmentDialogProps) => {
     const timeZone = useTimeZone();
-    const [clientSearch, setClientSearch] = useState('');
-    const [debouncedSearch] = useDebouncedValue(clientSearch, { wait: 300 });
-    const [selectedClient, setSelectedClient] = useState<CustomerDto | null>(null);
+    const [customerSearch, setCustomerSearch] = useState('');
+    const [debouncedSearch] = useDebouncedValue(customerSearch, { wait: 300 });
+    const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
 
     const {
         data: providersResponse,
@@ -121,33 +121,33 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                             control={control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='client'>
-                                        Client <RequiredMark />
+                                    <FieldLabel htmlFor='attendeeId'>
+                                        Customer <RequiredMark />
                                     </FieldLabel>
                                     <Combobox
                                         items={customers}
                                         // The API does the searching; the list shows what it returns.
                                         filter={null}
-                                        value={selectedClient}
+                                        value={selectedCustomer}
                                         onValueChange={(customer: CustomerDto | null) => {
-                                            setSelectedClient(customer);
+                                            setSelectedCustomer(customer);
                                             field.onChange(customer?.id ?? '');
                                         }}
-                                        onInputValueChange={setClientSearch}
+                                        onInputValueChange={setCustomerSearch}
                                         itemToStringLabel={(customer: CustomerDto) => customer.fullName ?? ''}
                                         isItemEqualToValue={(customer: CustomerDto, selected: CustomerDto) =>
                                             customer.id === selected.id
                                         }
                                     >
                                         <ComboboxInput
-                                            id='client'
-                                            placeholder='Search by name or email...'
+                                            id='attendeeId'
+                                            placeholder='Search by name or email…'
                                             aria-invalid={fieldState.invalid}
                                             className='w-full'
                                         />
                                         <ComboboxContent>
                                             <ComboboxEmpty>
-                                                {customersFailed ? 'Failed to load clients.' : 'No clients found.'}
+                                                {customersFailed ? 'Failed to load customers.' : 'No customers found.'}
                                             </ComboboxEmpty>
                                             <ComboboxList>
                                                 {(customer: CustomerDto) => (
@@ -172,7 +172,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                     </Combobox>
                                     {customersFailed && (
                                         <FieldLoadError
-                                            message='Failed to load clients.'
+                                            message='Failed to load customers.'
                                             onRetry={() => refetchCustomers()}
                                         />
                                     )}
@@ -248,7 +248,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='providerId'>
-                                        Staff <RequiredMark />
+                                        Staff member <RequiredMark />
                                     </FieldLabel>
                                     <Select
                                         name='providerId'
@@ -261,11 +261,11 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                     >
                                         <SelectTrigger
                                             id='providerId'
-                                            aria-label='Staff'
+                                            aria-label='Staff member'
                                             className='w-full'
                                             aria-invalid={fieldState.invalid}
                                         >
-                                            <SelectValue placeholder='Select staff' />
+                                            <SelectValue placeholder='Select a staff member' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
                                             {providers.map(provider => (
@@ -277,7 +277,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                     </Select>
                                     {providersFailed && (
                                         <FieldLoadError
-                                            message='Failed to load staff.'
+                                            message='Failed to load staff members.'
                                             onRetry={() => refetchProviders()}
                                         />
                                     )}
@@ -298,7 +298,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                         {...field}
                                         value={field.value ?? ''}
                                         maxLength={NOTES_MAX_LENGTH}
-                                        placeholder='Optional notes...'
+                                        placeholder='Optional notes…'
                                         aria-invalid={fieldState.invalid}
                                     />
                                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -314,7 +314,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                     <SubmitButton
                         form='schedule-appointment-form'
                         isSubmitting={formState.isSubmitting}
-                        submittingLabel='Scheduling...'
+                        submittingLabel='Scheduling…'
                     >
                         Schedule
                     </SubmitButton>

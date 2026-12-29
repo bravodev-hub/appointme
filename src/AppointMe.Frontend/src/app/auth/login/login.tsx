@@ -28,7 +28,7 @@ export const Login = () => {
                 <EmptyMedia variant='icon'>
                     <LogInIcon />
                 </EmptyMedia>
-                <EmptyTitle>Redirecting to login page...</EmptyTitle>
+                <EmptyTitle>Redirecting to login page…</EmptyTitle>
             </EmptyHeader>
         </Empty>
     );

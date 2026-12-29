@@ -1,7 +1,7 @@
-import { AppLogo } from './app-logo';
 import { navData } from './nav-data';
 import { NavMain } from './nav-main';
 import { NavUser } from './nav-user';
+import { Brand } from '@/components/brand';
 import {
     Sidebar,
     SidebarContent,
@@ -24,13 +24,10 @@ export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
-                            className='data-[slot=sidebar-menu-button]:p-1.5!'
+                            className='text-base data-[slot=sidebar-menu-button]:p-1.5!'
                             render={<Link to='/' onClick={() => isMobile && setOpenMobile(false)} />}
                         >
-                            <AppLogo className='size-5.5! shrink-0' />
-                            <span className='text-base'>
-                                Appoint<span className='font-semibold'>Me</span>
-                            </span>
+                            <Brand />
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

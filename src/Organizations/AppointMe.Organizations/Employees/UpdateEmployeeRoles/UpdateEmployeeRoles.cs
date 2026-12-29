@@ -28,7 +28,7 @@ public static class UpdateEmployeeRoles
             if (removed.Length > 0)
             {
                 throw new ValidationException(
-                    $"The {string.Join(", ", removed.Select(role => role.Name))} role cannot be removed from this member."
+                    $"The {string.Join(", ", removed.Select(role => role.Name))} role cannot be removed from this team member."
                 );
             }
 

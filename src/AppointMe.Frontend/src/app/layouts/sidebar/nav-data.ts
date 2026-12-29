@@ -44,7 +44,7 @@ export const navData: NavData = {
     ],
     navAdmin: [
         {
-            title: 'Background Jobs',
+            title: 'Background jobs',
             url: '/admin/jobs',
             navId: 'admin.jobs',
             icon: TimerIcon,

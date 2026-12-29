@@ -25,6 +25,8 @@ const ownStyle = {
     curly: 'off',
     'unicorn/prefer-global-this': 'off',
     'id-length': 'off',
+    'conventions/class-names': 'off',
+    'conventions/wording': 'off',
 } as const;
 
 // https://vite.dev/config/
@@ -90,6 +92,9 @@ export default defineConfig(({ command, mode }) => {
                 'conventions/form-setup': 'error',
                 'conventions/form-fields': 'error',
                 'conventions/submit-button': 'error',
+                'conventions/class-names': 'error',
+                'conventions/wording': 'error',
+                'conventions/success-message': 'error',
             },
             overrides: [
                 {
@@ -120,6 +125,11 @@ export default defineConfig(({ command, mode }) => {
                         ...ownStyle,
                         'typescript/no-duplicate-type-constituents': 'off',
                     },
+                },
+                {
+                    // Its messages name the words to avoid.
+                    files: ['lint/**'],
+                    rules: { 'conventions/wording': 'off' },
                 },
                 {
                     // A table's columns contain JSX, but aren't a component.

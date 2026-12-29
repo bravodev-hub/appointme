@@ -1,12 +1,13 @@
 import { useAcceptInvitation, useGetPendingInvitations } from '@/api/client';
 import type { PendingInvitationDto } from '@/api/client.schemas';
 import { useCurrentUser, useSwitchCompany } from '@/components/auth';
+import { Brand } from '@/components/brand';
+import { FullScreenSpinner } from '@/components/loading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
-import { GalleryVerticalEnd } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -20,18 +21,14 @@ export const Invitations = () => {
     const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
     if (!invitationsResponse) {
-        return (
-            <div className='flex min-h-svh items-center justify-center'>
-                <Spinner className='size-8' />
-            </div>
-        );
+        return <FullScreenSpinner />;
     }
 
     const handleAccept = async (invitation: PendingInvitationDto) => {
         setAcceptingId(invitation.id);
         try {
             await acceptInvitation({ id: invitation.id });
-            toast.add({ type: 'success', title: 'Invitation accepted' });
+            toast.add({ type: 'success', title: 'Invitation accepted.' });
             switchCompany(invitation.companyId);
             void navigate('/', { replace: true });
         } finally {
@@ -42,15 +39,10 @@ export const Invitations = () => {
     return (
         <div className='bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10'>
             <div className='flex w-full max-w-md flex-col gap-6'>
-                <a href='#' className='flex items-center gap-2 self-center font-medium'>
-                    <div className='bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md'>
-                        <GalleryVerticalEnd className='size-4' />
-                    </div>
-                    <span className='font-extralight'>
-                        Appoint<span className='font-semibold'>Me</span>
-                    </span>
-                </a>
-                <h1 className='text-center text-2xl font-bold'>Pending Invitations</h1>
+                <div className='flex items-center gap-2 self-center'>
+                    <Brand />
+                </div>
+                <h1 className='text-center text-2xl font-semibold tracking-tight'>Pending invitations</h1>
                 <p className='text-muted-foreground text-center text-sm'>
                     You have been invited to join the following companies.
                 </p>

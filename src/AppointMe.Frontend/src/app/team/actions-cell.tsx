@@ -45,7 +45,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
 
     const handleResendInvitation = async () => {
         await resendInvitation({ id: row.original.id });
-        toast.add({ type: 'success', title: 'Invitation renewed for 7 days' });
+        toast.add({ type: 'success', title: 'Invitation renewed for 7 days.' });
     };
 
     const handleCancelInvitation = async () => {
@@ -60,7 +60,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
         ));
         if (confirmed) {
             await cancelInvitation({ id: row.original.id });
-            toast.add({ type: 'success', title: `Invitation for ${row.original.email} has been canceled.` });
+            toast.add({ type: 'success', title: `Invitation for ${row.original.email} has been cancelled.` });
         }
     };
 
@@ -68,7 +68,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
         const confirmed = await modalDialog.open<boolean>(props => (
             <ConfirmDialog
                 {...props}
-                title='Remove employee'
+                title='Remove team member'
                 description={`${row.original.fullName ?? row.original.email} will no longer be able to access this company.`}
                 confirmLabel='Remove'
             />

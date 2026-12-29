@@ -51,7 +51,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
     return (
         <form className={cn('flex flex-col gap-6', className)} onSubmit={handleSubmit(onSubmit)} {...props}>
             <div className='flex flex-col items-center gap-1 text-center'>
-                <h1 className='text-2xl font-bold'>Create your account</h1>
+                <h1 className='text-2xl font-semibold tracking-tight'>Create your account</h1>
                 <p className='text-muted-foreground text-sm text-balance'>We’ll email you a link to finish setup</p>
             </div>
             <FieldGroup>
@@ -76,7 +76,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
                             <FieldLabel htmlFor='name'>
-                                Full Name <RequiredMark />
+                                Full name <RequiredMark />
                             </FieldLabel>
                             <Input
                                 {...field}
@@ -113,7 +113,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                 {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                 <Field>
                     <SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Creating account…'>
-                        Create Account
+                        Create account
                     </SubmitButton>
                     <FieldDescription className='px-6 text-center'>
                         Already have an account? <a href='/auth/login'>Sign in</a>

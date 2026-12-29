@@ -1,5 +1,5 @@
-import { FullScreenSpinner } from './full-screen-spinner';
 import { CurrentUserProvider, useCurrentUser } from '@/components/auth';
+import { FullScreenSpinner } from '@/components/loading';
 import { Suspense } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 

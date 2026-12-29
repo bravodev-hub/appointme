@@ -34,7 +34,7 @@ export const CompanySelector = () => {
                 </span>
             </ComboboxTrigger>
             <ComboboxContent align='end' className='w-56'>
-                <ComboboxInput showTrigger={false} placeholder='Search companies...' />
+                <ComboboxInput showTrigger={false} placeholder='Search companies…' />
                 <ComboboxEmpty>No companies found.</ComboboxEmpty>
                 <ComboboxList>
                     {(company: Company) => (

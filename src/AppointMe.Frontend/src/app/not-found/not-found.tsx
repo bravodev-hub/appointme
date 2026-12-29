@@ -5,7 +5,7 @@ export const NotFound = () => {
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyTitle>404 - Not Found</EmptyTitle>
+                <EmptyTitle>404 - Not found</EmptyTitle>
                 <EmptyDescription>The page you&apos;re looking for doesn&apos;t exist.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>

@@ -42,7 +42,7 @@ src/
 │   │   └── <action>/         # one folder per user action, named after its operation
 │   │       ├── <action>-dialog.tsx
 │   │       └── index.ts
-│   ├── layouts/, router/, providers/, auth/, onboarding/, not-found/
+│   ├── layouts/, router/, providers/, auth/, onboarding/, not-found/, no-access/
 ├── components/         # What several features use
 │   ├── ui/             # shadcn's components only (vendored, treat as semi-third-party)
 │   ├── data-table/     # the table of the list pages, with its paging and column menu
@@ -50,7 +50,8 @@ src/
 │   ├── auth/           # current-user / current-company contexts, <Can>
 │   ├── modal-dialog/   # programmatic modal system
 │   ├── form/           # <SubmitButton>, <RequiredMark>, <EmailInput>
-│   ├── error/, theme/
+│   ├── brand/          # the logo and the name of the product
+│   ├── error/, loading/, theme/
 ├── hooks/              # global hooks (use-mobile.ts, …)
 ├── lib/                # what components and hooks build on; uses neither, except for ui/
 │   ├── axios.ts                  # axios instance + X-Company-Id interceptor + 401 redirect
@@ -146,7 +147,7 @@ The `components/ui` wrappers sit on Base UI (`@base-ui/react`), not Radix. The w
 
 - **`render`, not `asChild`.** `<DialogTrigger render={<Button variant='outline' />}>Open</DialogTrigger>`; the trigger's children become the rendered element's children. When `render` turns a `Button` or a popover/menu trigger into a non-button (`<Link>`, `<a>`, `<span>`), add `nativeButton={false}`.
 - **`<Select>` needs `items`** (`{ value, label }[]`) whenever a label differs from its value; without it the trigger shows the raw value. The empty value is `null`, not `''`. Pass `alignItemWithTrigger={false}` to `<SelectContent>` so the list drops below the field; by default Base UI lays the selected item over the trigger.
-- **Searchable pickers use `<Combobox>`** (`components/ui/combobox.tsx`), not a popover around a command list. Pass object `items` with `itemToStringLabel` and `isItemEqualToValue`; for server-side search add `filter={null}` and drive the query from `onInputValueChange` (the Client field in `schedule-appointment-dialog.tsx`). For a button that opens a searchable list, render the button through `<ComboboxTrigger>` and put `<ComboboxInput showTrigger={false}>` inside `<ComboboxContent>` (`company-selector.tsx`).
+- **Searchable pickers use `<Combobox>`** (`components/ui/combobox.tsx`), not a popover around a command list. Pass object `items` with `itemToStringLabel` and `isItemEqualToValue`; for server-side search add `filter={null}` and drive the query from `onInputValueChange` (the Customer field in `schedule-appointment-dialog.tsx`). For a button that opens a searchable list, render the button through `<ComboboxTrigger>` and put `<ComboboxInput showTrigger={false}>` inside `<ComboboxContent>` (`company-selector.tsx`).
 - **Menu labels live inside a group.** `<DropdownMenuLabel>` outside `<DropdownMenuGroup>` / `<DropdownMenuRadioGroup>` throws at runtime.
 - **Array values.** `<ToggleGroup>` and `<Accordion>` take and return arrays (`value={[series]}`), with `multiple` instead of `type='multiple'`.
 - **`<Checkbox indeterminate>`** is its own prop; `checked` is a plain boolean.
@@ -239,9 +240,27 @@ Dates and numbers are in the language of the app, not of the browser. Where the 
 
 React Router v8. Layout shell at `app/router/app-shell.tsx`, route table at `app/router/router.tsx`. Breadcrumbs and active-nav state come from route `handle` via `useBreadcrumbs()` / `useActiveNavIds()`. Protected routes are nested under `<CurrentCompanyProvider>` + `<UserAccessProvider>` + `<ModalDialogProvider>`. The pages sit inside a route with an `errorElement`, so a page that crashes is replaced by an error while the menu stays; put a new page in there too.
 
+**A page is open to those who see it in the menu.** Its entry in `layouts/sidebar/nav-data.ts` declares the permission, and the `navId` in the route's `handle` connects the two. Everyone else gets the `NoAccess` page, also at the addresses below it (`/customers/:id`), so the page doesn't check that itself. A page that needs one more permission wraps its element in the route table: `<Can permission='customers:create' fallback={<NoAccess />}>`.
+
 ### Styling
 
-Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-background`, `text-foreground`, `border-border`, `text-muted-foreground`, `text-destructive`, `bg-primary/5`, …) — never raw hex colours. Combine class names via `cn()` from `@/lib/utils`.
+Tailwind CSS 4 via `@tailwindcss/vite`. The linter checks most of this (`conventions/class-names`):
+
+- **Colours come from the theme** in `index.css`: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary/5`. Good news is `success`, a warning `warning`, and an error or bad news `destructive`. No hex colours, and none of Tailwind's own, such as `text-gray-500`.
+- **`size-8`**, not `h-8 w-8`. An icon in a button needs no size.
+- **The parent sets the distance between its children**: `flex flex-col gap-4`, not `space-y-4`.
+- **`cn()`** from `@/lib/utils` joins class names, not a template string.
+- **A page that fills the screen is `min-h-svh`**, and while it loads it shows `<FullScreenSpinner>`.
+- **The heading of a page is `text-2xl font-semibold tracking-tight`.** Not every page needs one: the breadcrumb names it already.
+
+### Texts
+
+The linter checks the words, `…` and the success messages (`conventions/wording`, `conventions/success-message`).
+
+- **One word for one thing**, also in the messages of the API: a "customer" (not client), a "staff member" who provides the service (not provider), a "team member" for everyone in the company (not employee). The code keeps the names of the API, such as `useInviteEmployee`.
+- **Only the first word has a capital**: "Date of birth", "Create account".
+- **A success message is a sentence**, with a full stop and without "successfully": "Customer created."
+- "cancelled", "time zone", and `…` instead of three dots.
 
 ## Naming Conventions
 
@@ -274,7 +293,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 - **Don't use the browser's local timezone for appointment display** — always go through `useTimeZone()` / `<FormattedDate>` / `parseInputDateTime`. The browser tz is only used as a fallback when no company context is loaded yet.
 - **Don't mix component and non-component exports in a `.tsx` file** — Oxlint's `react/only-export-components` fails the check, and HMR breaks. Split helpers into a sibling `.ts` file.
 - **Don't use `asChild`, or put a `<DropdownMenuLabel>` outside a group** — the wrappers are Base UI; see "Base UI composition" above.
-- **Don't use raw hex colours** — use Tailwind theme tokens so dark mode / theme changes propagate.
+- **Don't use hex colours or Tailwind's own palette** — use the colours of the theme, so that dark mode and theme changes reach everything.
 - **Don't put zod schemas in shared files** — co-locate with the dialog/form that uses them.
 - **Don't write `package-lock.json` with a different npm major than CI** — CI (GitHub runner) and the Dockerfile's `node:24-alpine` run Node 24 / npm 11, matching `.node-version`. Mixing majors churns the lockfile, and npm 10's `npm ci` has rejected npm-11-written lockfiles before (`Missing: @emnapi/core from lock file`). Change dependencies on Node 24, then verify the path CI takes with `npm ci`. Aspire installs with `npm install --no-save`, so launching it never rewrites the lockfile.
 - **A script, image, font or request to another site is blocked once deployed**, although it works on the Vite dev server, which doesn't send the content security policy. Allow the site in `SecurityHeadersMiddleware.cs` (`AppointMe.Api`), and check it in the built app. Inline scripts and `eval` are blocked too.

@@ -56,7 +56,7 @@ export const columns: ColumnDef<DataTableFeatures, CustomerDto>[] = [
     },
     {
         accessorKey: 'dateOfBirth',
-        header: 'Date of Birth',
+        header: 'Date of birth',
         cell: ({ row }) =>
             row.original.dateOfBirth ? (
                 <FormattedDate date={row.getValue('dateOfBirth')} format='dayMonthShortYear' />

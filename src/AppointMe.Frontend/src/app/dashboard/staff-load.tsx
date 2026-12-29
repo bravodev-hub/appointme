@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 interface StaffLoadProps {
     staffLoad: StaffLoadDto[] | undefined;
@@ -25,10 +26,10 @@ const STAFF_BAR_OPACITY = [1, 0.8, 0.65, 0.5, 0.4];
 
 const utilizationClass = (percent: number): string => {
     if (percent >= 90) {
-        return 'text-red-700 dark:text-red-400';
+        return 'text-destructive';
     }
     if (percent >= 75) {
-        return 'text-emerald-700 dark:text-emerald-400';
+        return 'text-success';
     }
     return 'text-muted-foreground';
 };
@@ -43,14 +44,14 @@ export const StaffLoad = ({ staffLoad, preset }: StaffLoadProps) => {
     return (
         <Card className='min-w-0 gap-4 py-4 sm:gap-6 sm:py-6'>
             <CardHeader className='flex flex-wrap items-baseline justify-between gap-x-2 px-4 sm:px-6'>
-                <CardTitle className='truncate text-sm'>Bookings by staff</CardTitle>
+                <CardTitle className='truncate text-sm'>Bookings by staff member</CardTitle>
                 <span className='text-muted-foreground/70 shrink-0 text-xs'>{PERIOD_LABELS[preset]}</span>
             </CardHeader>
             <CardContent className='flex flex-col gap-3.5 px-4 sm:px-6'>
                 {staffLoad.length === 0 && (
                     <Empty>
                         <EmptyHeader>
-                            <EmptyTitle>No staff yet</EmptyTitle>
+                            <EmptyTitle>No staff members yet</EmptyTitle>
                             <EmptyDescription>Add team members to see their booking load.</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
@@ -72,7 +73,7 @@ export const StaffLoad = ({ staffLoad, preset }: StaffLoadProps) => {
                                         <span className='font-mono text-[13px] font-medium'>{staff.bookings}</span>
                                         {utilization != null && (
                                             <span
-                                                className={`text-[11px] font-medium ${utilizationClass(utilization)}`}
+                                                className={cn('text-[11px] font-medium', utilizationClass(utilization))}
                                             >
                                                 {utilization}% util
                                             </span>

@@ -17,7 +17,7 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
 
         if (identity is not UserIdentity currentUser)
         {
-            throw new AccessDeniedException("Only authenticated users can invite employees to a company.");
+            throw new AccessDeniedException("Only authenticated users can invite team members to a company.");
         }
 
         var email = Email.Create(command.Email);
@@ -30,7 +30,7 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
         if (isExistingEmployee)
         {
             throw new ConflictException(
-                "An employee with this email already exists in this company.",
+                "A team member with this email already exists in this company.",
                 code: InvitationErrorCodes.EmployeeAlreadyExists
             );
         }

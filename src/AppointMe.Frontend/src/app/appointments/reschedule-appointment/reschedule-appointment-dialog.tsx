@@ -22,7 +22,7 @@ import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
 const formSchema = z.object({
-    providerId: z.string().min(1, 'Provider is required'),
+    providerId: z.string().min(1, 'Staff member is required'),
     date: z.string().min(1, 'Date is required'),
     startTime: z.string().min(1, 'Start time is required'),
     endTime: z.string().min(1, 'End time is required'),
@@ -77,7 +77,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='providerId'>
-                                        Service provider <RequiredMark />
+                                        Staff member <RequiredMark />
                                     </FieldLabel>
                                     <Select
                                         name='providerId'
@@ -90,11 +90,11 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                     >
                                         <SelectTrigger
                                             id='providerId'
-                                            aria-label='Service provider'
+                                            aria-label='Staff member'
                                             className='w-full'
                                             aria-invalid={fieldState.invalid}
                                         >
-                                            <SelectValue placeholder='Select provider' />
+                                            <SelectValue placeholder='Select a staff member' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
                                             {providers.map(provider => (
@@ -105,7 +105,10 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                         </SelectContent>
                                     </Select>
                                     {isLoadingError && (
-                                        <FieldLoadError message='Failed to load providers.' onRetry={() => refetch()} />
+                                        <FieldLoadError
+                                            message='Failed to load staff members.'
+                                            onRetry={() => refetch()}
+                                        />
                                     )}
                                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
@@ -181,7 +184,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                     <SubmitButton
                         form='reschedule-appointment-form'
                         isSubmitting={formState.isSubmitting}
-                        submittingLabel='Rescheduling...'
+                        submittingLabel='Rescheduling…'
                     >
                         Reschedule
                     </SubmitButton>

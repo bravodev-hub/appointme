@@ -35,7 +35,7 @@ export const PermissionCheckboxCell = ({ permission, role, label }: PermissionCh
                                 ? `${role.role}: ${label}`
                                 : `${role.role}: ${label}, ${GRANT_STATE_LABEL[state]}`
                         }
-                        className={cn(state === 'overridden' && 'ring-2 ring-amber-400 ring-offset-1')}
+                        className={cn(state === 'overridden' && 'ring-2 ring-warning ring-offset-1')}
                     />
                     {state === 'modified' && (
                         <span className='bg-primary absolute -top-1 -right-1 size-2 rounded-full' />

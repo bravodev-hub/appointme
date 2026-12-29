@@ -8,19 +8,19 @@ export const VerifyEmail = () => {
     const email = state?.email;
 
     return (
-        <div className='flex min-h-[80vh] items-center justify-center px-4'>
+        <div className='flex min-h-svh items-center justify-center p-6'>
             <Card className='w-full max-w-md'>
-                <CardHeader className='space-y-2 text-center'>
-                    <div className='bg-primary/10 mx-auto flex h-12 w-12 items-center justify-center rounded-full'>
-                        <MailCheck className='text-primary h-6 w-6' />
+                <CardHeader className='gap-3 text-center'>
+                    <div className='bg-primary/10 mx-auto flex size-12 items-center justify-center rounded-full'>
+                        <MailCheck className='text-primary size-6' />
                     </div>
                     <CardTitle className='text-2xl'>Check your email</CardTitle>
                     <CardDescription className='text-muted-foreground text-sm'>
                         We’ve started creating your account
                     </CardDescription>
                 </CardHeader>
-                <CardContent className='space-y-6'>
-                    <div className='space-y-3 text-sm'>
+                <CardContent className='gap-6'>
+                    <div className='flex flex-col gap-3 text-sm'>
                         <p>
                             We’ve sent an email
                             {email && (

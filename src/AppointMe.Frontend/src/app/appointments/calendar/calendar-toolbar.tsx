@@ -24,38 +24,47 @@ export const CalendarToolbar = ({
     onViewChange,
     onNew,
 }: CalendarToolbarProps) => (
-    <div className='border-border bg-background -mx-4 -mt-4 flex h-13 shrink-0 items-center gap-3 border-b px-5'>
-        <Button variant='outline' size='sm' onClick={onToday}>
-            Today
-        </Button>
-        <div className='flex'>
-            <Button variant='outline' size='sm' className='rounded-r-none' onClick={onPrev} aria-label='Previous'>
-                <ChevronLeftIcon />
+    <div className='border-border bg-background -mx-4 -mt-4 flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-5 py-1.5'>
+        <div className='flex items-center gap-3'>
+            <Button variant='outline' size='sm' onClick={onToday}>
+                Today
             </Button>
-            <Button variant='outline' size='sm' className='-ml-px rounded-l-none' onClick={onNext} aria-label='Next'>
-                <ChevronRightIcon />
-            </Button>
+            <div className='flex'>
+                <Button variant='outline' size='sm' className='rounded-r-none' onClick={onPrev} aria-label='Previous'>
+                    <ChevronLeftIcon />
+                </Button>
+                <Button
+                    variant='outline'
+                    size='sm'
+                    className='-ml-px rounded-l-none'
+                    onClick={onNext}
+                    aria-label='Next'
+                >
+                    <ChevronRightIcon />
+                </Button>
+            </div>
+            <FormattedDateRange
+                from={range?.start}
+                to={range?.end}
+                className='ml-1 hidden text-[15px] font-medium sm:inline'
+            />
         </div>
-        <FormattedDateRange
-            from={range?.start}
-            to={range?.end}
-            className='ml-1 hidden text-[15px] font-medium sm:inline'
-        />
-        <div className='flex-1' />
-        <Tabs defaultValue={initialView}>
-            <TabsList>
-                {(['day', 'week', 'month'] as const).map(view => (
-                    <TabsTrigger key={view} value={view} className='capitalize' onClick={() => onViewChange(view)}>
-                        {view}
-                    </TabsTrigger>
-                ))}
-            </TabsList>
-        </Tabs>
-        <Can permission='appointments:schedule'>
-            <Button size='sm' onClick={onNew} aria-label='New appointment'>
-                <PlusIcon />
-                <span className='hidden sm:inline'>New appointment</span>
-            </Button>
-        </Can>
+        <div className='flex items-center gap-3'>
+            <Tabs defaultValue={initialView}>
+                <TabsList>
+                    {(['day', 'week', 'month'] as const).map(view => (
+                        <TabsTrigger key={view} value={view} className='capitalize' onClick={() => onViewChange(view)}>
+                            {view}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
+            <Can permission='appointments:schedule'>
+                <Button size='sm' onClick={onNew} aria-label='New appointment'>
+                    <PlusIcon />
+                    <span className='hidden sm:inline'>New appointment</span>
+                </Button>
+            </Can>
+        </div>
     </div>
 );

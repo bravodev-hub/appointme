@@ -16,6 +16,32 @@ const controllerName = (node: ESTree.Node) => {
     return '';
 };
 
+const CLASS_NAMES: [RegExp, string][] = [
+    [
+        /(^|[\s:])(bg|text|border|ring|outline|divide|fill|stroke|from|via|to|shadow)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d/,
+        'Use a colour of the theme: `text-muted-foreground`, `text-success`, `bg-destructive/10`.',
+    ],
+    [/(^|[\s:])h-(\S+) w-\2(?!\S)/, 'Width and height are the same: `size-8`.'],
+    [/(^|[\s:])space-[xy]-/, 'Put the distance on the parent: `flex flex-col gap-4`.'],
+    [/(^|[\s:])(min-)?h-(screen|dvh|lvh|\[\d+[dls]?vh\])/, 'A page that fills the screen is `min-h-svh`.'],
+];
+
+const WORDS: [RegExp, string][] = [
+    [/\.\.\./, 'Write `…`, one character.'],
+    [/\bcanceled\b/i, 'Write "cancelled".'],
+    [/\btimezones?\b/i, 'Write "time zone".'],
+    [/\bclients?\b/i, 'Say "customer".'],
+    [/\bproviders?\b/i, 'Say "staff member".'],
+    [/\bemployees?\b/i, 'Say "team member".'],
+];
+
+const textOf = (node: ESTree.Node) => {
+    if (node.type === 'TemplateElement') {
+        return node.value.raw;
+    }
+    return (node.type === 'Literal' || node.type === 'JSXText') && typeof node.value === 'string' ? node.value : '';
+};
+
 /** The conventions of this project that Oxlint has no rule for. vite.config.ts turns them on. */
 export default definePlugin({
     meta: { name: 'conventions' },
@@ -282,6 +308,64 @@ export default definePlugin({
                     }
                 },
             }),
+        }),
+        'class-names': defineRule({
+            create: context => ({
+                ':matches(Literal, TemplateElement)': node => {
+                    for (const [pattern, message] of CLASS_NAMES) {
+                        if (pattern.test(textOf(node))) {
+                            context.report({ node, message });
+                        }
+                    }
+                },
+                'JSXAttribute[name.name="className"] > JSXExpressionContainer > TemplateLiteral': node => {
+                    context.report({ node, message: "Join class names with `cn('…', isActive && '…')`." });
+                },
+                'JSXOpeningElement[name.name="h1"]:not(:has(Literal[value=/text-2xl font-semibold tracking-tight/]))':
+                    node => {
+                        context.report({
+                            node,
+                            message: 'The heading of a page is `text-2xl font-semibold tracking-tight`.',
+                        });
+                    },
+            }),
+        }),
+        wording: defineRule({
+            create: context => ({
+                ':matches(Literal, TemplateElement, JSXText)': node => {
+                    const text = textOf(node);
+                    // Anything else is a key, an address or a name in the code.
+                    const isForUsers = node.type === 'JSXText' || /^[A-Z]|\S \S/.test(text);
+                    for (const [pattern, message] of WORDS) {
+                        if (isForUsers && pattern.test(text)) {
+                            context.report({ node, message });
+                        }
+                    }
+                },
+            }),
+        }),
+        'success-message': defineRule({
+            create: context => {
+                const check = (node: ESTree.Node) => {
+                    const value = node.type === 'Property' ? node.value : node;
+                    const last = value.type === 'TemplateLiteral' ? value.quasis.at(-1) : value;
+                    if (!last || (last.type !== 'Literal' && last.type !== 'TemplateElement')) {
+                        return;
+                    }
+                    if (!textOf(last).endsWith('.') || textOf(last).includes('successfully')) {
+                        context.report({
+                            node,
+                            message: 'Say what happened in a sentence, without "successfully": `Customer created.`',
+                        });
+                    }
+                };
+
+                return {
+                    'CallExpression[callee.object.name="toast"] > ObjectExpression:has(> Property[value.value="success"]) > Property[key.name="title"]':
+                        check,
+                    'CallExpression[callee.name="runForEach"] > ObjectExpression > Property[key.name="success"]': check,
+                };
+            },
         }),
         'limit-with-message': defineRule({
             create: context => ({

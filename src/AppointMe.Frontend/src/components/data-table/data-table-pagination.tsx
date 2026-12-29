@@ -17,7 +17,7 @@ export const DataTablePagination = <TData extends RowData>({ table }: DataTableP
                 {table.getSelectedRowModel().rows.length} of {table.getCoreRowModel().rows.length} row(s) selected.
             </div>
             <div className='flex items-center gap-3 sm:gap-6 lg:gap-8'>
-                <div className='flex items-center space-x-2'>
+                <div className='flex items-center gap-2'>
                     <p className='hidden text-sm font-medium sm:block'>Rows per page</p>
                     <Select
                         value={`${pagination.pageSize}`}
@@ -44,7 +44,7 @@ export const DataTablePagination = <TData extends RowData>({ table }: DataTableP
                         </>
                     )}
                 </div>
-                <div className='flex items-center space-x-2'>
+                <div className='flex items-center gap-2'>
                     <Button
                         variant='outline'
                         size='icon'

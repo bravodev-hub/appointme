@@ -28,14 +28,14 @@ export const CustomerProfile = () => {
 
     if (!customer) {
         return (
-            <div className='mx-auto w-full max-w-2xl space-y-6'>
+            <div className='mx-auto flex w-full max-w-2xl flex-col gap-6'>
                 <div className='flex items-center gap-4'>
                     <Skeleton className='size-16 rounded-full' />
                     <Skeleton className='h-7 w-48' />
                 </div>
                 <div className='grid grid-cols-2 gap-6'>
                     {Array.from({ length: 4 }).map((_, index) => (
-                        <div key={index} className='space-y-1'>
+                        <div key={index} className='flex flex-col gap-1'>
                             <Skeleton className='h-4 w-20' />
                             <Skeleton className='h-4 w-32' />
                         </div>
@@ -46,7 +46,7 @@ export const CustomerProfile = () => {
     }
 
     return (
-        <div className='mx-auto w-full max-w-2xl space-y-6'>
+        <div className='mx-auto flex w-full max-w-2xl flex-col gap-6'>
             <div className='flex items-center gap-4'>
                 <Avatar className='size-16 text-lg'>
                     <AvatarFallback>{customer.initials}</AvatarFallback>

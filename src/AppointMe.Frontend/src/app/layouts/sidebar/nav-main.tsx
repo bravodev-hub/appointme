@@ -1,7 +1,7 @@
 import { NavBadge } from './nav-badge';
 import type { NavItem } from './nav-data';
 import { useActiveNavIds } from './use-active-nav';
-import { hasPermission, useCurrentUser, useUserAccess } from '@/components/auth';
+import { useCanOpen } from './use-can-open';
 import {
     SidebarGroup,
     SidebarGroupContent,
@@ -23,15 +23,10 @@ interface NavMainProps {
 
 export const NavMain = ({ items, label, separated }: NavMainProps) => {
     const activeNavIds = useActiveNavIds();
-    const { permissions } = useUserAccess();
-    const currentUser = useCurrentUser();
+    const canOpen = useCanOpen();
     const { isMobile, setOpenMobile } = useSidebar();
 
-    const visibleItems = items.filter(
-        item =>
-            (!item.permission || hasPermission(permissions, item.permission)) &&
-            (!item.superAdminOnly || currentUser.isSuperAdmin),
-    );
+    const visibleItems = items.filter(canOpen);
 
     // A group whose every entry is gated away renders nothing — no empty label or divider.
     if (visibleItems.length === 0) {

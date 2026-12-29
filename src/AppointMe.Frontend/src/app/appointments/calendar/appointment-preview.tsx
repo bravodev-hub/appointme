@@ -67,7 +67,7 @@ export const AppointmentPreview = ({ appointment, x, y, onClose, onReschedule, o
                             <FormattedDate date={appointment.end} format='time24' />
                         </span>
                     </PreviewRow>
-                    <PreviewRow icon={<UserIcon className='size-3.5' />} label='Staff'>
+                    <PreviewRow icon={<UserIcon className='size-3.5' />} label='Staff member'>
                         {appointment.providerName}
                     </PreviewRow>
                     {appointment.notes && (
@@ -97,7 +97,7 @@ export const AppointmentPreview = ({ appointment, x, y, onClose, onReschedule, o
 
 const PreviewRow = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
     <div className='flex gap-2.5'>
-        <div className='text-muted-foreground flex w-15 shrink-0 items-center gap-1.5'>
+        <div className='text-muted-foreground flex w-26 shrink-0 items-center gap-1.5'>
             {icon}
             {label}
         </div>

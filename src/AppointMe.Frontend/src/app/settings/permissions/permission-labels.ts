@@ -12,9 +12,9 @@ const RESOURCE_LABELS: Record<string, string> = {
 
 const PERMISSION_LABELS: Record<Permission, string> = {
     'employees:view': 'View team members',
-    'employees:invite': 'Invite employees',
-    'employees:remove': 'Remove employees',
-    'employees:update_roles': 'Manage employee roles',
+    'employees:invite': 'Invite team members',
+    'employees:remove': 'Remove team members',
+    'employees:update_roles': 'Manage roles of team members',
     'employees:manage_owners': 'Manage company owners',
     'invitations:resend': 'Resend invitations',
     'invitations:cancel': 'Cancel invitations',

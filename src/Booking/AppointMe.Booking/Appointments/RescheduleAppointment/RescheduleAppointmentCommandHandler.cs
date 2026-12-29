@@ -23,7 +23,7 @@ public sealed class RescheduleAppointmentCommandHandler(BookingDbContext dbConte
 
         if (!providerExists)
         {
-            throw new ValidationException("This service provider no longer exists.");
+            throw new ValidationException("This staff member no longer exists.");
         }
 
         var timePeriod = DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration);

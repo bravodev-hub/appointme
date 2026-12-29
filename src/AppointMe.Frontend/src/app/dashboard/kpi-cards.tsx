@@ -4,6 +4,7 @@ import { LOCALE } from '@/components/format';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 interface KpiCardsProps {
     stats: GetDashboardStatsResponse | undefined;
@@ -50,11 +51,10 @@ const Delta = ({ current, compare, kind, label, enabled }: DeltaProps) => {
     return (
         <span className='flex flex-wrap items-center gap-x-1.5 text-xs'>
             <span
-                className={
-                    positive
-                        ? 'rounded-full bg-emerald-100 px-1.5 py-px font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                        : 'rounded-full bg-red-100 px-1.5 py-px font-medium text-red-800 dark:bg-red-950 dark:text-red-300'
-                }
+                className={cn(
+                    'rounded-full px-1.5 py-px font-medium',
+                    positive ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive',
+                )}
             >
                 {positive ? '▲' : '▼'} {formatDelta(difference, kind)}
             </span>
@@ -156,9 +156,9 @@ export const KpiCards = ({ stats, revenue, compareRevenue, period }: KpiCardsPro
             />
             <KpiCard
                 accentIndex={3}
-                label='Returning clients'
+                label='Returning customers'
                 value={stats.returningClientRatePercent != null ? `${stats.returningClientRatePercent}%` : '—'}
-                sub={`${stats.returningAppointments} of ${stats.appointments} returning clients`}
+                sub={`${stats.returningAppointments} of ${stats.appointments} appointments`}
                 progress={stats.returningClientRatePercent}
                 delta={{
                     current: stats.returningClientRatePercent,

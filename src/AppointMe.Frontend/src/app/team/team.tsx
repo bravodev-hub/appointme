@@ -74,8 +74,8 @@ export const Team = () => {
         const confirmed = await modalDialog.open<boolean>(props => (
             <ConfirmDialog
                 {...props}
-                title='Remove member(s) from company'
-                description='The following member(s) will no longer be able to access this company.'
+                title='Remove team members'
+                description='They will no longer be able to access this company.'
                 confirmLabel='Remove'
             >
                 <ul className='flex flex-col gap-2 text-sm'>
@@ -93,7 +93,7 @@ export const Team = () => {
             return;
         }
 
-        const selection = `${selectedRows.length} ${selectedRows.length === 1 ? 'member' : 'members'}`;
+        const selection = `${selectedRows.length} ${selectedRows.length === 1 ? 'team member' : 'team members'}`;
         const failedRows = await runForEach(
             selectedRows,
             row =>
@@ -102,7 +102,7 @@ export const Team = () => {
                     : deleteEmployee({ id: row.original.id }),
             {
                 nameOf: row => row.original.fullName ?? row.original.email,
-                success: `${selection} removed successfully.`,
+                success: `${selection} removed.`,
                 failure: failedCount => `Failed to remove ${failedCount} of ${selection}`,
             },
         );
@@ -121,7 +121,7 @@ export const Team = () => {
                         name='team-search'
                         type='search'
                         aria-label='Search team members'
-                        placeholder='Search by name, email...'
+                        placeholder='Search by name or email…'
                         value={search}
                         onChange={event => {
                             void setSearch(event.target.value);
@@ -140,10 +140,10 @@ export const Team = () => {
                             <Button
                                 size='sm'
                                 onClick={() => modalDialog.open(InviteEmployeeDialog)}
-                                aria-label='Add employee'
+                                aria-label='Add team member'
                             >
                                 <PlusIcon />
-                                <span className='hidden sm:inline'>Add employee</span>
+                                <span className='hidden sm:inline'>Add team member</span>
                             </Button>
                         </Can>
                     )}
