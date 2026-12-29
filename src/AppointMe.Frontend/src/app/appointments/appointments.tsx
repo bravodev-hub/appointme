@@ -114,6 +114,7 @@ export const Appointments = () => {
             <CalendarToolbar
                 initialView={initialView}
                 range={dateRange && { start: dateRange.from, end: dateRange.to }}
+                month={calendarController.view?.currentStart}
                 onToday={() => calendarController.today()}
                 onPrev={() => calendarController.prev()}
                 onNext={() => calendarController.next()}
