@@ -34,7 +34,9 @@ export const Appointments = () => {
     const [preview, setPreview] = useState<{ appointment: AppointmentDto; x: number; y: number } | null>(null);
     const [dateRange, setDateRange] = useState<{ from: string; to: string } | null>(null);
 
-    const { mutateAsync: cancelAppointment } = useCancelAppointment();
+    const { mutate: cancelAppointment } = useCancelAppointment({
+        mutation: { onSuccess: () => toast.add({ type: 'success', title: 'Appointment cancelled.' }) },
+    });
 
     const {
         data: appointmentsResponse,
@@ -104,8 +106,7 @@ export const Appointments = () => {
         setPreview(null);
         const confirmed = await modalDialog.open<boolean>(props => <CancelAppointmentDialog {...props} />);
         if (confirmed) {
-            await cancelAppointment({ id: appointment.id });
-            toast.add({ type: 'success', title: 'Appointment cancelled.' });
+            cancelAppointment({ id: appointment.id });
         }
     };
 

@@ -1,5 +1,4 @@
 import { useAcceptInvitation, useGetPendingInvitations } from '@/api/client';
-import type { PendingInvitationDto } from '@/api/client.schemas';
 import { useCurrentUser, useSwitchCompany } from '@/components/auth';
 import { Brand } from '@/components/brand';
 import { FullScreenSpinner } from '@/components/loading';
@@ -8,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 export const Invitations = () => {
@@ -17,23 +15,28 @@ export const Invitations = () => {
     const switchCompany = useSwitchCompany();
 
     const { data: invitationsResponse } = useGetPendingInvitations({ query: { throwOnError: true } });
-    const { mutateAsync: acceptInvitation } = useAcceptInvitation();
-    const [acceptingId, setAcceptingId] = useState<string | null>(null);
+    const {
+        mutate: acceptInvitation,
+        isPending,
+        variables,
+    } = useAcceptInvitation({
+        mutation: {
+            onSuccess: (_data, { id }) => {
+                toast.add({ type: 'success', title: 'Invitation accepted.' });
+                const accepted = invitationsResponse?.invitations.find(invitation => invitation.id === id);
+                if (accepted) {
+                    switchCompany(accepted.companyId);
+                }
+            },
+        },
+    });
 
     if (!invitationsResponse) {
         return <FullScreenSpinner />;
     }
 
-    const handleAccept = async (invitation: PendingInvitationDto) => {
-        setAcceptingId(invitation.id);
-        try {
-            await acceptInvitation({ id: invitation.id });
-            toast.add({ type: 'success', title: 'Invitation accepted.' });
-            switchCompany(invitation.companyId);
-            void navigate('/', { replace: true });
-        } finally {
-            setAcceptingId(null);
-        }
+    const handleAccept = (id: string) => {
+        acceptInvitation({ id }, { onSuccess: () => navigate('/', { replace: true }) });
     };
 
     return (
@@ -64,10 +67,10 @@ export const Invitations = () => {
                             <CardFooter>
                                 <Button
                                     className='w-full'
-                                    onClick={() => handleAccept(invitation)}
-                                    disabled={acceptingId !== null}
+                                    onClick={() => handleAccept(invitation.id)}
+                                    disabled={isPending}
                                 >
-                                    {acceptingId === invitation.id ? (
+                                    {isPending && variables.id === invitation.id ? (
                                         <>
                                             <Spinner />
                                             Accepting…

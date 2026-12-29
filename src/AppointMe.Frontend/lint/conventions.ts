@@ -163,6 +163,26 @@ export default definePlugin({
                 },
             }),
         }),
+        'mutate-only': defineRule({
+            create: context => {
+                const throwing = new Set<string>();
+                const message =
+                    'Use `mutate`: `mutateAsync` throws, and only `runForEach` catches that. A toast goes into `onSuccess` of the hook, what the page does next into `onSuccess` of the call.';
+
+                return {
+                    'Property[key.name="mutateAsync"] > Identifier.value': node => {
+                        if (node.type === 'Identifier') {
+                            throwing.add(node.name);
+                        }
+                    },
+                    ':not(Property) > Identifier:not(CallExpression[callee.name="runForEach"] Identifier)': node => {
+                        if (node.type === 'Identifier' && (throwing.has(node.name) || node.name === 'mutateAsync')) {
+                            context.report({ node, message });
+                        }
+                    },
+                };
+            },
+        }),
         'hooks-first': defineRule({
             create: context => ({
                 'VariableDeclaration:has(> VariableDeclarator[id.name=/^handle[A-Z]/][init.type="ArrowFunctionExpression"]) ~ VariableDeclaration:has(> VariableDeclarator[init.callee.name=/^use[A-Z]/])':
@@ -200,6 +220,35 @@ export default definePlugin({
                         });
                     },
             }),
+        }),
+        'form-errors': defineRule({
+            create: context => {
+                let form: ESTree.Node | null = null;
+                let catchesError = false;
+                let showsError = false;
+
+                return {
+                    'CallExpression[callee.name="useForm"]': node => {
+                        form = node;
+                    },
+                    'CallExpression[callee.name="showFormError"]': () => {
+                        catchesError = true;
+                    },
+                    'JSXOpeningElement[name.name="FieldError"] MemberExpression[object.property.name="errors"][property.name="root"]':
+                        () => {
+                            showsError = true;
+                        },
+                    'Program:exit': () => {
+                        if (form && !(catchesError && showsError)) {
+                            context.report({
+                                node: form,
+                                message:
+                                    'A form shows why it was refused: `onError: error => showFormError(error, setError)`, and `formState.errors.root` in a <FieldError> below the fields.',
+                            });
+                        }
+                    },
+                };
+            },
         }),
         'form-setup': defineRule({
             create: context => {
@@ -306,6 +355,13 @@ export default definePlugin({
                     if (!/[\\/]submit-button\.tsx$/.test(context.filename)) {
                         context.report({ node, message: 'Submit a form with <SubmitButton>.' });
                     }
+                },
+                'MemberExpression[object.name="formState"][property.name="isSubmitting"]': node => {
+                    context.report({
+                        node,
+                        message:
+                            'Use `isPending` of the mutation: `mutate` returns at once, so the form is done too early.',
+                    });
                 },
             }),
         }),

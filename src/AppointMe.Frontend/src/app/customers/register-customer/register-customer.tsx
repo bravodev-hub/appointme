@@ -6,6 +6,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
@@ -23,9 +24,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export const RegisterCustomer = () => {
     const navigate = useNavigate();
-    const { mutateAsync: registerCustomer } = useRegisterCustomer();
-
-    const { control, formState, handleSubmit } = useForm<FormValues>({
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             firstName: '',
@@ -36,18 +35,27 @@ export const RegisterCustomer = () => {
         },
     });
 
-    const onSubmit = async (data: FormValues) => {
-        await registerCustomer({
-            data: {
-                firstName: data.firstName,
-                lastName: data.lastName || null,
-                email: data.email || null,
-                dateOfBirth: data.dateOfBirth || null,
-                gender: data.gender ?? null,
+    const { mutate: registerCustomer, isPending } = useRegisterCustomer({
+        mutation: {
+            meta: { showsOwnError: true },
+            onSuccess: () => toast.add({ type: 'success', title: 'Customer created.' }),
+            onError: error => showFormError(error, setError),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
+        registerCustomer(
+            {
+                data: {
+                    firstName: data.firstName,
+                    lastName: data.lastName || null,
+                    email: data.email || null,
+                    dateOfBirth: data.dateOfBirth || null,
+                    gender: data.gender ?? null,
+                },
             },
-        });
-        toast.add({ type: 'success', title: 'Customer created.' });
-        void navigate('/customers');
+            { onSuccess: () => navigate('/customers') },
+        );
     };
 
     return (
@@ -150,6 +158,7 @@ export const RegisterCustomer = () => {
                         />
                     </div>
 
+                    {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                     <div className='flex justify-end gap-3 pt-2'>
                         <Button
                             type='button'
@@ -160,7 +169,7 @@ export const RegisterCustomer = () => {
                         >
                             Cancel
                         </Button>
-                        <SubmitButton size='sm' isSubmitting={formState.isSubmitting} submittingLabel='Creating…'>
+                        <SubmitButton size='sm' isSubmitting={isPending} submittingLabel='Creating…'>
                             Create customer
                         </SubmitButton>
                     </div>

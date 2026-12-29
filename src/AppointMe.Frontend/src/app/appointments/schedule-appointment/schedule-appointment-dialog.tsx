@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { useState } from 'react';
@@ -76,9 +77,8 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
         limit: 20,
     });
     const customers = customersResponse?.customers.items ?? [];
-    const { mutateAsync: scheduleAppointment } = useScheduleAppointment();
 
-    const { control, formState, handleSubmit } = useForm<FormValues>({
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             providerId: '',
@@ -90,21 +90,30 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
         },
     });
 
-    const onSubmit = async (data: FormValues) => {
+    const { mutate: scheduleAppointment, isPending } = useScheduleAppointment({
+        mutation: {
+            meta: { showsOwnError: true },
+            onSuccess: () => toast.add({ type: 'success', title: 'Appointment scheduled.' }),
+            onError: error => showFormError(error, setError),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
         const start = parseInputDateTime(data.date, data.startTime, timeZone);
         const end = parseInputDateTime(data.date, data.endTime, timeZone);
 
-        await scheduleAppointment({
-            data: {
-                providerId: data.providerId,
-                attendeeId: data.attendeeId,
-                start,
-                end,
-                notes: data.notes || null,
+        scheduleAppointment(
+            {
+                data: {
+                    providerId: data.providerId,
+                    attendeeId: data.attendeeId,
+                    start,
+                    end,
+                    notes: data.notes || null,
+                },
             },
-        });
-        toast.add({ type: 'success', title: 'Appointment scheduled.' });
-        resolve(true);
+            { onSuccess: () => resolve(true) },
+        );
     };
 
     return (
@@ -305,6 +314,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                 </Field>
                             )}
                         />
+                        {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                     </FieldGroup>
                 </form>
                 <DialogFooter>
@@ -313,7 +323,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                     </Button>
                     <SubmitButton
                         form='schedule-appointment-form'
-                        isSubmitting={formState.isSubmitting}
+                        isSubmitting={isPending}
                         submittingLabel='Scheduling…'
                     >
                         Schedule

@@ -32,8 +32,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => {
     const canManageOwners = usePermission('employees:manage_owners');
-    const { mutateAsync: inviteEmployee } = useInviteEmployee({ mutation: { meta: { showsOwnError: true } } });
-    const { control, formState, handleSubmit, setError, reset } = useForm<FormValues>({
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             email: '',
@@ -41,24 +40,26 @@ export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => 
         },
     });
 
-    const onSubmit = async (data: FormValues) => {
-        try {
-            await inviteEmployee({ data: { email: data.email, roles: data.roles } });
-            toast.add({ type: 'success', title: 'Invitation sent.' });
-            reset();
-            resolve();
-        } catch (error) {
-            showFormError(error, setError, {
-                employee_already_exists: {
-                    field: 'email',
-                    message: 'A team member with this email already exists',
-                },
-                invitation_already_exists: {
-                    field: 'email',
-                    message: 'A pending invitation already exists for this email',
-                },
-            });
-        }
+    const { mutate: inviteEmployee, isPending } = useInviteEmployee({
+        mutation: {
+            meta: { showsOwnError: true },
+            onSuccess: () => toast.add({ type: 'success', title: 'Invitation sent.' }),
+            onError: error =>
+                showFormError(error, setError, {
+                    employee_already_exists: {
+                        field: 'email',
+                        message: 'A team member with this email already exists',
+                    },
+                    invitation_already_exists: {
+                        field: 'email',
+                        message: 'A pending invitation already exists for this email',
+                    },
+                }),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
+        inviteEmployee({ data: { email: data.email, roles: data.roles } }, { onSuccess: () => resolve() });
     };
 
     return (
@@ -115,11 +116,7 @@ export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => 
                     <Button type='button' variant='outline' onClick={() => resolve()}>
                         Cancel
                     </Button>
-                    <SubmitButton
-                        form='invite-employee-form'
-                        isSubmitting={formState.isSubmitting}
-                        submittingLabel='Sending…'
-                    >
+                    <SubmitButton form='invite-employee-form' isSubmitting={isPending} submittingLabel='Sending…'>
                         Send invitation
                     </SubmitButton>
                 </DialogFooter>

@@ -33,15 +33,15 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
             timeZone: detectedTz,
         },
     });
-    const { mutateAsync: onboarding } = useOnboarding({ mutation: { meta: { showsOwnError: true } } });
+    const { mutate: onboarding, isPending } = useOnboarding({
+        mutation: {
+            meta: { showsOwnError: true },
+            onError: error => showFormError(error, setError),
+        },
+    });
 
-    const onSubmit = async (data: FormValues) => {
-        try {
-            await onboarding({ data });
-            void navigate('/');
-        } catch (error) {
-            showFormError(error, setError);
-        }
+    const onSubmit = (data: FormValues) => {
+        onboarding({ data }, { onSuccess: () => navigate('/') });
     };
 
     return (
@@ -120,7 +120,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                         />
                         {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                         <Field>
-                            <SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Registering company…'>
+                            <SubmitButton isSubmitting={isPending} submittingLabel='Registering company…'>
                                 Complete account
                             </SubmitButton>
                         </Field>

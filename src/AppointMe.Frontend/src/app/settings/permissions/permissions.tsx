@@ -16,8 +16,12 @@ import { useMemo } from 'react';
 
 export const Permissions = () => {
     const { data: permissionsResponse, isLoading, isFetching, isError, refetch } = useGetPermissions();
-    const { mutateAsync: updatePermissions, isPending: isSaving } = useUpdatePermissions();
-    const { mutateAsync: resetPermissions, isPending: isResetting } = useResetPermissions();
+    const { mutate: updatePermissions, isPending: isSaving } = useUpdatePermissions({
+        mutation: { onSuccess: () => toast.add({ type: 'success', title: 'Permissions saved.' }) },
+    });
+    const { mutate: resetPermissions, isPending: isResetting } = useResetPermissions({
+        mutation: { onSuccess: () => toast.add({ type: 'success', title: 'Permissions reset to defaults.' }) },
+    });
     const canManage = usePermission('permissions:manage');
     const editor = usePermissionEditor(permissionsResponse, canManage);
     const modalDialog = useModalDialog();
@@ -51,10 +55,8 @@ export const Permissions = () => {
             .filter(group => group.permissions.length > 0);
     }, [permissionsResponse, search]);
 
-    const handleSave = async () => {
-        await updatePermissions({ data: { grants: editor.buildGrants() } });
-        editor.reset();
-        toast.add({ type: 'success', title: 'Permissions saved.' });
+    const handleSave = () => {
+        updatePermissions({ data: { grants: editor.buildGrants() } }, { onSuccess: () => editor.reset() });
     };
 
     const handleReset = async () => {
@@ -66,13 +68,9 @@ export const Permissions = () => {
                 confirmLabel='Reset'
             />
         ));
-        if (!confirmed) {
-            return;
+        if (confirmed) {
+            resetPermissions(undefined, { onSuccess: () => editor.reset() });
         }
-
-        await resetPermissions();
-        editor.reset();
-        toast.add({ type: 'success', title: 'Permissions reset to defaults.' });
     };
 
     return (

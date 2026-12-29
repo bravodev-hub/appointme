@@ -21,7 +21,6 @@ type FormValues = z.infer<typeof formSchema>;
 
 export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const navigate = useNavigate();
-    const { mutateAsync: signup } = useSignup({ mutation: { meta: { showsOwnError: true } } });
     const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -30,22 +29,25 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
         },
     });
 
-    const onSubmit = async (data: FormValues) => {
-        try {
-            await signup({ data });
-            void navigate('/auth/verify-email', { state: { email: data.email } });
-        } catch (error) {
-            showFormError(error, setError, {
-                email_already_exists: {
-                    field: 'email',
-                    message: 'This email is already registered',
-                },
-                invalid_email_for_idp: {
-                    field: 'email',
-                    message: 'This email format isn’t supported (e.g. “+” aliases). Please use a different email.',
-                },
-            });
-        }
+    const { mutate: signup, isPending } = useSignup({
+        mutation: {
+            meta: { showsOwnError: true },
+            onError: error =>
+                showFormError(error, setError, {
+                    email_already_exists: {
+                        field: 'email',
+                        message: 'This email is already registered',
+                    },
+                    invalid_email_for_idp: {
+                        field: 'email',
+                        message: 'This email format isn’t supported (e.g. “+” aliases). Please use a different email.',
+                    },
+                }),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
+        signup({ data }, { onSuccess: () => navigate('/auth/verify-email', { state: { email: data.email } }) });
     };
 
     return (
@@ -112,7 +114,7 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                 />
                 {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                 <Field>
-                    <SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Creating account…'>
+                    <SubmitButton isSubmitting={isPending} submittingLabel='Creating account…'>
                         Create account
                     </SubmitButton>
                     <FieldDescription className='px-6 text-center'>

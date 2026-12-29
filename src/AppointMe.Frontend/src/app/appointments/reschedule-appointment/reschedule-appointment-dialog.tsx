@@ -17,6 +17,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -38,9 +39,8 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
     const timeZone = useTimeZone();
     const { data: providersResponse, isLoadingError, refetch } = useGetServiceProviders();
     const providers = providersResponse?.serviceProviders ?? [];
-    const { mutateAsync: rescheduleAppointment } = useRescheduleAppointment();
 
-    const { control, formState, handleSubmit } = useForm<FormValues>({
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             providerId: appointment.providerId,
@@ -50,16 +50,25 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
         },
     });
 
-    const onSubmit = async (data: FormValues) => {
+    const { mutate: rescheduleAppointment, isPending } = useRescheduleAppointment({
+        mutation: {
+            meta: { showsOwnError: true },
+            onSuccess: () => toast.add({ type: 'success', title: 'Appointment rescheduled.' }),
+            onError: error => showFormError(error, setError),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
         const start = parseInputDateTime(data.date, data.startTime, timeZone);
         const end = parseInputDateTime(data.date, data.endTime, timeZone);
 
-        await rescheduleAppointment({
-            id: appointment.id,
-            data: { providerId: data.providerId, start, end },
-        });
-        toast.add({ type: 'success', title: 'Appointment rescheduled.' });
-        resolve(true);
+        rescheduleAppointment(
+            {
+                id: appointment.id,
+                data: { providerId: data.providerId, start, end },
+            },
+            { onSuccess: () => resolve(true) },
+        );
     };
 
     return (
@@ -175,6 +184,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                 )}
                             />
                         </div>
+                        {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                     </FieldGroup>
                 </form>
                 <DialogFooter>
@@ -183,7 +193,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                     </Button>
                     <SubmitButton
                         form='reschedule-appointment-form'
-                        isSubmitting={formState.isSubmitting}
+                        isSubmitting={isPending}
                         submittingLabel='Rescheduling…'
                     >
                         Reschedule

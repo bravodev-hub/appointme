@@ -16,6 +16,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -44,9 +45,8 @@ interface UpdateCustomerDialogProps extends ModalProps<void> {
 
 export const UpdateCustomerDialog = ({ resolve, visible, customerId }: UpdateCustomerDialogProps) => {
     const { data: customer, isLoadingError, refetch } = useGetCustomerById(customerId);
-    const { mutateAsync: updateCustomer } = useUpdateCustomer();
 
-    const { control, formState, handleSubmit, reset } = useForm<FormValues>({
+    const { control, formState, handleSubmit, reset, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             firstName: '',
@@ -61,24 +61,34 @@ export const UpdateCustomerDialog = ({ resolve, visible, customerId }: UpdateCus
         if (!customer) {
             return;
         }
-        // The customer can be loaded again while the form is open; what the user typed stays.
+        // The customer can be loaded again while the form is open. What the user typed stays, and so does the message
+        // of a refused save.
         const { firstName, lastName, email, dateOfBirth, gender } = customer;
-        reset({ firstName, lastName, email, dateOfBirth, gender }, { keepDirtyValues: true });
+        reset({ firstName, lastName, email, dateOfBirth, gender }, { keepDirtyValues: true, keepErrors: true });
     }, [customer, reset]);
 
-    const onSubmit = async (data: FormValues) => {
-        await updateCustomer({
-            id: customerId,
-            data: {
-                firstName: data.firstName,
-                lastName: data.lastName || null,
-                email: data.email || null,
-                dateOfBirth: data.dateOfBirth || null,
-                gender: data.gender ?? null,
+    const { mutate: updateCustomer, isPending } = useUpdateCustomer({
+        mutation: {
+            meta: { showsOwnError: true },
+            onSuccess: () => toast.add({ type: 'success', title: 'Customer updated.' }),
+            onError: error => showFormError(error, setError),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
+        updateCustomer(
+            {
+                id: customerId,
+                data: {
+                    firstName: data.firstName,
+                    lastName: data.lastName || null,
+                    email: data.email || null,
+                    dateOfBirth: data.dateOfBirth || null,
+                    gender: data.gender ?? null,
+                },
             },
-        });
-        toast.add({ type: 'success', title: 'Customer updated.' });
-        resolve();
+            { onSuccess: () => resolve() },
+        );
     };
 
     if (isLoadingError) {
@@ -210,6 +220,7 @@ export const UpdateCustomerDialog = ({ resolve, visible, customerId }: UpdateCus
                                 )}
                             />
                         </div>
+                        {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                     </FieldGroup>
                 </form>
                 <DialogFooter>
@@ -218,7 +229,7 @@ export const UpdateCustomerDialog = ({ resolve, visible, customerId }: UpdateCus
                     </Button>
                     <SubmitButton
                         form='update-customer-form'
-                        isSubmitting={formState.isSubmitting}
+                        isSubmitting={isPending}
                         submittingLabel='Saving…'
                         disabled={!customer}
                     >

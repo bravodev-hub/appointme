@@ -49,6 +49,10 @@ export const queryClient = new QueryClient({
             if (!mutation.meta?.showsOwnError && !isUnauthorized(error)) {
                 showErrorToast(error);
             }
+            // `mutate` never throws, so without this a bug of our own would leave no trace.
+            if (isServerError(error)) {
+                console.error(error);
+            }
             // A refused action often means that the page is out of date: the row is gone, or a permission was taken away.
             if (!isServerError(error) && !isUnauthorized(error)) {
                 void queryClient.invalidateQueries();

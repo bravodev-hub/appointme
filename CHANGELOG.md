@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The database, the queue and the logs keep the GUIDs, so there is nothing to migrate.
 - **All forms behave the same**: a required field has a star, fields are checked on submit, and a wrong
   one gets a red border and a message. That includes email addresses, for which the browser showed a
-  message of its own.
+  message of its own. When the API refuses a form, the form says why, not a toast.
 - **One word for one thing** on the pages and in the messages of the API: "customer", never "client";
   "staff member" for the person who provides the service; "team member" for everyone in the company.
 - **The theme has a `success` and a `warning` colour**, next to `destructive`. The app used colours of

@@ -17,7 +17,11 @@ import { EllipsisVerticalIcon } from 'lucide-react';
 export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
     const modalDialog = useModalDialog();
 
-    const { mutateAsync: deleteCustomer } = useDeleteCustomer();
+    const { mutate: deleteCustomer } = useDeleteCustomer({
+        mutation: {
+            onSuccess: () => toast.add({ type: 'success', title: `${row.original.fullName} has been deleted.` }),
+        },
+    });
 
     const handleEdit = async () => {
         await modalDialog.open(props => <UpdateCustomerDialog {...props} customerId={row.original.id} />);
@@ -33,8 +37,7 @@ export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
             />
         ));
         if (confirmed) {
-            await deleteCustomer({ id: row.original.id });
-            toast.add({ type: 'success', title: `${row.original.fullName} has been deleted.` });
+            deleteCustomer({ id: row.original.id });
         }
     };
 

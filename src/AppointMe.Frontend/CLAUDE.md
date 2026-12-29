@@ -107,17 +107,23 @@ All API calls go through orval-generated hooks in `src/api/client.ts`:
 ```ts
 const { data: customer } = useGetCustomerById(id);
 const { data: appointmentsResponse } = useGetAppointments(dateRange);
-const { mutateAsync: scheduleAppointment } = useScheduleAppointment();
-await scheduleAppointment({ data: { ... } });
+const { mutate: scheduleAppointment, isPending } = useScheduleAppointment({
+    mutation: { onSuccess: () => toast.add({ type: 'success', title: 'Appointment scheduled.' }) },
+});
+scheduleAppointment({ data: { ... } }, { onSuccess: () => resolve(true) });
 ```
 
 - **The data of a query says what it is**, not `data` or `response`: the thing itself when the answer is the thing (`customer`), otherwise `…Response`. A mutation has the name of its operation.
 
-- **Cache invalidation is declared, not hand-written.** `mutationInvalidates` in `orval.config.ts` lists which queries each mutation makes stale, and the generated mutation hook invalidates them on success (before `mutateAsync` resolves). After adding a mutation endpoint, add it there and regenerate; do not call `queryClient.invalidateQueries` at the call site. A hook's own `onSuccess` still runs; `skipInvalidation: true` turns the generated invalidation off for one call site.
+- **Cache invalidation is declared, not hand-written.** `mutationInvalidates` in `orval.config.ts` lists which queries each mutation makes stale, and the generated mutation hook invalidates them on success. After adding a mutation endpoint, add it there and regenerate; do not call `queryClient.invalidateQueries` at the call site. A hook's own `onSuccess` still runs; `skipInvalidation: true` turns the generated invalidation off for one call site.
 - **A page uses the plain query hooks** (`useGetCustomers`) and shows its own loading state, such as a skeleton. orval also generates a `…Suspense` hook for every query; only `UserAccessProvider` uses one, because every page needs the permissions.
 - The axios mutator (`lib/axios.ts`) injects `X-Company-Id` from `currentCompanyStore` on every request and redirects to `/auth/login` on 401.
-- **A failed action shows a toast by default** (`lib/query-client.ts`), with the API's message, so a call site needs no `catch` for that. The browser doesn't log a refused one (4xx) as an unhandled error; any other error is a fault and stays in the console. A form that shows the error itself, next to a field, opts out with `mutation: { meta: { showsOwnError: true } }` and calls `showFormError` (`lib/form-error.ts`) in its `catch`. It shows the API's message below the fields when the request is refused (4xx), and a general one for anything else. Its third argument says which error codes belong to a field, and what to show there.
-- **A refused action (4xx) also reloads the data on the page** (`lib/query-client.ts`), because the page is often out of date: the row is gone, or a permission was taken away. So a query can deliver new data while a form is open: a form filled from a query keeps what the user typed with `reset(data, { keepDirtyValues: true })`.
+- **An action is a `mutate`**, which never throws. `mutateAsync` does, so only `runForEach` uses it. There are two places for what happens after a success:
+    - `onSuccess` of the hook always runs, also when the row or the page is gone by then: the success toast, switching the company. It doesn't wait for the invalidated queries.
+    - `onSuccess` of the call runs when these queries have loaded again, and only if the component is still there: closing the dialog, going to another page, resetting an editor.
+- **A failed action shows a toast by default** (`lib/query-client.ts`), with the API's message, so a call site does nothing for that. An error that isn't a refusal (4xx) is a fault, and is logged in the console too.
+- **A form shows the error itself**, below its fields or next to one of them: `meta: { showsOwnError: true }` turns the toast off, and `onError` calls `showFormError` (`lib/form-error.ts`). It shows the API's message below the fields when the request is refused (4xx), and a general one for anything else; the form renders it with `{formState.errors.root && <FieldError errors={[formState.errors.root]} />}`. Its third argument says which error codes belong to a field, and what to show there.
+- **A refused action (4xx) also reloads the data on the page** (`lib/query-client.ts`), because the page is often out of date: the row is gone, or a permission was taken away. So a query can deliver new data while a form is open: a form filled from a query keeps what the user typed, and the message of the refusal, with `reset(data, { keepDirtyValues: true, keepErrors: true })`.
 - **An action on several rows** goes through `runForEach` (`lib/run-for-each.ts`): one toast that names the rows it failed for, and those stay selected. Its mutations opt out of the default toast with `showsOwnError`.
 - **A failed load is shown where the data would be**, so that it doesn't look like "there is nothing". Check `isError && !isFetching`, which is also true when a refresh fails while the old data is still there, and render `<ErrorWidget title='Failed to load …' onRetry={() => refetch()} />`. A dialog with a form checks `isLoadingError` instead, so that a failed refresh doesn't throw away what the user typed, and shows `<FieldLoadError>` for the options of a field.
 - **A page with nothing left to show without its data passes the error on**: `throwOnError: true` in the options of the query, and no error branch of its own (`customer-profile.tsx`, `dashboard.tsx`). `PageError` (`app/router/page-error.tsx`) is then shown instead of the page: "not found" for a 404, otherwise "Something went wrong" with a Retry. Don't do that where something useful is left, such as a search field, a toolbar, other charts or changes that aren't saved yet, nor in a dialog: it is rendered outside the page, so an error thrown there replaces the whole app.
@@ -183,7 +189,7 @@ const { control, formState, handleSubmit } = useForm<FormValues>({
     )}
 />
 
-<SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Saving…'>Save</SubmitButton>
+<SubmitButton isSubmitting={isPending} submittingLabel='Saving…'>Save</SubmitButton>
 ```
 
 The linter checks all of this:
@@ -193,7 +199,7 @@ The linter checks all of this:
 - **A form checks its fields on submit**, and after that while the user corrects them. That is the default, so no `mode`.
 - **An invalid field is red**: `data-invalid` on the `<Field>` colours the label, `aria-invalid` on the control its border. For a `<Select>`, the control is the `<SelectTrigger>`.
 - **`<RequiredMark />`** follows the label of every field that can't be left empty, and of no other.
-- **`<SubmitButton>`** submits the form and shows that it is being sent.
+- **`<SubmitButton>`** submits the form and shows that it is being sent. That is `isPending` of the mutation, not `formState.isSubmitting`, which ends as soon as `mutate` has been called.
 - **`<EmailInput>`** for an email address, not `type='email'`: the browser checks that itself and stops the submit, so the messages of the form never appear. No `noValidate` on a form either: only the browser knows that a date is half typed, and without its check the field counts as empty.
 
 Every limit has a message for the user (the linter checks it): `.max(100, 'First name has to be 100 characters at max')`. Zod's own text is technical.

@@ -26,9 +26,24 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const canRemove = usePermission(removalPermission(row.original));
     const canManageOwners = usePermission('employees:manage_owners');
 
-    const { mutateAsync: cancelInvitation } = useCancelInvitation();
-    const { mutateAsync: resendInvitation } = useResendInvitation();
-    const { mutateAsync: deleteEmployee } = useDeleteEmployee();
+    const { mutate: cancelInvitation } = useCancelInvitation({
+        mutation: {
+            onSuccess: () =>
+                toast.add({ type: 'success', title: `Invitation for ${row.original.email} has been cancelled.` }),
+        },
+    });
+    const { mutate: resendInvitation } = useResendInvitation({
+        mutation: { onSuccess: () => toast.add({ type: 'success', title: 'Invitation renewed for 7 days.' }) },
+    });
+    const { mutate: deleteEmployee } = useDeleteEmployee({
+        mutation: {
+            onSuccess: () =>
+                toast.add({
+                    type: 'success',
+                    title: `${row.original.fullName ?? row.original.email} has been removed.`,
+                }),
+        },
+    });
 
     const isInvitation = row.original.type === TeamMemberType.Invitation;
     const hasAnyAction = canUpdateRoles || (isInvitation && canResend) || canRemove;
@@ -43,9 +58,8 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
         await modalDialog.open(props => <UpdateEmployeeRolesDialog {...props} employee={row.original} />);
     };
 
-    const handleResendInvitation = async () => {
-        await resendInvitation({ id: row.original.id });
-        toast.add({ type: 'success', title: 'Invitation renewed for 7 days.' });
+    const handleResendInvitation = () => {
+        resendInvitation({ id: row.original.id });
     };
 
     const handleCancelInvitation = async () => {
@@ -59,8 +73,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
             />
         ));
         if (confirmed) {
-            await cancelInvitation({ id: row.original.id });
-            toast.add({ type: 'success', title: `Invitation for ${row.original.email} has been cancelled.` });
+            cancelInvitation({ id: row.original.id });
         }
     };
 
@@ -74,8 +87,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
             />
         ));
         if (confirmed) {
-            await deleteEmployee({ id: row.original.id });
-            toast.add({ type: 'success', title: `${row.original.fullName ?? row.original.email} has been removed.` });
+            deleteEmployee({ id: row.original.id });
         }
     };
 

@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
+import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -33,19 +34,25 @@ interface UpdateEmployeeRolesDialogProps extends ModalProps<void> {
 
 export const UpdateEmployeeRolesDialog = ({ resolve, visible, employee }: UpdateEmployeeRolesDialogProps) => {
     const canManageOwners = usePermission('employees:manage_owners');
-    const { mutateAsync: updateEmployeeRoles } = useUpdateEmployeeRoles();
 
-    const { control, formState, handleSubmit } = useForm<FormValues>({
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             roles: employee.roles as Role[],
         },
     });
 
-    const onSubmit = async (data: FormValues) => {
-        await updateEmployeeRoles({ id: employee.id, data: { roles: data.roles } });
-        toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` });
-        resolve();
+    const { mutate: updateEmployeeRoles, isPending } = useUpdateEmployeeRoles({
+        mutation: {
+            meta: { showsOwnError: true },
+            onSuccess: () =>
+                toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` }),
+            onError: error => showFormError(error, setError),
+        },
+    });
+
+    const onSubmit = (data: FormValues) => {
+        updateEmployeeRoles({ id: employee.id, data: { roles: data.roles } }, { onSuccess: () => resolve() });
     };
 
     return (
@@ -80,17 +87,14 @@ export const UpdateEmployeeRolesDialog = ({ resolve, visible, employee }: Update
                                 </FieldSet>
                             )}
                         />
+                        {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                     </FieldGroup>
                 </form>
                 <DialogFooter>
                     <Button type='button' variant='outline' onClick={() => resolve()}>
                         Cancel
                     </Button>
-                    <SubmitButton
-                        form='edit-roles-form'
-                        isSubmitting={formState.isSubmitting}
-                        submittingLabel='Saving…'
-                    >
+                    <SubmitButton form='edit-roles-form' isSubmitting={isPending} submittingLabel='Saving…'>
                         Save roles
                     </SubmitButton>
                 </DialogFooter>
