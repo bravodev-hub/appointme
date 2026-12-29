@@ -4,7 +4,7 @@ using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees.Database;
 using AppointMe.Organizations.Invitations;
 using AppointMe.Shared.Pagination;
-using AppointMe.Shared.Utilities;
+using AppointMe.Shared.Search;
 
 namespace AppointMe.Organizations.Employees.GetTeam;
 

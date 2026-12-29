@@ -1,5 +1,5 @@
 using AppointMe.Crm.Customers.Database;
-using AppointMe.Shared.Utilities;
+using AppointMe.Shared.Search;
 
 namespace AppointMe.Crm.Customers.GetCustomers;
 

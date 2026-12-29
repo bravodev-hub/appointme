@@ -1,4 +1,4 @@
-namespace AppointMe.Shared.Utilities;
+namespace AppointMe.Shared.Search;
 
 public static class SearchExtensions
 {

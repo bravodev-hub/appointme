@@ -1,4 +1,4 @@
-namespace AppointMe.Shared.Utilities;
+namespace AppointMe.Shared.Domain.Common;
 
 public static class TimeProviderExtensions
 {
