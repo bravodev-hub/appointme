@@ -1,4 +1,4 @@
-const LOCALE = 'en-US';
+import { LOCALE } from './locale';
 
 /**
  * Render a date range as a single locale-aware string. The end is treated as

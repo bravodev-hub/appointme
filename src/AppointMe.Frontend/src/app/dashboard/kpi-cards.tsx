@@ -1,6 +1,9 @@
-import { DashboardPeriod } from './use-dashboard-period';
-import { GetDashboardStatsResponse } from '@/api/client.schemas';
-import { Card, CardContent, Progress, Skeleton } from '@/components/ui';
+import type { DashboardPeriod } from './use-dashboard-period';
+import type { GetDashboardStatsResponse } from '@/api/client.schemas';
+import { LOCALE } from '@/components/format';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface KpiCardsProps {
     stats: GetDashboardStatsResponse | undefined;
@@ -27,7 +30,7 @@ const formatDelta = (difference: number, kind: DeltaKind): string => {
     if (kind === 'points') {
         return `${rounded} pp`;
     }
-    return rounded.toLocaleString();
+    return rounded.toLocaleString(LOCALE);
 };
 
 const Delta = ({ current, compare, kind, label, enabled }: DeltaProps) => {
@@ -116,8 +119,8 @@ export const KpiCards = ({ stats, revenue, compareRevenue, period }: KpiCardsPro
             <KpiCard
                 accentIndex={0}
                 label='Appointments'
-                value={stats.appointments.toLocaleString()}
-                sub={`${cancellations.toLocaleString()} cancellations`}
+                value={stats.appointments.toLocaleString(LOCALE)}
+                sub={`${cancellations.toLocaleString(LOCALE)} cancellations`}
                 delta={{
                     current: stats.appointments,
                     compare: stats.compareAppointments,
@@ -129,10 +132,10 @@ export const KpiCards = ({ stats, revenue, compareRevenue, period }: KpiCardsPro
             <KpiCard
                 accentIndex={1}
                 label='Revenue booked'
-                value={`£${revenue.toLocaleString()}`}
+                value={`£${revenue.toLocaleString(LOCALE)}`}
                 sub={
                     stats.appointments > 0
-                        ? `avg £${Math.round(revenue / stats.appointments).toLocaleString()} per appointment`
+                        ? `avg £${Math.round(revenue / stats.appointments).toLocaleString(LOCALE)} per appointment`
                         : 'no appointments'
                 }
                 delta={{ current: revenue, compare: compareRevenue, kind: 'percent', label, enabled }}

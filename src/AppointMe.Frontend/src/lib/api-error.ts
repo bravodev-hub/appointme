@@ -1,4 +1,4 @@
-import { ApiProblem } from '@/api/client.schemas';
+import type { ApiProblem } from '@/api/client.schemas';
 import { isAxiosError } from 'axios';
 
 export const apiErrorMessage = (error: unknown): string | undefined => {

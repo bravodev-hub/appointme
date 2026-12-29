@@ -1,5 +1,6 @@
-import { PermissionEditor, PermissionEditorContext } from './use-permission-editor-context';
-import { ReactNode } from 'react';
+import type { PermissionEditor } from './use-permission-editor-context';
+import { PermissionEditorContext } from './use-permission-editor-context';
+import type { ReactNode } from 'react';
 
 interface PermissionEditorProviderProps {
     value: PermissionEditor;

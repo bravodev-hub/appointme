@@ -27,14 +27,14 @@ export const DayHeader = ({ arg }: { arg: DayHeaderInfo }) => {
                     arg.isToday ? 'text-foreground' : 'text-muted-foreground',
                 )}
             />
-            <span
+            <FormattedDate
+                date={arg.date}
+                format='day'
                 className={cn(
                     'inline-flex items-center justify-center text-lg leading-none font-semibold',
                     arg.isToday && 'bg-foreground text-background size-7 rounded-full',
                 )}
-            >
-                {arg.date.getDate()}
-            </span>
+            />
         </div>
     );
 };

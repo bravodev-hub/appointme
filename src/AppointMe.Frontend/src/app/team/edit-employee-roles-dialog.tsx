@@ -1,11 +1,12 @@
 import { RoleCheckboxGroup } from './role-checkbox-group';
 import { roleSchema } from './roles';
-import { Role, TeamMemberDto } from '@/api/client.schemas.ts';
-import { useUpdateEmployeeRoles } from '@/api/client.ts';
+import { useUpdateEmployeeRoles } from '@/api/client';
+import type { TeamMemberDto } from '@/api/client.schemas';
+import { Role } from '@/api/client.schemas';
 import { usePermission } from '@/components/auth';
 import { SubmitButton } from '@/components/form';
-import { IModalProps } from '@/components/modal-dialog';
-import { Button } from '@/components/ui';
+import type { IModalProps } from '@/components/modal-dialog';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,

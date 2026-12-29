@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from '@/lib/storage-keys';
+import { STORAGE_KEYS } from './storage-keys';
 import { useSyncExternalStore } from 'react';
 
 type Listener = () => void;

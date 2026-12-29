@@ -1,5 +1,5 @@
 import { useFormattedDateRange } from './use-formatted-date-range';
-import { HTMLAttributes } from 'react';
+import type { HTMLAttributes } from 'react';
 
 interface FormattedDateRangeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
     from: Date | string | number | undefined | null;

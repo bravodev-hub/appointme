@@ -1,10 +1,11 @@
 import { useGetCustomers, useGetServiceProviders, useScheduleAppointment } from '@/api/client';
-import { CustomerDto } from '@/api/client.schemas';
+import type { CustomerDto } from '@/api/client.schemas';
 import { FieldLoadError } from '@/components/error';
 import { SubmitButton } from '@/components/form';
 import { parseInputDateTime, toDateInputValue, toTimeInputValue, useTimeZone } from '@/components/format';
-import { IModalProps } from '@/components/modal-dialog';
-import { Avatar, AvatarFallback, Button, Input } from '@/components/ui';
+import type { IModalProps } from '@/components/modal-dialog';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
     Combobox,
     ComboboxContent,
@@ -22,6 +23,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';

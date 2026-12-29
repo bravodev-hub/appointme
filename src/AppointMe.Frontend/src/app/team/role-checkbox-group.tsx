@@ -1,6 +1,6 @@
 import { EMPLOYEE_ROLES } from './roles';
-import { Role } from '@/api/client.schemas.ts';
-import { Checkbox } from '@/components/ui';
+import type { Role } from '@/api/client.schemas';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
 interface RoleCheckboxGroupProps {

@@ -1,4 +1,5 @@
-import { UIMatch, useMatches } from 'react-router';
+import type { UIMatch } from 'react-router';
+import { useMatches } from 'react-router';
 
 export interface BreadcrumbItem {
     title: string;

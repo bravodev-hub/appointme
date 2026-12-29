@@ -1,9 +1,9 @@
+import { useGetCustomerById, useUpdateCustomer } from '@/api/client';
 import { Gender } from '@/api/client.schemas';
-import { useGetCustomerById, useUpdateCustomer } from '@/api/client.ts';
 import { ErrorWidget } from '@/components/error';
 import { SubmitButton } from '@/components/form';
-import { IModalProps } from '@/components/modal-dialog';
-import { Button, Input } from '@/components/ui';
+import type { IModalProps } from '@/components/modal-dialog';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,8 +22,8 @@ import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
 const formSchema = z.object({
-    firstName: z.string().min(1, 'First name is required').max(100),
-    lastName: z.string().max(100).optional().nullable(),
+    firstName: z.string().min(1, 'First name is required').max(100, 'First name has to be 100 characters at max'),
+    lastName: z.string().max(100, 'Last name has to be 100 characters at max').optional().nullable(),
     email: z
         .email('Invalid email address')
         .max(200, {

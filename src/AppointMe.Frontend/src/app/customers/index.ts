@@ -1,3 +1,3 @@
-export * from './customers';
-export * from './create-customer';
-export * from './customer-profile';
+export { CreateCustomer } from './create-customer';
+export { CustomerProfile } from './customer-profile';
+export { Customers } from './customers';

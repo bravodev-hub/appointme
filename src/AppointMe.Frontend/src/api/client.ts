@@ -1664,7 +1664,16 @@ export const getUpdateEmployeeRolesMutationOptions = <TError = ErrorType<ApiProb
         context: MutationFunctionContext,
     ) => {
         return Promise.all([
-            ...(options?.skipInvalidation ? [] : [queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey() })]),
+            ...(options?.skipInvalidation
+                ? []
+                : [
+                      queryClient.invalidateQueries({
+                          predicate: query =>
+                              [getGetTeamQueryKey(), getGetCurrentUserAccessQueryKey()].some(queryKey =>
+                                  matchQuery({ queryKey }, query),
+                              ),
+                      }),
+                  ]),
             mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
         ]);
     };

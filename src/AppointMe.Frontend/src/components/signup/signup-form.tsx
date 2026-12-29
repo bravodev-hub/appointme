@@ -1,13 +1,13 @@
-import { useSignup } from '@/api/client.ts';
+import { useSignup } from '@/api/client';
 import G from '@/assets/g.svg?react';
-import { Spinner } from '@/components/ui';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { showFormError } from '@/lib/form-error';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import * as z from 'zod';

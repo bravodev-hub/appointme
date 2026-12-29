@@ -1,10 +1,12 @@
 import { EditCustomerDialog } from './edit-customer-dialog';
 import { useGetCustomerById } from '@/api/client';
-import { Can } from '@/components/auth/can';
+import { Can } from '@/components/auth';
 import { FormattedDate } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
-import { Avatar, AvatarFallback, Button, Skeleton } from '@/components/ui';
-import { ReactNode } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 
 const Field = ({ label, value }: { label: string; value: ReactNode }) => (

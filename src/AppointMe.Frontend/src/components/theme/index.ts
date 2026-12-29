@@ -1,3 +1,3 @@
-export * from './theme-provider';
-export * from './mode-toggle';
-export * from './use-theme';
+export { ModeToggle } from './mode-toggle';
+export { ThemeProvider } from './theme-provider';
+export { useTheme } from './use-theme';

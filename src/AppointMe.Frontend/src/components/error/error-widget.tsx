@@ -1,4 +1,5 @@
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { TriangleAlertIcon } from 'lucide-react';
 
 interface ErrorWidgetProps {

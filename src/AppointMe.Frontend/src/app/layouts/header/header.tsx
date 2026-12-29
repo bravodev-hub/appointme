@@ -1,5 +1,5 @@
 import { CompanySelector } from './company-selector';
-import { useBreadcrumbs } from '@/app/router';
+import { useBreadcrumbs } from './use-breadcrumbs';
 import { ModeToggle } from '@/components/theme';
 import {
     Breadcrumb,
@@ -8,9 +8,9 @@ import {
     BreadcrumbList,
     BreadcrumbPage,
     BreadcrumbSeparator,
-    Separator,
-    SidebarTrigger,
-} from '@/components/ui';
+} from '@/components/ui/breadcrumb';
+import { Separator } from '@/components/ui/separator';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Fragment } from 'react';
 import { Link } from 'react-router';
 

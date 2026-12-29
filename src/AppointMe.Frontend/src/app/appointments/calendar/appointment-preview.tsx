@@ -1,7 +1,9 @@
-import { AppointmentDto } from '@/api/client.schemas';
-import { Can } from '@/components/auth/can';
+import type { AppointmentDto } from '@/api/client.schemas';
+import { Can } from '@/components/auth';
 import { FormattedDate } from '@/components/format';
-import { Avatar, AvatarFallback, Button, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { CalendarIcon, ClockIcon, StickyNoteIcon, UserIcon, XIcon } from 'lucide-react';
 

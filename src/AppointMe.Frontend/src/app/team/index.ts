@@ -1,1 +1,1 @@
-export * from './team';
+export { Team } from './team';

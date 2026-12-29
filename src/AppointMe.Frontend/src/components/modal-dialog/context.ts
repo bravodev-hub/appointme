@@ -1,4 +1,5 @@
-import { ReactElement, createContext, useContext } from 'react';
+import type { ReactElement } from 'react';
+import { createContext, useContext } from 'react';
 
 export interface IModalProps<TResult> {
     resolve: (value: TResult | PromiseLike<TResult>) => void;

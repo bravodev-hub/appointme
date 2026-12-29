@@ -1,6 +1,6 @@
-import { ApiProblem, ErrorCode } from '@/api/client.schemas';
+import type { ApiProblem, ErrorCode } from '@/api/client.schemas';
 import { isAxiosError } from 'axios';
-import { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
+import type { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
 
 const GENERIC_MESSAGE = 'Something went wrong. Please try again.';
 

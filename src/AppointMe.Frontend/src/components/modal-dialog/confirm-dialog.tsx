@@ -1,5 +1,5 @@
-import { IModalProps } from './context';
-import { Button } from '@/components/ui';
+import type { IModalProps } from './context';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -8,7 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 interface ConfirmDialogProps extends IModalProps<boolean> {
     title: string;

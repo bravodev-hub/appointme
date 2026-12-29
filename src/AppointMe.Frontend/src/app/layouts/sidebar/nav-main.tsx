@@ -1,8 +1,7 @@
 import { NavBadge } from './nav-badge';
-import { NavItem } from './nav-data';
-import { useActiveNavIds } from '@/app/router';
-import { hasPermission, useCurrentUser } from '@/components/auth';
-import { useUserAccess } from '@/components/auth/use-user-access';
+import type { NavItem } from './nav-data';
+import { useActiveNavIds } from './use-active-nav';
+import { hasPermission, useCurrentUser, useUserAccess } from '@/components/auth';
 import {
     SidebarGroup,
     SidebarGroupContent,
@@ -12,7 +11,7 @@ import {
     SidebarMenuItem,
     SidebarSeparator,
     useSidebar,
-} from '@/components/ui';
+} from '@/components/ui/sidebar';
 import { Link } from 'react-router';
 
 interface NavMainProps {

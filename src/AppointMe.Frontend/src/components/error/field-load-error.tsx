@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui';
+import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 
 interface FieldLoadErrorProps {

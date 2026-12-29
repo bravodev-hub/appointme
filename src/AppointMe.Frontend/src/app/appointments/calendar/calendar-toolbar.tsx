@@ -1,7 +1,8 @@
-import { ViewKey } from './calendar-config';
-import { Can } from '@/components/auth/can';
+import type { ViewKey } from './calendar-config';
+import { Can } from '@/components/auth';
 import { FormattedDateRange } from '@/components/format';
-import { Button, Tabs, TabsList, TabsTrigger } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react';
 
 interface CalendarToolbarProps {

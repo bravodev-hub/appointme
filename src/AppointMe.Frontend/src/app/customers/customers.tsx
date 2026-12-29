@@ -1,23 +1,20 @@
 import { Columns } from './columns';
 import { useDeleteCustomer, useGetCustomers } from '@/api/client';
-import { Can } from '@/components/auth/can';
+import { Can } from '@/components/auth';
 import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
-import {
-    Button,
-    DataTable,
-    DataTablePagination,
-    DataTableViewOptions,
-    dataTableFeatures,
-    InputGroup,
-    InputGroupAddon,
-    InputGroupInput,
-} from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/ui/data-table';
+import { dataTableFeatures } from '@/components/ui/data-table-features';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
+import { DataTableViewOptions } from '@/components/ui/data-table-view-options';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { usePaginationQueryState } from '@/hooks/use-pagination-query-state';
 import { runForEach } from '@/lib/run-for-each';
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer';
 import { keepPreviousData } from '@tanstack/react-query';
-import { ColumnVisibilityState, RowSelectionState, useTable } from '@tanstack/react-table';
+import type { ColumnVisibilityState, RowSelectionState } from '@tanstack/react-table';
+import { useTable } from '@tanstack/react-table';
 import { PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useState } from 'react';
@@ -55,7 +52,10 @@ export const Customers = () => {
         setRowSelection(Object.fromEntries(failedRows.map(row => [row.id, true])));
     };
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
-    const [debouncedSearch] = useDebouncedValue(search, { wait: 400 });
+    const [debouncedSearch] = useDebouncedValue(search, {
+        wait: 400,
+        onExecute: () => setRowSelection({}),
+    });
 
     const {
         data: response,

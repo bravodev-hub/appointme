@@ -1,6 +1,7 @@
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
-import { type DataTableFeatures } from '@/components/ui/data-table-features';
-import { RowData, Table } from '@tanstack/react-table';
+import { Button } from '@/components/ui/button';
+import type { DataTableFeatures } from '@/components/ui/data-table-features';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { RowData, Table } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 interface DataTablePaginationProps<TData extends RowData> {

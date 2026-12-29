@@ -1,17 +1,8 @@
-import { PermissionGroupSection } from './permission-group-section.tsx';
-import { PermissionGroupDto, RoleDefinitionDto } from '@/api/client.schemas.ts';
-import {
-    Skeleton,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui';
+import { PermissionGroupSection } from './permission-group-section';
+import type { PermissionGroupDto, RoleDefinitionDto } from '@/api/client.schemas';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { LockIcon } from 'lucide-react';
 
 interface PermissionMatrixProps {

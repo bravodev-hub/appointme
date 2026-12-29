@@ -1,4 +1,4 @@
-import { PermissionDto, Role, RoleDefinitionDto, RolePermissionGrantDto } from '@/api/client.schemas.ts';
+import type { PermissionDto, Role, RoleDefinitionDto, RolePermissionGrantDto } from '@/api/client.schemas';
 import { createContext, use } from 'react';
 
 export interface PermissionCellState {

@@ -1,17 +1,9 @@
 import { useGetPeakHours } from '@/api/client';
 import { ErrorWidget } from '@/components/error';
 import { useTimeZone } from '@/components/format';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyTitle,
-    Skeleton,
-} from '@/components/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo } from 'react';
 import { Temporal } from 'temporal-polyfill';
 

@@ -1,6 +1,7 @@
 import { toDate } from './to-date';
-import { DateFormat, useFormattedDate } from './use-formatted-date';
-import { HTMLAttributes } from 'react';
+import type { DateFormat } from './use-formatted-date';
+import { useFormattedDate } from './use-formatted-date';
+import type { HTMLAttributes } from 'react';
 
 interface FormattedDateProps extends Omit<HTMLAttributes<HTMLTimeElement>, 'children' | 'dateTime'> {
     date: Date | string | number | undefined | null;

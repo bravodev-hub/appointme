@@ -1,4 +1,4 @@
-import { AppointmentDto } from '@/api/client.schemas';
+import type { AppointmentDto } from '@/api/client.schemas';
 import { FormattedDate } from '@/components/format';
 import { cn } from '@/lib/utils';
 import type { EventDisplayInfo } from '@fullcalendar/react';

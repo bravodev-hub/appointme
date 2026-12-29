@@ -1,6 +1,8 @@
-import { Theme, ThemeProviderContext } from './use-theme';
-import { STORAGE_KEYS } from '@/lib/storage-keys.ts';
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import type { Theme } from './use-theme';
+import { ThemeProviderContext } from './use-theme';
+import { STORAGE_KEYS } from '@/lib/storage-keys';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 const isTheme = (value: unknown): value is Theme => value === 'light' || value === 'dark';
 

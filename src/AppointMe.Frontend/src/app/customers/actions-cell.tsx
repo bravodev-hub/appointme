@@ -1,16 +1,16 @@
 import { EditCustomerDialog } from './edit-customer-dialog';
-import { CustomerDto } from '@/api/client.schemas';
-import { useDeleteCustomer } from '@/api/client.ts';
-import { Can } from '@/components/auth/can';
+import { useDeleteCustomer } from '@/api/client';
+import type { CustomerDto } from '@/api/client.schemas';
+import { Can } from '@/components/auth';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
+import { Button } from '@/components/ui/button';
 import {
-    Button,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@/components/ui';
+} from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
 import { EllipsisVerticalIcon } from 'lucide-react';
 

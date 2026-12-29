@@ -29,14 +29,13 @@ export default defineConfig({
                             invalidates: ['getAppointments'],
                         },
                         {
-                            onMutations: [
-                                'inviteEmployee',
-                                'resendInvitation',
-                                'cancelInvitation',
-                                'updateEmployeeRoles',
-                                'deleteEmployee',
-                            ],
+                            onMutations: ['inviteEmployee', 'resendInvitation', 'cancelInvitation', 'deleteEmployee'],
                             invalidates: ['getTeam'],
+                        },
+                        {
+                            // The roles can be the user's own.
+                            onMutations: ['updateEmployeeRoles'],
+                            invalidates: ['getTeam', 'getCurrentUserAccess'],
                         },
                         {
                             onMutations: ['updatePermissions', 'resetPermissions'],

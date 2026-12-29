@@ -1,8 +1,10 @@
 import { ActionsCell } from './actions-cell';
-import { CustomerDto } from '@/api/client.schemas';
+import type { CustomerDto } from '@/api/client.schemas';
 import { FormattedDate } from '@/components/format';
-import { Avatar, AvatarFallback, Checkbox, type DataTableFeatures } from '@/components/ui';
-import { ColumnDef } from '@tanstack/react-table';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Checkbox } from '@/components/ui/checkbox';
+import type { DataTableFeatures } from '@/components/ui/data-table-features';
+import type { ColumnDef } from '@tanstack/react-table';
 
 export const Columns: ColumnDef<DataTableFeatures, CustomerDto>[] = [
     {

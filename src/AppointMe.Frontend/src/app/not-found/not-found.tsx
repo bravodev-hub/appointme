@@ -1,4 +1,4 @@
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Link } from 'react-router';
 
 export const NotFound = () => {
@@ -10,7 +10,7 @@ export const NotFound = () => {
             </EmptyHeader>
             <EmptyContent>
                 <EmptyDescription>
-                    Need help? <Link to='/'>Contact support</Link>
+                    <Link to='/'>Go to the start page</Link>
                 </EmptyDescription>
             </EmptyContent>
         </Empty>

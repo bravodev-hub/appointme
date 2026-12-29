@@ -22,6 +22,8 @@ npm run generate:api      # Build AppointMe.Api (writes its obj/openapi.json), t
 
 Lint and format config both live in `vite.config.ts` (`lint` and `fmt` blocks) — there is no `eslint.config.js` or `.prettierrc`.
 
+**The linter guards the conventions in this file** where it can, like the architecture tests do for the backend. A convention that Oxlint has no rule for gets its own small rule in `lint/conventions.ts`, turned on in `vite.config.ts`. Fix the code; do not disable the rule. A new convention comes with its rule when it can be checked.
+
 **API regeneration**: `npm run generate:api` builds `AppointMe.Api` in Release (so it doesn't collide with an API Aspire is running from `bin/Debug`), whose build writes `../AppointMe.Api/obj/openapi.json` (a build artifact, not committed), and then runs orval against that file. It needs the .NET SDK but no running backend. See the `/regenerate-api` skill.
 
 ## Architecture
@@ -46,12 +48,15 @@ src/
 │   ├── format/         # Date/time/timezone system (see below)
 │   ├── auth/           # current-user / current-company contexts, <Can>
 │   ├── modal-dialog/   # programmatic modal system
-│   ├── error/, onboarding/, …
+│   ├── form/           # <SubmitButton>
+│   ├── error/, theme/, onboarding/, signup/
 ├── hooks/              # global hooks (use-mobile.ts, …)
-├── lib/
-│   ├── axios.ts        # axios instance + X-Company-Id interceptor + 401 redirect
-│   ├── utils.ts        # cn() — re-exported from the `cn` package
-│   └── query-client.ts
+├── lib/                # what components and hooks build on; uses neither, except for ui/
+│   ├── axios.ts                  # axios instance + X-Company-Id interceptor + 401 redirect
+│   ├── query-client.ts           # defaults, and the toast of a failed action
+│   ├── current-company-store.ts  # the selected company, kept in the browser
+│   ├── api-error.ts, form-error.ts, run-for-each.ts  # what to show when something fails
+│   ├── utils.ts                  # cn() — re-exported from the `cn` package
 └── assets/             # static images
 ```
 
@@ -60,6 +65,16 @@ src/
 Each feature folder under `app/` has the route page at its root and one sub-folder per **user action**. Action folders are verb-first (`schedule-appointment/`, `reschedule-appointment/`, `cancel-appointment/`). Read-view concerns (the calendar) live alongside the page as their own slice folder (`calendar/`). See `app/appointments/` for the canonical example.
 
 Slice contents typically include: the dialog/form component, its zod schema (co-located), any slice-private hooks. Cross-slice helpers stay at the feature root, not inside any one slice.
+
+### Imports
+
+- **A folder with an `index.ts` is used through it**: `import { Can } from '@/components/auth'`, not `'@/components/auth/can'`. The `index.ts` names what it exports, no `export *`, so what is internal stays internal. Files inside the folder import each other directly (`'./use-permission'`), never through their own `index.ts`.
+- **`components/ui`, `hooks` and `lib` have no `index.ts`**: import the file, `'@/components/ui/button'`, as the shadcn components themselves do.
+- **Pages use components and hooks, and those use `lib`**, never the other way round. `lib` may use `components/ui`, for the toast. No import cycles.
+- **A type is imported with `import type { … }`**, on a line of its own.
+- **No file extension** in the path of a `.ts` or `.tsx` file.
+
+`npx vp check --fix` corrects the type imports by itself.
 
 ### Component split rule (fast refresh)
 
@@ -151,6 +166,8 @@ const { control, formState, handleSubmit } = useForm<FormValues>({
 />
 ```
 
+Every limit has a message for the user (the linter checks it): `.max(100, 'First name has to be 100 characters at max')`. Zod's own text is technical.
+
 Zod schema is **co-located** with the dialog, not in a separate file. Submit buttons live in `<DialogFooter>` and submit the form via `form="<form-id>"` attribute (form sits inside `<DialogContent>`).
 
 ### Auth and permissions
@@ -158,6 +175,7 @@ Zod schema is **co-located** with the dialog, not in a separate file. Submit but
 - `useCurrentUser()` → full `GetCurrentUserResponse` (auth state, memberships).
 - `useCurrentCompany()` → current `CompanyMembershipDto` (`companyId`, `companyName`, `timeZone`).
 - `<Can permission='appointments:schedule'>…</Can>` gates UI by permission key. Permission strings are colon-namespaced (`<resource>:<action>`).
+- **Every way to an action checks its permission**, not only the button: a drag in the calendar, a selected row, a menu entry. `usePermission('…')` gives the answer as a boolean. A page is in the menu for those who may see it, and shows what they can't change as read-only (`permissions.tsx`).
 
 ### Date / time / timezone — `components/format/`
 
@@ -184,6 +202,8 @@ parseInputDateTime(date, time, tz)     // company-tz wall clock → UTC ISO
 
 A `DateFormat` name spells out the parts of the output: `weekdayDayMonthShort` is "Thu, Mar 5", `time24` is "14:30". `use-formatted-date.ts` lists them all; the default is `dayMonthShortYear`.
 
+Dates and numbers are in the language of the app, not of the browser. Where the helpers don't fit, pass `LOCALE`: `total.toLocaleString(LOCALE)`. The linter refuses `toLocaleString()` without a language, and `getDate()`, `getHours()` and the like, which answer in the browser's time zone.
+
 `<Calendar>` (the FullCalendar wrapper) takes a `timeZone` prop; without it the grid renders in browser-local time. The page does `const timeZone = useTimeZone()` and threads it down, and drives navigation through a `useCalendarController()` it passes as `controller`.
 
 ### Routing
@@ -199,7 +219,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 - **Filenames**: kebab-case everywhere (`schedule-appointment-dialog.tsx`, `use-formatted-date.ts`).
 - **Components**: PascalCase exports.
 - **Hooks**: `useX` exports, `use-x.ts` filenames.
-- **Index barrels**: every feature/slice folder has an `index.ts` that exports its public surface.
+- **Index barrels**: every feature/slice folder has an `index.ts` that exports its public surface (see Imports).
 - **Permission keys**: `<resource>:<action>` (e.g., `appointments:schedule`).
 - **Indentation**: 4 spaces. Quotes: single (incl. JSX). Trailing commas everywhere. Print width 120. Enforced by Oxfmt (`fmt` block in `vite.config.ts`), including alphabetical import sorting and Tailwind class sorting; `npm run check` fails CI on unformatted files.
 

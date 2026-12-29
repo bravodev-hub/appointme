@@ -1,5 +1,6 @@
 import { useLogOut } from './use-log-out';
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { UserXIcon } from 'lucide-react';
 
 export const AccountRefused = ({ reason }: { reason?: string }) => {

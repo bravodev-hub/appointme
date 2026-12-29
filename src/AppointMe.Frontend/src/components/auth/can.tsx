@@ -1,6 +1,6 @@
-import { Permission } from '@/api/client.schemas';
-import { usePermission } from '@/components/auth';
-import { ReactNode } from 'react';
+import { usePermission } from './use-permission';
+import type { Permission } from '@/api/client.schemas';
+import type { ReactNode } from 'react';
 
 interface CanProps {
     permission: Permission | Permission[];

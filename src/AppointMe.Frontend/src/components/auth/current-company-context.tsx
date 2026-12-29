@@ -1,7 +1,9 @@
 import { CurrentCompanyContext } from './use-current-company';
 import { useCurrentUser } from './use-current-user';
-import { useCurrentCompanyId, useSwitchCompany } from '@/components/auth';
-import { type ReactNode, useEffect, useMemo } from 'react';
+import { useSwitchCompany } from './use-switch-company';
+import { useCurrentCompanyId } from '@/lib/current-company-store';
+import type { ReactNode } from 'react';
+import { useEffect, useMemo } from 'react';
 
 export const CurrentCompanyProvider = ({ children }: { children: ReactNode }) => {
     const { companies } = useCurrentUser();

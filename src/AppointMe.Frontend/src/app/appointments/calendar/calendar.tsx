@@ -1,8 +1,10 @@
 import { AppointmentContent } from './appointment-content';
-import { VIEW_MAP, ViewKey } from './calendar-config';
+import type { ViewKey } from './calendar-config';
+import { VIEW_MAP } from './calendar-config';
 import { DayHeader } from './day-header';
-import { AppointmentDto } from '@/api/client.schemas';
-import { EventCalendarViews, Spinner } from '@/components/ui';
+import type { AppointmentDto } from '@/api/client.schemas';
+import { EventCalendarViews } from '@/components/ui/event-calendar-views';
+import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import type {
     CalendarController,
@@ -26,6 +28,8 @@ interface CalendarProps {
     timeZone: string;
     events: EventInput[];
     loading?: boolean;
+    canSchedule: boolean;
+    canReschedule: boolean;
     onSelect: (info: DateSelectInfo) => void;
     onEventClick: (info: EventClickInfo) => void;
     onEventChange: (info: EventDropInfo | EventResizeDoneInfo) => void;
@@ -38,6 +42,8 @@ export const Calendar = ({
     timeZone,
     events,
     loading,
+    canSchedule,
+    canReschedule,
     onSelect,
     onEventClick,
     onEventChange,
@@ -54,12 +60,10 @@ export const Calendar = ({
             eventContent={arg => <AppointmentContent arg={arg} />}
             dayHeaderContent={arg => <DayHeader arg={arg} />}
             datesSet={onDatesSet}
-            selectable
+            selectable={canSchedule}
             selectMirror
             select={onSelect}
-            editable
-            eventStartEditable
-            eventDurationEditable
+            editable={canReschedule}
             eventResizableFromStart
             eventDrop={onEventChange}
             eventResize={onEventChange}

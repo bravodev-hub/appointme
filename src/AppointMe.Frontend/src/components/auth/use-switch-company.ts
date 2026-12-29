@@ -1,5 +1,5 @@
-import { currentCompanyStore } from './current-company-store';
 import { getGetCurrentUserQueryKey } from '@/api/client';
+import { currentCompanyStore } from '@/lib/current-company-store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 

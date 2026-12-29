@@ -4,4 +4,5 @@ export { useFormattedDate, type DateFormat } from './use-formatted-date';
 export { useFormattedDateRange } from './use-formatted-date-range';
 export { useTimeZone } from './use-time-zone';
 export { toDateInputValue, toTimeInputValue, parseInputDateTime } from './input-formatters';
-export * from './timezone';
+export { LOCALE } from './locale';
+export { formatTimeZoneLabel, listTimeZones } from './timezone';

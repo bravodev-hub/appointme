@@ -1,31 +1,18 @@
 import { revenueForBucket } from './dummy-revenue';
-import { DashboardPeriod, PERIOD_LABELS } from './use-dashboard-period';
+import type { DashboardPeriod } from './use-dashboard-period';
+import { PERIOD_LABELS } from './use-dashboard-period';
 import { useGetNewCustomerStats } from '@/api/client';
-import { GetDashboardStatsResponse, TrendBucketDto } from '@/api/client.schemas';
+import type { GetDashboardStatsResponse, TrendBucketDto } from '@/api/client.schemas';
 import { useCurrentCompany, usePermission } from '@/components/auth';
 import { ErrorWidget } from '@/components/error';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyTitle,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    Skeleton,
-    ToggleGroup,
-    ToggleGroupItem,
-} from '@/components/ui';
-import { useIsMobile } from '@/hooks';
+import { LOCALE } from '@/components/format';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
@@ -49,26 +36,26 @@ interface TrendChartProps {
 const bucketLabel = (bucketStart: string, bucket: DashboardPeriod['bucket']): string => {
     const date = Temporal.PlainDate.from(bucketStart);
     if (bucket === 'day') {
-        return date.toLocaleString(undefined, { weekday: 'short', day: 'numeric' });
+        return `${date.toLocaleString(LOCALE, { weekday: 'short' })} ${date.day}`;
     }
     if (bucket === 'week') {
-        return date.toLocaleString(undefined, { day: 'numeric', month: 'short' });
+        return date.toLocaleString(LOCALE, { day: 'numeric', month: 'short' });
     }
-    return date.toLocaleString(undefined, { month: 'short' });
+    return date.toLocaleString(LOCALE, { month: 'short' });
 };
 
-// Narrow screens can't fit the full tick ("Mon, 17"), so drop everything but the
+// Narrow screens can't fit the full tick ("Mon 17"), so drop everything but the
 // leading date part; month buckets are already short enough.
 const shortBucketLabel = (bucketStart: string, bucket: DashboardPeriod['bucket']): string => {
     const date = Temporal.PlainDate.from(bucketStart);
     if (bucket === 'month') {
-        return date.toLocaleString(undefined, { month: 'short' });
+        return date.toLocaleString(LOCALE, { month: 'short' });
     }
-    return date.toLocaleString(undefined, { day: 'numeric' });
+    return date.toLocaleString(LOCALE, { day: 'numeric' });
 };
 
 const formatValue = (value: number, series: SeriesKey): string =>
-    series === 'revenue' ? `£${value.toLocaleString()}` : value.toLocaleString();
+    series === 'revenue' ? `£${value.toLocaleString(LOCALE)}` : value.toLocaleString(LOCALE);
 
 export const TrendChart = ({ stats, period }: TrendChartProps) => {
     const isMobile = useIsMobile();

@@ -1,5 +1,6 @@
 import { ErrorScreen } from './error-screen';
-import { Component, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Component } from 'react';
 
 interface ErrorBoundaryProps {
     children: ReactNode;

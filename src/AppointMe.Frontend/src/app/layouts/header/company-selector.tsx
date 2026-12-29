@@ -1,5 +1,5 @@
 import { useCurrentCompany, useCurrentUser } from '@/components/auth';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/ui/button';
 import {
     Combobox,
     ComboboxContent,

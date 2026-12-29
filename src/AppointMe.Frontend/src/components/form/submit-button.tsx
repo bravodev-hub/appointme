@@ -1,5 +1,6 @@
-import { Button, Spinner } from '@/components/ui';
-import { ComponentProps } from 'react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import type { ComponentProps } from 'react';
 
 interface SubmitButtonProps extends ComponentProps<typeof Button> {
     isSubmitting: boolean;

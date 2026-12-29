@@ -1,5 +1,5 @@
-import { Permission } from '@/api/client.schemas';
-import { useUserAccess } from '@/components/auth/use-user-access';
+import { useUserAccess } from './use-user-access';
+import type { Permission } from '@/api/client.schemas';
 
 export const hasPermission = (granted: readonly string[], required: Permission | Permission[]): boolean =>
     Array.isArray(required) ? required.some(permission => granted.includes(permission)) : granted.includes(required);

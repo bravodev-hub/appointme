@@ -1,4 +1,4 @@
-import { GetCurrentUserResponse } from '@/api/client.schemas';
+import type { GetCurrentUserResponse } from '@/api/client.schemas';
 import { createContext, use } from 'react';
 
 export const CurrentUserContext = createContext<GetCurrentUserResponse | null>(null);

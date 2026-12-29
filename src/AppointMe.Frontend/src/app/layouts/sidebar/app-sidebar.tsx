@@ -11,8 +11,8 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
-} from '@/components/ui';
-import { ComponentProps } from 'react';
+} from '@/components/ui/sidebar';
+import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
 
 export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {

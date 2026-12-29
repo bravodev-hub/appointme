@@ -1,6 +1,7 @@
-import { CompareMode, DashboardPeriod, PERIOD_LABELS, PERIOD_PRESETS, PeriodPreset } from './use-dashboard-period';
+import type { CompareMode, DashboardPeriod, PeriodPreset } from './use-dashboard-period';
+import { PERIOD_LABELS, PERIOD_PRESETS } from './use-dashboard-period';
+import { Button } from '@/components/ui/button';
 import {
-    Button,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuLabel,
@@ -8,7 +9,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@/components/ui';
+} from '@/components/ui/dropdown-menu';
 import { CalendarIcon, ChevronDownIcon } from 'lucide-react';
 
 interface PeriodPickerProps {

@@ -8,7 +8,7 @@ import { useDashboardPeriod } from './use-dashboard-period';
 import { useGetDashboardStats } from '@/api/client';
 import { Can, useCurrentCompany, usePermission } from '@/components/auth';
 import { FormattedDate } from '@/components/format';
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { keepPreviousData } from '@tanstack/react-query';
 import { ChartPieIcon } from 'lucide-react';
 import { useState } from 'react';

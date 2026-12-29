@@ -1,1 +1,1 @@
-export * from './invitations.tsx';
+export { Invitations } from './invitations';

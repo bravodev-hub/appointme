@@ -1,5 +1,5 @@
-import { PermissionCellState, PermissionEditor } from './use-permission-editor-context.ts';
-import { GetPermissionsResponse, Role } from '@/api/client.schemas.ts';
+import type { PermissionCellState, PermissionEditor } from './use-permission-editor-context';
+import type { GetPermissionsResponse, Role } from '@/api/client.schemas';
 import { useCallback, useMemo, useState } from 'react';
 
 const LOCKED_CELL_STATE: PermissionCellState = { isGranted: true, isEditable: false, state: 'default' };
@@ -28,7 +28,7 @@ interface PermissionEdit {
     isGranted: boolean;
 }
 
-export const usePermissionEditor = (data: GetPermissionsResponse | undefined): PermissionEditor => {
+export const usePermissionEditor = (data: GetPermissionsResponse | undefined, canManage: boolean): PermissionEditor => {
     const [edited, setEdited] = useState<Map<string, PermissionEdit>>(new Map());
 
     const serverGrants = useMemo(() => {
@@ -103,12 +103,16 @@ export const usePermissionEditor = (data: GetPermissionsResponse | undefined): P
                 const serverGranted = grant?.isGranted ?? false;
                 const isOverridden = grant?.isOverridden ?? false;
                 const isGranted = getValue(permission.key, role.role);
-                return { isGranted, isEditable: true, state: resolveState(isGranted, serverGranted, isOverridden) };
+                return {
+                    isGranted,
+                    isEditable: canManage,
+                    state: resolveState(isGranted, serverGranted, isOverridden),
+                };
             }
 
             return LOCKED_CELL_STATE;
         },
-        [getValue],
+        [getValue, canManage],
     );
 
     return { toggle, isDirty, reset, buildGrants, getCellState };

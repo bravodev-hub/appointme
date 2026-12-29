@@ -1,5 +1,7 @@
-import { useTheme } from '@/components/theme';
-import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
+import { useTheme } from './use-theme';
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { Moon, Sun } from 'lucide-react';
 import { useCallback } from 'react';

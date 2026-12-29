@@ -1,2 +1,2 @@
-export * from './signup';
-export * from './verify-email';
+export { Signup } from './signup';
+export { VerifyEmail } from './verify-email';

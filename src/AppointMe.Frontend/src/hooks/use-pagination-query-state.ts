@@ -1,4 +1,4 @@
-import { currentCompanyStore } from '@/components/auth/current-company-store';
+import { currentCompanyStore } from '@/lib/current-company-store';
 import { parseAsIndex, parseAsInteger, useQueryStates } from 'nuqs';
 import { useEffect } from 'react';
 

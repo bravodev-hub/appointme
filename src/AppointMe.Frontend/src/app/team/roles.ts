@@ -1,4 +1,5 @@
-import { Role, TeamMemberDto, TeamMemberType } from '@/api/client.schemas.ts';
+import type { TeamMemberDto } from '@/api/client.schemas';
+import { Role, TeamMemberType } from '@/api/client.schemas';
 import * as z from 'zod';
 
 export const EMPLOYEE_ROLES = [

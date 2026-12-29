@@ -1,12 +1,12 @@
+import { LOCALE } from './locale';
 import { toDate } from './to-date';
 import { useTimeZone } from './use-time-zone';
 import { useCallback } from 'react';
 
-const LOCALE = 'en-US';
-
 export type DateFormat =
     // single parts
     | 'year' // "2026"
+    | 'day' // "5"
     | 'weekday' // "Wed"
     | 'weekdayLong' // "Wednesday"
     | 'monthShort' // "Mar"
@@ -31,6 +31,7 @@ export type DateFormat =
 const formatters: Record<DateFormat, (date: Date, tz: string) => string> = {
     // single parts
     year: (date, tz) => date.toLocaleDateString(LOCALE, { year: 'numeric', timeZone: tz }),
+    day: (date, tz) => date.toLocaleDateString(LOCALE, { day: 'numeric', timeZone: tz }),
     weekday: (date, tz) => date.toLocaleDateString(LOCALE, { weekday: 'short', timeZone: tz }),
     weekdayLong: (date, tz) => date.toLocaleDateString(LOCALE, { weekday: 'long', timeZone: tz }),
     monthShort: (date, tz) => date.toLocaleDateString(LOCALE, { month: 'short', timeZone: tz }),

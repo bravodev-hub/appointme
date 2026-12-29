@@ -1,4 +1,5 @@
-import { ConfirmDialog, IModalProps } from '@/components/modal-dialog';
+import type { IModalProps } from '@/components/modal-dialog';
+import { ConfirmDialog } from '@/components/modal-dialog';
 
 export const CancelAppointmentDialog = ({ resolve, visible }: IModalProps<boolean>) => {
     return (

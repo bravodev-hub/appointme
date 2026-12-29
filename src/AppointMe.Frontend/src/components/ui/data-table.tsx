@@ -1,24 +1,11 @@
-import {
-    DataTableEmpty,
-    DataTableLoading,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui';
-import { type DataTableFeatures } from '@/components/ui/data-table-features';
+import { DataTableEmpty } from '@/components/ui/data-table-empty';
+import type { DataTableFeatures } from '@/components/ui/data-table-features';
+import { DataTableLoading } from '@/components/ui/data-table-loading';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import {
-    type CellData,
-    Table as ReactTable,
-    Row,
-    RowData,
-    type TableFeatures,
-    flexRender,
-} from '@tanstack/react-table';
-import { ReactNode } from 'react';
+import type { CellData, Table as ReactTable, Row, RowData, TableFeatures } from '@tanstack/react-table';
+import { flexRender } from '@tanstack/react-table';
+import type { ReactNode } from 'react';
 
 declare module '@tanstack/react-table' {
     // The type parameters must match TanStack's declaration to merge, even though unused here.

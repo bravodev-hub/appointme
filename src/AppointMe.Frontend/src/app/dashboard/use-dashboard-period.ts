@@ -1,4 +1,4 @@
-import { useTimeZone } from '@/components/format';
+import { LOCALE, useTimeZone } from '@/components/format';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { Temporal } from 'temporal-polyfill';
 
@@ -89,7 +89,7 @@ const toUtcIso = (date: Temporal.PlainDate, timeZone: string): string =>
     date.toZonedDateTime(timeZone).toInstant().toString();
 
 const formatRangeLabel = (start: Temporal.PlainDate, end: Temporal.PlainDate): string => {
-    const dayMonth = (date: Temporal.PlainDate) => date.toLocaleString(undefined, { day: 'numeric', month: 'short' });
+    const dayMonth = (date: Temporal.PlainDate) => date.toLocaleString(LOCALE, { day: 'numeric', month: 'short' });
     const lastDay = end.subtract({ days: 1 });
     if (lastDay.equals(start)) {
         return dayMonth(start);

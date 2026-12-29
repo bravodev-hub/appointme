@@ -1,5 +1,7 @@
-import { ModalDialogContext, ModalFactory } from './context';
-import { PropsWithChildren, useCallback, useMemo, useState } from 'react';
+import type { ModalFactory } from './context';
+import { ModalDialogContext } from './context';
+import type { PropsWithChildren } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 const ANIMATION_DURATION_MS = 200;
 

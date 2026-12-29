@@ -2,7 +2,7 @@ import { Footer } from './footer';
 import { Header } from './header';
 import { LoadingBar } from './loading-bar';
 import { AppSidebar } from './sidebar';
-import { SidebarInset, SidebarProvider } from '@/components/ui';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Outlet } from 'react-router';
 
 export const Layout = () => {

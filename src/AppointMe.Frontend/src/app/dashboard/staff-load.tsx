@@ -1,18 +1,10 @@
-import { PERIOD_LABELS, PeriodPreset } from './use-dashboard-period';
-import { StaffLoadDto } from '@/api/client.schemas';
-import {
-    Avatar,
-    AvatarFallback,
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyTitle,
-    Skeleton,
-} from '@/components/ui';
+import type { PeriodPreset } from './use-dashboard-period';
+import { PERIOD_LABELS } from './use-dashboard-period';
+import type { StaffLoadDto } from '@/api/client.schemas';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface StaffLoadProps {
     staffLoad: StaffLoadDto[] | undefined;

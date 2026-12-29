@@ -1,1 +1,1 @@
-export * from './app-providers';
+export { AppProviders } from './app-providers';

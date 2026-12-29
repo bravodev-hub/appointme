@@ -1,4 +1,4 @@
-import { TableCell, TableRow } from '@/components/ui/table.tsx';
+import { TableCell, TableRow } from '@/components/ui/table';
 
 interface DataTableEmptyProps {
     colSpan: number;

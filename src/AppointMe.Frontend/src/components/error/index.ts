@@ -1,4 +1,4 @@
-export * from './error-boundary';
-export * from './error-screen';
-export * from './error-widget';
-export * from './field-load-error';
+export { ErrorBoundary } from './error-boundary';
+export { ErrorScreen } from './error-screen';
+export { ErrorWidget } from './error-widget';
+export { FieldLoadError } from './field-load-error';

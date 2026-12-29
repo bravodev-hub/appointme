@@ -1,8 +1,7 @@
 import { ProBadge } from './nav-badge';
 import { useCurrentUser, useLogOut } from '@/components/auth';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
-    Avatar,
-    AvatarFallback,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuGroup,
@@ -10,11 +9,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    useSidebar,
-} from '@/components/ui';
+} from '@/components/ui/dropdown-menu';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { BellIcon, CreditCardIcon, EllipsisVerticalIcon, LogOutIcon, UserCircleIcon } from 'lucide-react';
 
 export const NavUser = () => {

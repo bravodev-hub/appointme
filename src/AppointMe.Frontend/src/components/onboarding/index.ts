@@ -1,1 +1,1 @@
-export * from './onboarding-form.tsx';
+export { OnboardingForm } from './onboarding-form';

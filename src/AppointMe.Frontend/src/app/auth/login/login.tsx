@@ -1,7 +1,8 @@
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui';
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { LogInIcon } from 'lucide-react';
 import { useEffect } from 'react';
-import { type Location, useLocation, useSearchParams } from 'react-router';
+import type { Location } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 export const Login = () => {
     const [params] = useSearchParams();

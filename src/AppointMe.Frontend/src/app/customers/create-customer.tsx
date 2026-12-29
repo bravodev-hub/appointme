@@ -1,8 +1,9 @@
 import { useRegisterCustomer } from '@/api/client';
-import { Gender } from '@/api/client.schemas.ts';
+import { Gender } from '@/api/client.schemas';
 import { SubmitButton } from '@/components/form';
-import { Button, Input } from '@/components/ui';
+import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,8 +12,8 @@ import { Link, useNavigate } from 'react-router';
 import * as z from 'zod';
 
 const formSchema = z.object({
-    firstName: z.string().min(1, 'First name is required').max(100),
-    lastName: z.string().max(100).optional(),
+    firstName: z.string().min(1, 'First name is required').max(100, 'First name has to be 100 characters at max'),
+    lastName: z.string().max(100, 'Last name has to be 100 characters at max').optional(),
     email: z.email('Invalid email address').max(200, 'Email has to be 200 characters at max').or(z.literal('')),
     dateOfBirth: z.string().optional(),
     gender: z.enum([Gender.Male, Gender.Female, Gender.Other]).optional(),

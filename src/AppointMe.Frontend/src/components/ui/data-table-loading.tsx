@@ -1,7 +1,7 @@
-import { type DataTableFeatures } from '@/components/ui/data-table-features';
-import { Skeleton } from '@/components/ui/skeleton.tsx';
-import { TableCell, TableRow } from '@/components/ui/table.tsx';
-import { Column, RowData } from '@tanstack/react-table';
+import type { DataTableFeatures } from '@/components/ui/data-table-features';
+import { Skeleton } from '@/components/ui/skeleton';
+import { TableCell, TableRow } from '@/components/ui/table';
+import type { Column, RowData } from '@tanstack/react-table';
 
 interface DataTableLoadingProps<TData extends RowData> {
     columns: Column<DataTableFeatures, TData, unknown>[];

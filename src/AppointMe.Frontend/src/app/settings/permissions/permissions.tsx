@@ -1,13 +1,15 @@
-import { PermissionEditorProvider } from './permission-editor-context.tsx';
-import { labelForPermission } from './permission-labels.ts';
-import { PermissionMatrix } from './permission-matrix.tsx';
-import { usePermissionEditor } from './use-permission-editor.ts';
-import { useGetPermissions, useResetPermissions, useUpdatePermissions } from '@/api/client.ts';
+import { PermissionEditorProvider } from './permission-editor-context';
+import { labelForPermission } from './permission-labels';
+import { PermissionMatrix } from './permission-matrix';
+import { usePermissionEditor } from './use-permission-editor';
+import { useGetPermissions, useResetPermissions, useUpdatePermissions } from '@/api/client';
+import { Can, usePermission } from '@/components/auth';
 import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
-import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { toast } from '@/components/ui/toast';
-import { useNavigationGuard } from '@/hooks';
+import { useNavigationGuard } from '@/hooks/use-navigation-guard';
 import { SearchIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
@@ -16,7 +18,8 @@ export const Permissions = () => {
     const { data, isLoading, isFetching, isError, refetch } = useGetPermissions();
     const { mutateAsync: savePermissions, isPending: isSaving } = useUpdatePermissions();
     const { mutateAsync: resetPermissions, isPending: isResetting } = useResetPermissions();
-    const editor = usePermissionEditor(data);
+    const canManage = usePermission('permissions:manage');
+    const editor = usePermissionEditor(data, canManage);
     const modalDialog = useModalDialog();
 
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
@@ -77,23 +80,23 @@ export const Permissions = () => {
             <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
                 <div>
                     <h1 className='text-xl font-semibold'>Role permissions</h1>
-                    <p className='text-muted-foreground mt-1 text-sm'>
-                        Control what each role can do within your company.
-                    </p>
+                    <p className='text-muted-foreground mt-1 text-sm'>What each role can do within your company.</p>
                 </div>
-                <div className='flex items-center justify-end gap-2'>
-                    <Button
-                        variant='outline'
-                        size='sm'
-                        disabled={!data || isSaving || isResetting}
-                        onClick={handleReset}
-                    >
-                        Reset to defaults
-                    </Button>
-                    <Button size='sm' disabled={!editor.isDirty || isSaving || isResetting} onClick={handleSave}>
-                        Save changes
-                    </Button>
-                </div>
+                <Can permission='permissions:manage'>
+                    <div className='flex items-center justify-end gap-2'>
+                        <Button
+                            variant='outline'
+                            size='sm'
+                            disabled={!data || isSaving || isResetting}
+                            onClick={handleReset}
+                        >
+                            Reset to defaults
+                        </Button>
+                        <Button size='sm' disabled={!editor.isDirty || isSaving || isResetting} onClick={handleSave}>
+                            Save changes
+                        </Button>
+                    </div>
+                </Can>
             </div>
 
             {isError && !isFetching ? (

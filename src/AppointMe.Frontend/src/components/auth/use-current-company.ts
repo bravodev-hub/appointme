@@ -1,4 +1,4 @@
-import { CompanyMembershipDto } from '@/api/client.schemas';
+import type { CompanyMembershipDto } from '@/api/client.schemas';
 import { createContext, use } from 'react';
 
 export interface CurrentCompanyContextValue {

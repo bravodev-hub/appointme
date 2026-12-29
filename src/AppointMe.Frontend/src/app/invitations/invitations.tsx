@@ -1,8 +1,10 @@
 import { useAcceptInvitation, useGetPendingInvitations } from '@/api/client';
-import { type PendingInvitationDto } from '@/api/client.schemas';
+import type { PendingInvitationDto } from '@/api/client.schemas';
 import { useCurrentUser, useSwitchCompany } from '@/components/auth';
-import { Badge, Button, Spinner } from '@/components/ui';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
 import { GalleryVerticalEnd } from 'lucide-react';
 import { useState } from 'react';

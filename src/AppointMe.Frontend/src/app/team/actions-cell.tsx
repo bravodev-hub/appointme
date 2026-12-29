@@ -1,23 +1,21 @@
 import { EditEmployeeRolesDialog } from './edit-employee-roles-dialog';
-import { removalBlockedReason } from './removal';
+import { removalBlockedReason, removalPermission } from './removal';
 import { rolesBlockedReason } from './roles';
-import { TeamMemberDto, TeamMemberType } from '@/api/client.schemas.ts';
-import { useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client.ts';
-import { usePermission } from '@/components/auth';
-import { Can } from '@/components/auth/can';
+import { useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client';
+import type { TeamMemberDto } from '@/api/client.schemas';
+import { TeamMemberType } from '@/api/client.schemas';
+import { Can, usePermission } from '@/components/auth';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
+import { Button } from '@/components/ui/button';
 import {
-    Button,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui';
+} from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { EllipsisVerticalIcon } from 'lucide-react';
 
 export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
@@ -25,8 +23,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
 
     const canUpdateRoles = usePermission('employees:update_roles');
     const canResend = usePermission('invitations:resend');
-    const canRemoveEmployee = usePermission('employees:remove');
-    const canCancelInvitation = usePermission('invitations:cancel');
+    const canRemove = usePermission(removalPermission(row.original));
     const canManageOwners = usePermission('employees:manage_owners');
 
     const { mutateAsync: cancelInvitation } = useCancelInvitation();
@@ -34,7 +31,6 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const { mutateAsync: deleteEmployee } = useDeleteEmployee();
 
     const isInvitation = row.original.type === TeamMemberType.Invitation;
-    const canRemove = isInvitation ? canCancelInvitation : canRemoveEmployee;
     const hasAnyAction = canUpdateRoles || (isInvitation && canResend) || canRemove;
     const rolesBlocked = rolesBlockedReason(row.original, canManageOwners);
     const removalBlocked = removalBlockedReason(row.original, canManageOwners);

@@ -2,7 +2,7 @@ import { AccountRefused } from './account-refused';
 import { CurrentUserContext } from './use-current-user';
 import { useGetCurrentUser } from '@/api/client';
 import { apiErrorMessage, isForbidden } from '@/lib/api-error';
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 interface CurrentUserProviderProps {
     children: ReactNode;

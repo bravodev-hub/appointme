@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { type DataTableFeatures } from '@/components/ui/data-table-features';
+import type { DataTableFeatures } from '@/components/ui/data-table-features';
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -9,7 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { RowData, Table } from '@tanstack/react-table';
+import type { RowData, Table } from '@tanstack/react-table';
 import { Settings2 } from 'lucide-react';
 
 export function DataTableViewOptions<TData extends RowData>({ table }: { table: Table<DataTableFeatures, TData> }) {

@@ -5,6 +5,16 @@ import path from 'path';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig, loadEnv, lazyPlugins } from 'vite-plus';
 
+const throughIndex = {
+    group: ['@/components/*/*', '!@/components/ui/*', '@/app/*/*', '!@/app/auth/*', '!@/app/settings/*'],
+    message: "Import from the folder's index.ts, or add it there.",
+};
+const notFromApp = { group: ['@/app/**'], message: 'Pages use components, hooks and lib, not the other way round.' };
+const notFromComponents = {
+    group: ['@/components/**', '!@/components/ui/**', '@/hooks/**'],
+    message: 'Components and hooks use lib, not the other way round.',
+};
+
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
@@ -25,8 +35,8 @@ export default defineConfig(({ command, mode }) => {
             'import.meta.env.VITE_APP_VERSION': JSON.stringify(env.VITE_APP_VERSION ?? 'dev'),
         },
         lint: {
-            // Oxlint's defaults (oxc, typescript, unicorn) plus React, with every correctness rule failing CI.
-            plugins: ['oxc', 'typescript', 'unicorn', 'react'],
+            // Oxlint's defaults (oxc, typescript, unicorn) plus React and imports, with every correctness rule failing CI.
+            plugins: ['oxc', 'typescript', 'unicorn', 'react', 'import'],
             categories: { correctness: 'error' },
             // .agents and .claude hold vendored agent skills, some with example .tsx files; they are not app code.
             ignorePatterns: ['dist', '.agents', '.claude'],
@@ -40,22 +50,50 @@ export default defineConfig(({ command, mode }) => {
                 'no-var': 'error',
                 'no-empty': 'error',
                 'vite-plus/prefer-vite-plus-imports': 'error',
+                'import/extensions': ['error', { ts: 'never', tsx: 'never' }],
+                'import/no-cycle': 'error',
+                'import/no-duplicates': 'error',
+                'no-restricted-imports': ['error', { patterns: [throughIndex] }],
+                // Together: a type is always imported with `import type { … }`, on a line of its own.
+                'typescript/consistent-type-imports': 'error',
+                'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+                'conventions/named-barrels': 'error',
+                'conventions/company-time-zone': 'error',
+                'conventions/app-locale': 'error',
+                'conventions/limit-with-message': 'error',
             },
             overrides: [
+                {
+                    files: ['src/components/**', 'src/hooks/**'],
+                    rules: { 'no-restricted-imports': ['error', { patterns: [throughIndex, notFromApp] }] },
+                },
+                {
+                    files: ['src/lib/**'],
+                    rules: { 'no-restricted-imports': ['error', { patterns: [notFromApp, notFromComponents] }] },
+                },
                 {
                     // Vendored shadcn/ui components ship cva variants and hooks alongside their components by
                     // upstream design. Keeping them unsplit makes future shadcn updates diff cleanly; the
                     // trade-off is full-reload HMR when editing these files.
                     files: ['src/components/ui/**/*.tsx'],
-                    rules: { 'react/only-export-components': 'off' },
+                    rules: {
+                        'react/only-export-components': 'off',
+                        'conventions/app-locale': 'off',
+                        'typescript/consistent-type-imports': 'off',
+                        'import/consistent-type-specifier-style': 'off',
+                    },
                 },
                 {
                     // orval's generated client: every id is a string there, so a union of two ids looks like a duplicate.
                     files: ['src/api/**'],
-                    rules: { 'typescript/no-duplicate-type-constituents': 'off' },
+                    rules: {
+                        'typescript/no-duplicate-type-constituents': 'off',
+                        'typescript/consistent-type-imports': 'off',
+                        'import/consistent-type-specifier-style': 'off',
+                    },
                 },
             ],
-            jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+            jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }, './lint/conventions.ts'],
             options: {
                 typeAware: true,
                 typeCheck: true,

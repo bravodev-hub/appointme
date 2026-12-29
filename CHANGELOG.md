@@ -50,6 +50,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The page of a customer who doesn't exist says so in place. It led to `/not-found`, without the menu
   and with the address lost.
 - Someone who isn't a member of the company is told so, instead of "User is not authenticated".
+- The calendar's header shows the right day in a browser whose time zone differs from the company's.
+  Only the weekday was right.
+- The calendar can't be used to schedule or reschedule an appointment without the permission.
+- A manager finds the permissions page in the menu and can read it. Only an owner can change
+  something there, and only an owner is offered to.
+- Removing several team members checks the permission to cancel invitations for the invitations
+  among them.
+- An owner who gives up their own role loses its menu entries and buttons at once, not after a reload.
+- The dates and numbers of the dashboard are in the language of the app, not of the browser.
+- A customer's name that is too long is refused with a readable message.
+- Searching the customers clears the selected rows, as it does on the team page.
 - A release is deployed to devtest only after the image has been built and the Bicep compiled in
   CI, not only after the tests.
 
