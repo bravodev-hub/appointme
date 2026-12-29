@@ -1,9 +1,9 @@
 import { useGetCustomers, useGetServiceProviders, useScheduleAppointment } from '@/api/client';
 import type { CustomerDto } from '@/api/client.schemas';
 import { FieldLoadError } from '@/components/error';
-import { SubmitButton } from '@/components/form';
+import { RequiredMark, SubmitButton } from '@/components/form';
 import { parseInputDateTime, toDateInputValue, toTimeInputValue, useTimeZone } from '@/components/format';
-import type { IModalProps } from '@/components/modal-dialog';
+import type { ModalProps } from '@/components/modal-dialog';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -50,7 +50,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-interface ScheduleAppointmentDialogProps extends IModalProps<boolean> {
+interface ScheduleAppointmentDialogProps extends ModalProps<boolean> {
     initialSlot?: { start: Date; end: Date };
 }
 
@@ -76,7 +76,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
         limit: 20,
     });
     const customers = customersResponse?.customers.items ?? [];
-    const { mutateAsync: schedule } = useScheduleAppointment();
+    const { mutateAsync: scheduleAppointment } = useScheduleAppointment();
 
     const { control, formState, handleSubmit } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -94,7 +94,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
         const start = parseInputDateTime(data.date, data.startTime, timeZone);
         const end = parseInputDateTime(data.date, data.endTime, timeZone);
 
-        await schedule({
+        await scheduleAppointment({
             data: {
                 providerId: data.providerId,
                 attendeeId: data.attendeeId,
@@ -122,7 +122,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='client'>
-                                        Client <span className='text-destructive'>*</span>
+                                        Client <RequiredMark />
                                     </FieldLabel>
                                     <Combobox
                                         items={customers}
@@ -176,7 +176,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                             onRetry={() => refetchCustomers()}
                                         />
                                     )}
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -187,10 +187,16 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='date'>
-                                        Date <span className='text-destructive'>*</span>
+                                        Date <RequiredMark />
                                     </FieldLabel>
-                                    <Input id='date' aria-label='Date' {...field} type='date' />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    <Input
+                                        id='date'
+                                        aria-label='Date'
+                                        {...field}
+                                        type='date'
+                                        aria-invalid={fieldState.invalid}
+                                    />
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -202,10 +208,16 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='startTime'>
-                                            Start <span className='text-destructive'>*</span>
+                                            Start <RequiredMark />
                                         </FieldLabel>
-                                        <Input id='startTime' aria-label='Start time' {...field} type='time' />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        <Input
+                                            id='startTime'
+                                            aria-label='Start time'
+                                            {...field}
+                                            type='time'
+                                            aria-invalid={fieldState.invalid}
+                                        />
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -215,10 +227,16 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='endTime'>
-                                            End <span className='text-destructive'>*</span>
+                                            End <RequiredMark />
                                         </FieldLabel>
-                                        <Input id='endTime' aria-label='End time' {...field} type='time' />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        <Input
+                                            id='endTime'
+                                            aria-label='End time'
+                                            {...field}
+                                            type='time'
+                                            aria-invalid={fieldState.invalid}
+                                        />
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -230,7 +248,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='providerId'>
-                                        Staff <span className='text-destructive'>*</span>
+                                        Staff <RequiredMark />
                                     </FieldLabel>
                                     <Select
                                         name='providerId'
@@ -241,7 +259,12 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                         value={field.value}
                                         onValueChange={field.onChange}
                                     >
-                                        <SelectTrigger id='providerId' aria-label='Staff' className='w-full'>
+                                        <SelectTrigger
+                                            id='providerId'
+                                            aria-label='Staff'
+                                            className='w-full'
+                                            aria-invalid={fieldState.invalid}
+                                        >
                                             <SelectValue placeholder='Select staff' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
@@ -258,7 +281,7 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                             onRetry={() => refetchProviders()}
                                         />
                                     )}
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -276,8 +299,9 @@ export const ScheduleAppointmentDialog = ({ resolve, visible, initialSlot }: Sch
                                         value={field.value ?? ''}
                                         maxLength={NOTES_MAX_LENGTH}
                                         placeholder='Optional notes...'
+                                        aria-invalid={fieldState.invalid}
                                     />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />

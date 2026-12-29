@@ -1,5 +1,5 @@
+import type { DataTableFeatures } from './data-table-features';
 import { Button } from '@/components/ui/button';
-import type { DataTableFeatures } from '@/components/ui/data-table-features';
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -12,7 +12,7 @@ import {
 import type { RowData, Table } from '@tanstack/react-table';
 import { Settings2 } from 'lucide-react';
 
-export function DataTableViewOptions<TData extends RowData>({ table }: { table: Table<DataTableFeatures, TData> }) {
+export const DataTableViewOptions = <TData extends RowData>({ table }: { table: Table<DataTableFeatures, TData> }) => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant='outline' size='sm' className='ml-auto hidden h-8 lg:flex' />}>
@@ -40,4 +40,4 @@ export function DataTableViewOptions<TData extends RowData>({ table }: { table: 
             </DropdownMenuContent>
         </DropdownMenu>
     );
-}
+};

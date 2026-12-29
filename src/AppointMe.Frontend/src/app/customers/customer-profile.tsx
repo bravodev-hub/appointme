@@ -1,4 +1,4 @@
-import { EditCustomerDialog } from './edit-customer-dialog';
+import { UpdateCustomerDialog } from './update-customer';
 import { useGetCustomerById } from '@/api/client';
 import { Can } from '@/components/auth';
 import { FormattedDate } from '@/components/format';
@@ -34,8 +34,8 @@ export const CustomerProfile = () => {
                     <Skeleton className='h-7 w-48' />
                 </div>
                 <div className='grid grid-cols-2 gap-6'>
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className='space-y-1'>
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div key={index} className='space-y-1'>
                             <Skeleton className='h-4 w-20' />
                             <Skeleton className='h-4 w-32' />
                         </div>
@@ -57,7 +57,7 @@ export const CustomerProfile = () => {
                         variant='outline'
                         size='sm'
                         onClick={() =>
-                            modalDialog.open(props => <EditCustomerDialog {...props} customerId={customer.id} />)
+                            modalDialog.open(props => <UpdateCustomerDialog {...props} customerId={customer.id} />)
                         }
                     >
                         Edit

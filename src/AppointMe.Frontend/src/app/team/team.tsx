@@ -1,15 +1,13 @@
-import { Columns } from './columns';
-import { InviteEmployeeDialog } from './invite-employee-dialog';
+import { columns } from './columns';
+import { InviteEmployeeDialog } from './invite-employee';
 import { removalBlockedReason, removalPermission } from './removal';
 import { useCancelInvitation, useDeleteEmployee, useGetTeam } from '@/api/client';
 import { TeamMemberType } from '@/api/client.schemas';
 import { Can, hasPermission, usePermission, useUserAccess } from '@/components/auth';
+import { DataTable, DataTablePagination, dataTableFeatures } from '@/components/data-table';
 import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import { Button } from '@/components/ui/button';
-import { DataTable } from '@/components/ui/data-table';
-import { dataTableFeatures } from '@/components/ui/data-table-features';
-import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Separator } from '@/components/ui/separator';
 import { usePaginationQueryState } from '@/hooks/use-pagination-query-state';
@@ -56,7 +54,7 @@ export const Team = () => {
     const table = useTable({
         features: dataTableFeatures,
         data: team?.members.items ?? [],
-        columns: Columns,
+        columns,
         state: {
             rowSelection,
             pagination,

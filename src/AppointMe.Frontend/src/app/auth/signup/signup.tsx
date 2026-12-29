@@ -1,5 +1,5 @@
+import { SignupForm } from './signup-form';
 import Placeholder from '@/assets/placeholder.svg?react';
-import { SignupForm } from '@/components/signup';
 import { GalleryVerticalEnd } from 'lucide-react';
 
 export const Signup = () => {

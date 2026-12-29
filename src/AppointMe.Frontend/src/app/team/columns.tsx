@@ -1,13 +1,13 @@
 import { ActionsCell } from './actions-cell';
 import type { TeamMemberDto } from '@/api/client.schemas';
 import { TeamMemberType } from '@/api/client.schemas';
+import type { DataTableFeatures } from '@/components/data-table';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { DataTableFeatures } from '@/components/ui/data-table-features';
 import type { ColumnDef } from '@tanstack/react-table';
 
-export const Columns: ColumnDef<DataTableFeatures, TeamMemberDto>[] = [
+export const columns: ColumnDef<DataTableFeatures, TeamMemberDto>[] = [
     {
         id: 'select',
         header: ({ table }) => (

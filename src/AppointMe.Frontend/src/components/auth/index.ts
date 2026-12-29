@@ -1,10 +1,10 @@
 export { Can } from './can';
-export { CurrentCompanyProvider } from './current-company-context';
-export { CurrentUserProvider } from './current-user-context';
+export { CurrentCompanyProvider } from './current-company-provider';
+export { CurrentUserProvider } from './current-user-provider';
 export { useCurrentCompany } from './use-current-company';
 export { useCurrentUser } from './use-current-user';
 export { useLogOut } from './use-log-out';
 export { hasPermission, usePermission } from './use-permission';
 export { useSwitchCompany } from './use-switch-company';
 export { useUserAccess } from './use-user-access';
-export { UserAccessProvider } from './user-access-context';
+export { UserAccessProvider } from './user-access-provider';

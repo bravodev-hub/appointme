@@ -1,11 +1,10 @@
 import { useOnboarding } from '@/api/client';
+import { RequiredMark, SubmitButton } from '@/components/form';
 import { formatTimeZoneLabel, listTimeZones } from '@/components/format';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { showFormError } from '@/lib/form-error';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,20 +14,20 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import * as z from 'zod';
 
-const onboardingFormSchema = z.object({
+const formSchema = z.object({
     companyName: z.string().min(1, 'Company name is required').max(250, 'Company name is too long'),
     timeZone: z.string().min(1, 'Timezone is required'),
 });
 
-type OnboardingFormValues = z.infer<typeof onboardingFormSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
 export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const navigate = useNavigate();
     const timeZones = useMemo(() => listTimeZones(), []);
     const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    const { control, formState, handleSubmit, setError } = useForm<OnboardingFormValues>({
-        resolver: zodResolver(onboardingFormSchema),
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
+        resolver: zodResolver(formSchema),
         defaultValues: {
             companyName: '',
             timeZone: detectedTz,
@@ -36,7 +35,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
     });
     const { mutateAsync: onboarding } = useOnboarding({ mutation: { meta: { showsOwnError: true } } });
 
-    const onSubmit = async (data: OnboardingFormValues) => {
+    const onSubmit = async (data: FormValues) => {
         try {
             await onboarding({ data });
             void navigate('/');
@@ -59,7 +58,9 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                             control={control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='companyName'>Company name</FieldLabel>
+                                    <FieldLabel htmlFor='companyName'>
+                                        Company name <RequiredMark />
+                                    </FieldLabel>
                                     <Input
                                         {...field}
                                         id='companyName'
@@ -80,7 +81,9 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                             control={control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='timeZone'>Timezone</FieldLabel>
+                                    <FieldLabel htmlFor='timeZone'>
+                                        Timezone <RequiredMark />
+                                    </FieldLabel>
                                     <Select
                                         name='timeZone'
                                         items={timeZones.map(timeZone => ({
@@ -90,7 +93,7 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                                         value={field.value}
                                         onValueChange={field.onChange}
                                     >
-                                        <SelectTrigger id='timeZone'>
+                                        <SelectTrigger id='timeZone' aria-invalid={fieldState.invalid}>
                                             <SelectValue placeholder='Select timezone' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false} className='max-h-75'>
@@ -117,16 +120,12 @@ export const OnboardingForm = ({ className, ...props }: ComponentProps<'form'>) 
                         />
                         {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                         <Field>
-                            <Button type='submit' disabled={formState.isSubmitting}>
-                                {formState.isSubmitting ? (
-                                    <>
-                                        <Spinner />
-                                        Registering company...
-                                    </>
-                                ) : (
-                                    'Complete Account'
-                                )}
-                            </Button>
+                            <SubmitButton
+                                isSubmitting={formState.isSubmitting}
+                                submittingLabel='Registering company...'
+                            >
+                                Complete Account
+                            </SubmitButton>
                         </Field>
                     </FieldGroup>
                 </form>

@@ -8,5 +8,5 @@ export const formatTimeZoneLabel = (timeZone: string): string =>
 export const listTimeZones = (): string[] =>
     Intl.supportedValuesOf('timeZone')
         .map(id => ({ id, offset: Temporal.Now.zonedDateTimeISO(id).offsetNanoseconds }))
-        .sort((a, b) => a.offset - b.offset || a.id.localeCompare(b.id))
+        .sort((left, right) => left.offset - right.offset || left.id.localeCompare(right.id))
         .map(({ id }) => id);

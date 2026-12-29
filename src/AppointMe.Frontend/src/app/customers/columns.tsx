@@ -1,12 +1,12 @@
 import { ActionsCell } from './actions-cell';
 import type { CustomerDto } from '@/api/client.schemas';
+import type { DataTableFeatures } from '@/components/data-table';
 import { FormattedDate } from '@/components/format';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { DataTableFeatures } from '@/components/ui/data-table-features';
 import type { ColumnDef } from '@tanstack/react-table';
 
-export const Columns: ColumnDef<DataTableFeatures, CustomerDto>[] = [
+export const columns: ColumnDef<DataTableFeatures, CustomerDto>[] = [
     {
         id: 'select',
         header: ({ table }) => (
@@ -23,7 +23,7 @@ export const Columns: ColumnDef<DataTableFeatures, CustomerDto>[] = [
                 disabled={!row.getCanSelect()}
                 onCheckedChange={value => row.toggleSelected(!!value)}
                 aria-label='Select row'
-                onClick={e => e.stopPropagation()}
+                onClick={event => event.stopPropagation()}
             />
         ),
         enableHiding: false,

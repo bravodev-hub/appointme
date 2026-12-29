@@ -1,4 +1,4 @@
-import { OnboardingForm } from '@/components/onboarding';
+import { OnboardingForm } from './onboarding-form';
 import { GalleryVerticalEnd } from 'lucide-react';
 
 export const Onboarding = () => {

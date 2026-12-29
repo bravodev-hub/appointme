@@ -1,4 +1,4 @@
-import { EditCustomerDialog } from './edit-customer-dialog';
+import { UpdateCustomerDialog } from './update-customer';
 import { useDeleteCustomer } from '@/api/client';
 import type { CustomerDto } from '@/api/client.schemas';
 import { Can } from '@/components/auth';
@@ -19,6 +19,25 @@ export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
 
     const { mutateAsync: deleteCustomer } = useDeleteCustomer();
 
+    const handleEdit = async () => {
+        await modalDialog.open(props => <UpdateCustomerDialog {...props} customerId={row.original.id} />);
+    };
+
+    const handleDelete = async () => {
+        const confirmed = await modalDialog.open<boolean>(props => (
+            <ConfirmDialog
+                {...props}
+                title='Delete customer'
+                description={`${row.original.fullName} will be permanently deleted and cannot be recovered.`}
+                confirmLabel='Delete'
+            />
+        ));
+        if (confirmed) {
+            await deleteCustomer({ id: row.original.id });
+            toast.add({ type: 'success', title: `${row.original.fullName} has been deleted.` });
+        }
+    };
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
@@ -27,7 +46,7 @@ export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
                         variant='ghost'
                         className='data-popup-open:bg-muted text-muted-foreground flex size-8 cursor-pointer'
                         size='icon'
-                        // The row itself is clickable; keep opening the menu from navigating to the profile.
+                        // A click on the row opens the profile; a click on the menu must not.
                         onClick={event => event.stopPropagation()}
                     />
                 }
@@ -35,39 +54,13 @@ export const ActionsCell = ({ row }: { row: { original: CustomerDto } }) => {
                 <EllipsisVerticalIcon />
                 <span className='sr-only'>Open menu</span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-32'>
+            <DropdownMenuContent align='end' className='w-32' onClick={event => event.stopPropagation()}>
                 <Can permission='customers:update'>
-                    <DropdownMenuItem
-                        onClick={async event => {
-                            event.stopPropagation();
-                            await modalDialog.open(props => (
-                                <EditCustomerDialog {...props} customerId={row.original.id} />
-                            ));
-                        }}
-                    >
-                        Edit
-                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleEdit}>Edit</DropdownMenuItem>
                 </Can>
                 <Can permission='customers:delete'>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        variant='destructive'
-                        onClick={async event => {
-                            event.stopPropagation();
-                            const confirmed = await modalDialog.open<boolean>(props => (
-                                <ConfirmDialog
-                                    {...props}
-                                    title='Delete customer'
-                                    description={`${row.original.fullName} will be permanently deleted and cannot be recovered.`}
-                                    confirmLabel='Delete'
-                                />
-                            ));
-                            if (confirmed) {
-                                await deleteCustomer({ id: row.original.id });
-                                toast.add({ type: 'success', title: `${row.original.fullName} has been deleted.` });
-                            }
-                        }}
-                    >
+                    <DropdownMenuItem variant='destructive' onClick={handleDelete}>
                         Delete
                     </DropdownMenuItem>
                 </Can>

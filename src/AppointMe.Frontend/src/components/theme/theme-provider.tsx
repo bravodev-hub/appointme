@@ -1,17 +1,17 @@
 import type { Theme } from './use-theme';
-import { ThemeProviderContext } from './use-theme';
+import { ThemeContext } from './use-theme';
 import { STORAGE_KEYS } from '@/lib/storage-keys';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 const isTheme = (value: unknown): value is Theme => value === 'light' || value === 'dark';
 
-type ThemeProviderProps = {
+interface ThemeProviderProps {
     children: ReactNode;
     defaultTheme?: Theme;
-};
+}
 
-export function ThemeProvider({ children, defaultTheme = 'light', ...props }: ThemeProviderProps) {
+export const ThemeProvider = ({ children, defaultTheme = 'light' }: ThemeProviderProps) => {
     const [theme, setTheme] = useState<Theme>(() => {
         const stored = globalThis.localStorage.getItem(STORAGE_KEYS.theme);
         return isTheme(stored) ? stored : defaultTheme;
@@ -37,9 +37,5 @@ export function ThemeProvider({ children, defaultTheme = 'light', ...props }: Th
         [theme, setThemePersisted],
     );
 
-    return (
-        <ThemeProviderContext.Provider {...props} value={value}>
-            {children}
-        </ThemeProviderContext.Provider>
-    );
-}
+    return <ThemeContext value={value}>{children}</ThemeContext>;
+};

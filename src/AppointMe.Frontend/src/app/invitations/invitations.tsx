@@ -15,11 +15,11 @@ export const Invitations = () => {
     const { hasMembership } = useCurrentUser();
     const switchCompany = useSwitchCompany();
 
-    const { data } = useGetPendingInvitations({ query: { throwOnError: true } });
+    const { data: invitationsResponse } = useGetPendingInvitations({ query: { throwOnError: true } });
     const { mutateAsync: acceptInvitation } = useAcceptInvitation();
     const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
-    if (!data) {
+    if (!invitationsResponse) {
         return (
             <div className='flex min-h-svh items-center justify-center'>
                 <Spinner className='size-8' />
@@ -55,7 +55,7 @@ export const Invitations = () => {
                     You have been invited to join the following companies.
                 </p>
                 <div className='flex flex-col gap-4'>
-                    {data.invitations.map(invitation => (
+                    {invitationsResponse.invitations.map(invitation => (
                         <Card key={invitation.id}>
                             <CardHeader>
                                 <CardTitle>{invitation.companyName}</CardTitle>

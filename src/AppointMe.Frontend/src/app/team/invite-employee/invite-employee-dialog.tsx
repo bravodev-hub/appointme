@@ -1,10 +1,10 @@
-import { RoleCheckboxGroup } from './role-checkbox-group';
-import { roleSchema } from './roles';
+import { RoleCheckboxGroup } from '../role-checkbox-group';
+import { roleSchema } from '../roles';
 import { useInviteEmployee } from '@/api/client';
 import { Role } from '@/api/client.schemas';
 import { usePermission } from '@/components/auth';
-import { SubmitButton } from '@/components/form';
-import type { IModalProps } from '@/components/modal-dialog';
+import { EmailInput, RequiredMark, SubmitButton } from '@/components/form';
+import type { ModalProps } from '@/components/modal-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,7 +15,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { showFormError } from '@/lib/form-error';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,21 +28,20 @@ const formSchema = z.object({
     roles: z.array(roleSchema).nonempty('At least one role is required'),
 });
 
-type InviteFormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
-export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) => {
+export const InviteEmployeeDialog = ({ resolve, visible }: ModalProps<void>) => {
     const canManageOwners = usePermission('employees:manage_owners');
     const { mutateAsync: inviteEmployee } = useInviteEmployee({ mutation: { meta: { showsOwnError: true } } });
-    const { control, formState, handleSubmit, setError, reset } = useForm<InviteFormValues>({
+    const { control, formState, handleSubmit, setError, reset } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
-        mode: 'onTouched',
         defaultValues: {
             email: '',
             roles: [],
         },
     });
 
-    const onSubmit = async (data: InviteFormValues) => {
+    const onSubmit = async (data: FormValues) => {
         try {
             await inviteEmployee({ data: { email: data.email, roles: data.roles } });
             toast.add({ type: 'success', title: 'Invitation sent successfully' });
@@ -79,15 +77,16 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
                             control={control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='invite-email'>Email</FieldLabel>
-                                    <Input
+                                    <FieldLabel htmlFor='invite-email'>
+                                        Email <RequiredMark />
+                                    </FieldLabel>
+                                    <EmailInput
                                         {...field}
                                         id='invite-email'
-                                        type='email'
                                         placeholder='employee@example.com'
-                                        autoComplete='email'
+                                        aria-invalid={fieldState.invalid}
                                     />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -96,13 +95,16 @@ export const InviteEmployeeDialog = ({ resolve, visible }: IModalProps<void>) =>
                             control={control}
                             render={({ field, fieldState }) => (
                                 <FieldSet data-invalid={fieldState.invalid}>
-                                    <FieldLegend variant='label'>Roles</FieldLegend>
+                                    <FieldLegend variant='label'>
+                                        Roles <RequiredMark />
+                                    </FieldLegend>
                                     <RoleCheckboxGroup
                                         value={field.value}
                                         onChange={field.onChange}
                                         isRoleDisabled={role => role === Role.Owner && !canManageOwners}
+                                        aria-invalid={fieldState.invalid}
                                     />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </FieldSet>
                             )}
                         />

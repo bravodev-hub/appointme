@@ -1,11 +1,11 @@
-import { RoleCheckboxGroup } from './role-checkbox-group';
-import { roleSchema } from './roles';
+import { RoleCheckboxGroup } from '../role-checkbox-group';
+import { roleSchema } from '../roles';
 import { useUpdateEmployeeRoles } from '@/api/client';
 import type { TeamMemberDto } from '@/api/client.schemas';
 import { Role } from '@/api/client.schemas';
 import { usePermission } from '@/components/auth';
-import { SubmitButton } from '@/components/form';
-import type { IModalProps } from '@/components/modal-dialog';
+import { RequiredMark, SubmitButton } from '@/components/form';
+import type { ModalProps } from '@/components/modal-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -25,24 +25,24 @@ const formSchema = z.object({
     roles: z.array(roleSchema).nonempty('At least one role is required'),
 });
 
-type EditRolesFormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
-interface EditEmployeeRolesDialogProps extends IModalProps<void> {
+interface UpdateEmployeeRolesDialogProps extends ModalProps<void> {
     employee: TeamMemberDto;
 }
 
-export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmployeeRolesDialogProps) => {
+export const UpdateEmployeeRolesDialog = ({ resolve, visible, employee }: UpdateEmployeeRolesDialogProps) => {
     const canManageOwners = usePermission('employees:manage_owners');
     const { mutateAsync: updateEmployeeRoles } = useUpdateEmployeeRoles();
 
-    const { control, formState, handleSubmit } = useForm<EditRolesFormValues>({
+    const { control, formState, handleSubmit } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             roles: employee.roles as Role[],
         },
     });
 
-    const onSubmit = async (data: EditRolesFormValues) => {
+    const onSubmit = async (data: FormValues) => {
         await updateEmployeeRoles({ id: employee.id, data: { roles: data.roles } });
         toast.add({ type: 'success', title: `Roles updated for ${employee.fullName ?? employee.email}.` });
         resolve();
@@ -64,7 +64,9 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
                             control={control}
                             render={({ field, fieldState }) => (
                                 <FieldSet data-invalid={fieldState.invalid}>
-                                    <FieldLegend variant='label'>Roles</FieldLegend>
+                                    <FieldLegend variant='label'>
+                                        Roles <RequiredMark />
+                                    </FieldLegend>
                                     <RoleCheckboxGroup
                                         value={field.value}
                                         onChange={field.onChange}
@@ -72,8 +74,9 @@ export const EditEmployeeRolesDialog = ({ resolve, visible, employee }: EditEmpl
                                             (employee.lockedRoles ?? []).includes(role) ||
                                             (role === Role.Owner && !canManageOwners)
                                         }
+                                        aria-invalid={fieldState.invalid}
                                     />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </FieldSet>
                             )}
                         />

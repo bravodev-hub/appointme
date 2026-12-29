@@ -2,15 +2,15 @@ import { createContext, use } from 'react';
 
 export type Theme = 'dark' | 'light';
 
-export type ThemeProviderState = {
+export interface ThemeContextValue {
     theme: Theme;
     setTheme: (theme: Theme) => void;
-};
+}
 
-export const ThemeProviderContext = createContext<ThemeProviderState | null>(null);
+export const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export const useTheme = () => {
-    const context = use(ThemeProviderContext);
+    const context = use(ThemeContext);
     if (!context) {
         throw new Error('useTheme must be used within a ThemeProvider');
     }

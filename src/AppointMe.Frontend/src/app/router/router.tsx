@@ -4,7 +4,7 @@ import { PageError } from './page-error';
 import { Appointments } from '@/app/appointments';
 import { Login } from '@/app/auth/login';
 import { Signup, VerifyEmail } from '@/app/auth/signup';
-import { CreateCustomer, CustomerProfile, Customers } from '@/app/customers';
+import { CustomerProfile, Customers, RegisterCustomer } from '@/app/customers';
 import { Dashboard } from '@/app/dashboard';
 import { Invitations } from '@/app/invitations';
 import { Layout, RootLayout } from '@/app/layouts';
@@ -93,7 +93,7 @@ export const router = createBrowserRouter([
                                                     { index: true, element: <Customers /> },
                                                     {
                                                         path: 'new',
-                                                        element: <CreateCustomer />,
+                                                        element: <RegisterCustomer />,
                                                         handle: { breadcrumb: 'New customer' },
                                                     },
                                                     {

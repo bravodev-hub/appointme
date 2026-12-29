@@ -1,9 +1,9 @@
 import { useGetServiceProviders, useRescheduleAppointment } from '@/api/client';
 import type { AppointmentDto } from '@/api/client.schemas';
 import { FieldLoadError } from '@/components/error';
-import { SubmitButton } from '@/components/form';
+import { RequiredMark, SubmitButton } from '@/components/form';
 import { parseInputDateTime, toDateInputValue, toTimeInputValue, useTimeZone } from '@/components/format';
-import type { IModalProps } from '@/components/modal-dialog';
+import type { ModalProps } from '@/components/modal-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -30,7 +30,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-interface RescheduleAppointmentDialogProps extends IModalProps<boolean> {
+interface RescheduleAppointmentDialogProps extends ModalProps<boolean> {
     appointment: AppointmentDto;
 }
 
@@ -38,7 +38,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
     const timeZone = useTimeZone();
     const { data: providersResponse, isLoadingError, refetch } = useGetServiceProviders();
     const providers = providersResponse?.serviceProviders ?? [];
-    const { mutateAsync: reschedule } = useRescheduleAppointment();
+    const { mutateAsync: rescheduleAppointment } = useRescheduleAppointment();
 
     const { control, formState, handleSubmit } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -54,7 +54,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
         const start = parseInputDateTime(data.date, data.startTime, timeZone);
         const end = parseInputDateTime(data.date, data.endTime, timeZone);
 
-        await reschedule({
+        await rescheduleAppointment({
             id: appointment.id,
             data: { providerId: data.providerId, start, end },
         });
@@ -77,7 +77,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='providerId'>
-                                        Service provider <span className='text-destructive'>*</span>
+                                        Service provider <RequiredMark />
                                     </FieldLabel>
                                     <Select
                                         name='providerId'
@@ -88,13 +88,18 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                         value={field.value}
                                         onValueChange={field.onChange}
                                     >
-                                        <SelectTrigger id='providerId' aria-label='Service provider' className='w-full'>
+                                        <SelectTrigger
+                                            id='providerId'
+                                            aria-label='Service provider'
+                                            className='w-full'
+                                            aria-invalid={fieldState.invalid}
+                                        >
                                             <SelectValue placeholder='Select provider' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
-                                            {providers.map(p => (
-                                                <SelectItem key={p.id} value={p.id}>
-                                                    {p.fullName}
+                                            {providers.map(provider => (
+                                                <SelectItem key={provider.id} value={provider.id}>
+                                                    {provider.fullName}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -102,7 +107,7 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                     {isLoadingError && (
                                         <FieldLoadError message='Failed to load providers.' onRetry={() => refetch()} />
                                     )}
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -113,10 +118,16 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='date'>
-                                        Date <span className='text-destructive'>*</span>
+                                        Date <RequiredMark />
                                     </FieldLabel>
-                                    <Input id='date' aria-label='Date' {...field} type='date' />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    <Input
+                                        id='date'
+                                        aria-label='Date'
+                                        {...field}
+                                        type='date'
+                                        aria-invalid={fieldState.invalid}
+                                    />
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -128,10 +139,16 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='startTime'>
-                                            Start <span className='text-destructive'>*</span>
+                                            Start <RequiredMark />
                                         </FieldLabel>
-                                        <Input id='startTime' aria-label='Start time' {...field} type='time' />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        <Input
+                                            id='startTime'
+                                            aria-label='Start time'
+                                            {...field}
+                                            type='time'
+                                            aria-invalid={fieldState.invalid}
+                                        />
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -141,10 +158,16 @@ export const RescheduleAppointmentDialog = ({ resolve, visible, appointment }: R
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='endTime'>
-                                            End <span className='text-destructive'>*</span>
+                                            End <RequiredMark />
                                         </FieldLabel>
-                                        <Input id='endTime' aria-label='End time' {...field} type='time' />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        <Input
+                                            id='endTime'
+                                            aria-label='End time'
+                                            {...field}
+                                            type='time'
+                                            aria-invalid={fieldState.invalid}
+                                        />
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />

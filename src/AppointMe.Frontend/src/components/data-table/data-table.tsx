@@ -1,6 +1,6 @@
-import { DataTableEmpty } from '@/components/ui/data-table-empty';
-import type { DataTableFeatures } from '@/components/ui/data-table-features';
-import { DataTableLoading } from '@/components/ui/data-table-loading';
+import { DataTableEmpty } from './data-table-empty';
+import type { DataTableFeatures } from './data-table-features';
+import { DataTableLoading } from './data-table-loading';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { CellData, Table as ReactTable, Row, RowData, TableFeatures } from '@tanstack/react-table';
@@ -35,7 +35,7 @@ interface DataTableProps<TData extends RowData> {
     renderRow?: (row: Row<DataTableFeatures, TData>) => ReactNode | undefined;
 }
 
-export function DataTable<TData extends RowData>({
+export const DataTable = <TData extends RowData>({
     table,
     isLoading = false,
     isFetching = false,
@@ -44,7 +44,7 @@ export function DataTable<TData extends RowData>({
     className,
     onRowClick,
     renderRow,
-}: DataTableProps<TData>) {
+}: DataTableProps<TData>) => {
     const visibleColumns = table.getVisibleFlatColumns();
     const rows = table.getRowModel().rows;
     const showOverlay = isFetching && !isLoading;
@@ -77,7 +77,9 @@ export function DataTable<TData extends RowData>({
                     ) : rows.length ? (
                         rows.map(row => {
                             const custom = renderRow?.(row);
-                            if (custom !== undefined) return custom;
+                            if (custom !== undefined) {
+                                return custom;
+                            }
                             return (
                                 <TableRow
                                     key={row.id}
@@ -100,4 +102,4 @@ export function DataTable<TData extends RowData>({
             </Table>
         </div>
     );
-}
+};

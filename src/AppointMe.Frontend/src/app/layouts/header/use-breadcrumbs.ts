@@ -11,13 +11,12 @@ interface BreadcrumbHandle {
     group?: boolean;
 }
 
-type BreadcrumbMatch = UIMatch & {
+interface BreadcrumbMatch extends UIMatch {
     handle: BreadcrumbHandle;
-};
-
-function isBreadcrumbMatch(match: UIMatch): match is BreadcrumbMatch {
-    return typeof match.handle === 'object' && match.handle !== null && 'breadcrumb' in match.handle;
 }
+
+const isBreadcrumbMatch = (match: UIMatch): match is BreadcrumbMatch =>
+    typeof match.handle === 'object' && match.handle !== null && 'breadcrumb' in match.handle;
 
 export const useBreadcrumbs = (): BreadcrumbItem[] => {
     const matches = useMatches();

@@ -3,7 +3,7 @@ import { toDate } from './to-date';
 import { useTimeZone } from './use-time-zone';
 import { useCallback } from 'react';
 
-type FormatDateRangeFn = {
+interface FormatDateRangeFn {
     (from: Date | string | number, to: Date | string | number): string;
     (from: undefined | null, to: Date | string | number | undefined | null): undefined;
     (from: Date | string | number | undefined | null, to: undefined | null): undefined;
@@ -11,7 +11,7 @@ type FormatDateRangeFn = {
         from: Date | string | number | undefined | null,
         to: Date | string | number | undefined | null,
     ): string | undefined;
-};
+}
 
 /**
  * Returns a memoised, timezone-aware date-range formatter bound to the current
@@ -29,7 +29,9 @@ export const useFormattedDateRange = (): FormatDateRangeFn => {
             from: Date | string | number | undefined | null,
             to: Date | string | number | undefined | null,
         ): string | undefined => {
-            if (from == null || to == null) return undefined;
+            if (from == null || to == null) {
+                return undefined;
+            }
             return formatDateRange(toDate(from), toDate(to), timeZone);
         },
         [timeZone],

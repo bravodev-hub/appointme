@@ -1,4 +1,4 @@
-import { PermissionEditorProvider } from './permission-editor-context';
+import { PermissionEditorProvider } from './permission-editor-provider';
 import { labelForPermission } from './permission-labels';
 import { PermissionMatrix } from './permission-matrix';
 import { usePermissionEditor } from './use-permission-editor';
@@ -15,11 +15,11 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
 
 export const Permissions = () => {
-    const { data, isLoading, isFetching, isError, refetch } = useGetPermissions();
-    const { mutateAsync: savePermissions, isPending: isSaving } = useUpdatePermissions();
+    const { data: permissionsResponse, isLoading, isFetching, isError, refetch } = useGetPermissions();
+    const { mutateAsync: updatePermissions, isPending: isSaving } = useUpdatePermissions();
     const { mutateAsync: resetPermissions, isPending: isResetting } = useResetPermissions();
     const canManage = usePermission('permissions:manage');
-    const editor = usePermissionEditor(data, canManage);
+    const editor = usePermissionEditor(permissionsResponse, canManage);
     const modalDialog = useModalDialog();
 
     const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
@@ -31,28 +31,28 @@ export const Permissions = () => {
     });
 
     const filteredGroups = useMemo(() => {
-        if (!data) {
+        if (!permissionsResponse) {
             return [];
         }
 
         const needle = search.trim().toLowerCase();
         if (!needle) {
-            return data.groups;
+            return permissionsResponse.groups;
         }
 
         const matchesNeedle = (key: string) =>
             key.toLowerCase().includes(needle) || labelForPermission(key).toLowerCase().includes(needle);
 
-        return data.groups
+        return permissionsResponse.groups
             .map(group => ({
                 ...group,
                 permissions: group.permissions.filter(permission => matchesNeedle(permission.key)),
             }))
             .filter(group => group.permissions.length > 0);
-    }, [data, search]);
+    }, [permissionsResponse, search]);
 
     const handleSave = async () => {
-        await savePermissions({ data: { grants: editor.buildGrants() } });
+        await updatePermissions({ data: { grants: editor.buildGrants() } });
         editor.reset();
         toast.add({ type: 'success', title: 'Permissions saved.' });
     };
@@ -87,7 +87,7 @@ export const Permissions = () => {
                         <Button
                             variant='outline'
                             size='sm'
-                            disabled={!data || isSaving || isResetting}
+                            disabled={!permissionsResponse || isSaving || isResetting}
                             onClick={handleReset}
                         >
                             Reset to defaults
@@ -119,7 +119,11 @@ export const Permissions = () => {
                     </InputGroup>
 
                     <PermissionEditorProvider value={editor}>
-                        <PermissionMatrix roles={data?.roles ?? []} groups={filteredGroups} isLoading={isLoading} />
+                        <PermissionMatrix
+                            roles={permissionsResponse?.roles ?? []}
+                            groups={filteredGroups}
+                            isLoading={isLoading}
+                        />
                     </PermissionEditorProvider>
                 </>
             )}

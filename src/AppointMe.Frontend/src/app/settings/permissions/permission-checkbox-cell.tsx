@@ -18,7 +18,7 @@ const GRANT_STATE_LABEL: Record<PermissionCellState['state'], string> = {
     modified: 'Modified',
 };
 
-export const PermissionCheckboxCell = ({ permission, role, label }: Readonly<PermissionCheckboxCellProps>) => {
+export const PermissionCheckboxCell = ({ permission, role, label }: PermissionCheckboxCellProps) => {
     const { toggle, getCellState } = usePermissionEditorContext();
     const { isGranted, isEditable, state } = getCellState(permission, role);
 

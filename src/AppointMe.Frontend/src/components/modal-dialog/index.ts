@@ -1,4 +1,4 @@
-export { ModalDialogProvider } from './provider';
-export { useModalDialog } from './context';
+export { ModalDialogProvider } from './modal-dialog-provider';
+export { useModalDialog } from './use-modal-dialog';
 export { ConfirmDialog } from './confirm-dialog';
-export type { IModalProps, ModalFactory } from './context';
+export type { ModalProps, ModalFactory } from './use-modal-dialog';

@@ -34,11 +34,27 @@ export const Appointments = () => {
     const [preview, setPreview] = useState<{ appointment: AppointmentDto; x: number; y: number } | null>(null);
     const [dateRange, setDateRange] = useState<{ from: string; to: string } | null>(null);
 
-    const { mutateAsync: cancelAppointmentMutation } = useCancelAppointment();
+    const { mutateAsync: cancelAppointment } = useCancelAppointment();
 
-    const { data, isFetching, isError, refetch } = useGetAppointments(dateRange ?? { from: '', to: '' }, {
+    const {
+        data: appointmentsResponse,
+        isFetching,
+        isError,
+        refetch,
+    } = useGetAppointments(dateRange ?? { from: '', to: '' }, {
         query: { enabled: dateRange !== null, placeholderData: keepPreviousData },
     });
+
+    const events = useMemo(
+        () =>
+            appointmentsResponse?.appointments.map(appointment => ({
+                id: appointment.id,
+                start: appointment.start,
+                end: appointment.end,
+                extendedProps: appointment,
+            })) ?? [],
+        [appointmentsResponse],
+    );
 
     const handleDatesSet = useCallback(({ start, end }: DatesSetInfo) => {
         queueMicrotask(() => setDateRange({ from: start.toISOString(), to: end.toISOString() }));
@@ -88,21 +104,10 @@ export const Appointments = () => {
         setPreview(null);
         const confirmed = await modalDialog.open<boolean>(props => <CancelAppointmentDialog {...props} />);
         if (confirmed) {
-            await cancelAppointmentMutation({ id: appointment.id });
+            await cancelAppointment({ id: appointment.id });
             toast.add({ type: 'success', title: 'Appointment cancelled.' });
         }
     };
-
-    const events = useMemo(
-        () =>
-            data?.appointments.map(appointment => ({
-                id: appointment.id,
-                start: appointment.start,
-                end: appointment.end,
-                extendedProps: appointment,
-            })) ?? [],
-        [data],
-    );
 
     return (
         <div className='flex min-h-0 w-full flex-1 flex-col'>

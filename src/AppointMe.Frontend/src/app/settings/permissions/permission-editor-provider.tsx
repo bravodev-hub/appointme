@@ -7,6 +7,6 @@ interface PermissionEditorProviderProps {
     children: ReactNode;
 }
 
-export const PermissionEditorProvider = ({ value, children }: Readonly<PermissionEditorProviderProps>) => (
-    <PermissionEditorContext.Provider value={value}>{children}</PermissionEditorContext.Provider>
+export const PermissionEditorProvider = ({ value, children }: PermissionEditorProviderProps) => (
+    <PermissionEditorContext value={value}>{children}</PermissionEditorContext>
 );

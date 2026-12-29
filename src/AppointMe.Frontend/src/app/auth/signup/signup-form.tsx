@@ -1,9 +1,9 @@
 import { useSignup } from '@/api/client';
-import G from '@/assets/g.svg?react';
+import GoogleIcon from '@/assets/g.svg?react';
+import { EmailInput, RequiredMark, SubmitButton } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { showFormError } from '@/lib/form-error';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,21 +17,20 @@ const formSchema = z.object({
     email: z.email('Invalid email address').max(200, 'Email has to be 200 characters at max'),
 });
 
-type SignupFormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
 export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
     const navigate = useNavigate();
     const { mutateAsync: signup } = useSignup({ mutation: { meta: { showsOwnError: true } } });
-    const { control, formState, handleSubmit, setError } = useForm<SignupFormValues>({
+    const { control, formState, handleSubmit, setError } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
-        mode: 'onTouched',
         defaultValues: {
             name: '',
             email: '',
         },
     });
 
-    const onSubmit = async (data: SignupFormValues) => {
+    const onSubmit = async (data: FormValues) => {
         try {
             await signup({ data });
             void navigate('/auth/verify-email', { state: { email: data.email } });
@@ -61,10 +60,10 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                         variant='outline'
                         type='button'
                         onClick={() => {
-                            window.location.href = '/auth/login?provider=google&returnUrl=/onboarding';
+                            globalThis.location.href = '/auth/login?provider=google&returnUrl=/onboarding';
                         }}
                     >
-                        <G />
+                        <GoogleIcon />
                         Continue with Google
                     </Button>
                 </Field>
@@ -76,7 +75,9 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                     control={control}
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor='name'>Full Name</FieldLabel>
+                            <FieldLabel htmlFor='name'>
+                                Full Name <RequiredMark />
+                            </FieldLabel>
                             <Input
                                 {...field}
                                 id='name'
@@ -95,32 +96,25 @@ export const SignupForm = ({ className, ...props }: ComponentProps<'form'>) => {
                     control={control}
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor='email'>Email</FieldLabel>
-                            <Input
+                            <FieldLabel htmlFor='email'>
+                                Email <RequiredMark />
+                            </FieldLabel>
+                            <EmailInput
                                 {...field}
                                 id='email'
-                                type='email'
                                 placeholder='m@example.com'
-                                autoComplete='email'
                                 aria-invalid={fieldState.invalid}
                                 aria-describedby={fieldState.invalid ? 'email-error' : undefined}
                             />
-                            {fieldState.error && <FieldError id='email-error' errors={[fieldState.error]} />}
+                            {fieldState.invalid && <FieldError id='email-error' errors={[fieldState.error]} />}
                         </Field>
                     )}
                 />
                 {formState.errors.root && <FieldError errors={[formState.errors.root]} />}
                 <Field>
-                    <Button type='submit' disabled={formState.isSubmitting}>
-                        {formState.isSubmitting ? (
-                            <>
-                                <Spinner />
-                                Creating account…
-                            </>
-                        ) : (
-                            'Create Account'
-                        )}
-                    </Button>
+                    <SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Creating account…'>
+                        Create Account
+                    </SubmitButton>
                     <FieldDescription className='px-6 text-center'>
                         Already have an account? <a href='/auth/login'>Sign in</a>
                     </FieldDescription>

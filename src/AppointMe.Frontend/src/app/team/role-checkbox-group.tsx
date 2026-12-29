@@ -7,17 +7,24 @@ interface RoleCheckboxGroupProps {
     value: Role[];
     onChange: (roles: Role[]) => void;
     isRoleDisabled?: (role: Role) => boolean;
+    'aria-invalid'?: boolean;
 }
 
-export const RoleCheckboxGroup = ({ value, onChange, isRoleDisabled }: RoleCheckboxGroupProps) => (
+export const RoleCheckboxGroup = ({
+    value,
+    onChange,
+    isRoleDisabled,
+    'aria-invalid': isInvalid,
+}: RoleCheckboxGroupProps) => (
     <div className='flex flex-col gap-3'>
         {EMPLOYEE_ROLES.map(role => (
             <Label key={role.value} className='flex items-start gap-3 font-normal'>
                 <Checkbox
                     checked={value.includes(role.value)}
                     disabled={isRoleDisabled?.(role.value)}
+                    aria-invalid={isInvalid}
                     onCheckedChange={checked => {
-                        onChange(checked ? [...value, role.value] : value.filter(r => r !== role.value));
+                        onChange(checked ? [...value, role.value] : value.filter(selected => selected !== role.value));
                     }}
                 />
                 <div className='flex flex-col gap-0.5'>

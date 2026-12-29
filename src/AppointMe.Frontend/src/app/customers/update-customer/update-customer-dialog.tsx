@@ -1,8 +1,8 @@
 import { useGetCustomerById, useUpdateCustomer } from '@/api/client';
 import { Gender } from '@/api/client.schemas';
 import { ErrorWidget } from '@/components/error';
-import { SubmitButton } from '@/components/form';
-import type { IModalProps } from '@/components/modal-dialog';
+import { EmailInput, RequiredMark, SubmitButton } from '@/components/form';
+import type { ModalProps } from '@/components/modal-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -36,20 +36,24 @@ const formSchema = z.object({
     gender: z.enum([Gender.Male, Gender.Female, Gender.Other]).optional().nullable(),
 });
 
-type EditCustomerFormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
-interface EditCustomerDialogProps extends IModalProps<void> {
+interface UpdateCustomerDialogProps extends ModalProps<void> {
     customerId: string;
 }
 
-export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustomerDialogProps) => {
+export const UpdateCustomerDialog = ({ resolve, visible, customerId }: UpdateCustomerDialogProps) => {
     const { data: customer, isLoadingError, refetch } = useGetCustomerById(customerId);
     const { mutateAsync: updateCustomer } = useUpdateCustomer();
 
-    const { control, formState, handleSubmit, reset } = useForm<EditCustomerFormValues>({
+    const { control, formState, handleSubmit, reset } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             firstName: '',
+            lastName: '',
+            email: '',
+            dateOfBirth: '',
+            gender: null,
         },
     });
 
@@ -58,10 +62,11 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
             return;
         }
         // The customer can be loaded again while the form is open; what the user typed stays.
-        reset({ ...customer }, { keepDirtyValues: true });
+        const { firstName, lastName, email, dateOfBirth, gender } = customer;
+        reset({ firstName, lastName, email, dateOfBirth, gender }, { keepDirtyValues: true });
     }, [customer, reset]);
 
-    const onSubmit = async (data: EditCustomerFormValues) => {
+    const onSubmit = async (data: FormValues) => {
         await updateCustomer({
             id: customerId,
             data: {
@@ -98,7 +103,7 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                         Update details for <span className='font-medium'>{customer?.fullName}</span>.
                     </DialogDescription>
                 </DialogHeader>
-                <form id='edit-customer-form' onSubmit={handleSubmit(onSubmit)}>
+                <form id='update-customer-form' onSubmit={handleSubmit(onSubmit)}>
                     <FieldGroup>
                         <div className='grid grid-cols-2 gap-4'>
                             <Controller
@@ -107,10 +112,16 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='firstName'>
-                                            First name <span className='text-destructive'>*</span>
+                                            First name <RequiredMark />
                                         </FieldLabel>
-                                        <Input {...field} id='firstName' placeholder='Jane' autoComplete='given-name' />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        <Input
+                                            {...field}
+                                            id='firstName'
+                                            placeholder='Jane'
+                                            autoComplete='given-name'
+                                            aria-invalid={fieldState.invalid}
+                                        />
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -126,8 +137,9 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                             id='lastName'
                                             placeholder='Doe'
                                             autoComplete='family-name'
+                                            aria-invalid={fieldState.invalid}
                                         />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -139,15 +151,14 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='email'>Email</FieldLabel>
-                                    <Input
+                                    <EmailInput
                                         {...field}
                                         value={field.value ?? ''}
                                         id='email'
-                                        type='email'
                                         placeholder='jane@example.com'
-                                        autoComplete='email'
+                                        aria-invalid={fieldState.invalid}
                                     />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -159,8 +170,14 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                 render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
                                         <FieldLabel htmlFor='dateOfBirth'>Date of birth</FieldLabel>
-                                        <Input {...field} value={field.value ?? ''} id='dateOfBirth' type='date' />
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        <Input
+                                            {...field}
+                                            value={field.value ?? ''}
+                                            id='dateOfBirth'
+                                            type='date'
+                                            aria-invalid={fieldState.invalid}
+                                        />
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -175,7 +192,11 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                             value={field.value ?? null}
                                             onValueChange={field.onChange}
                                         >
-                                            <SelectTrigger id='gender' className='w-full'>
+                                            <SelectTrigger
+                                                id='gender'
+                                                className='w-full'
+                                                aria-invalid={fieldState.invalid}
+                                            >
                                                 <SelectValue placeholder='Select gender' />
                                             </SelectTrigger>
                                             <SelectContent alignItemWithTrigger={false}>
@@ -184,7 +205,7 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                                                 <SelectItem value={Gender.Other}>Other</SelectItem>
                                             </SelectContent>
                                         </Select>
-                                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}
                             />
@@ -196,7 +217,7 @@ export const EditCustomerDialog = ({ resolve, visible, customerId }: EditCustome
                         Cancel
                     </Button>
                     <SubmitButton
-                        form='edit-customer-form'
+                        form='update-customer-form'
                         isSubmitting={formState.isSubmitting}
                         submittingLabel='Saving…'
                         disabled={!customer}

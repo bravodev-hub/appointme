@@ -1,6 +1,6 @@
 import { useRegisterCustomer } from '@/api/client';
 import { Gender } from '@/api/client.schemas';
-import { SubmitButton } from '@/components/form';
+import { EmailInput, RequiredMark, SubmitButton } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -19,15 +19,14 @@ const formSchema = z.object({
     gender: z.enum([Gender.Male, Gender.Female, Gender.Other]).optional(),
 });
 
-type CreateCustomerFormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
-export const CreateCustomer = () => {
+export const RegisterCustomer = () => {
     const navigate = useNavigate();
     const { mutateAsync: registerCustomer } = useRegisterCustomer();
 
-    const { control, formState, handleSubmit } = useForm<CreateCustomerFormValues>({
+    const { control, formState, handleSubmit } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
-        mode: 'onTouched',
         defaultValues: {
             firstName: '',
             lastName: '',
@@ -37,7 +36,7 @@ export const CreateCustomer = () => {
         },
     });
 
-    const onSubmit = async (data: CreateCustomerFormValues) => {
+    const onSubmit = async (data: FormValues) => {
         await registerCustomer({
             data: {
                 firstName: data.firstName,
@@ -67,10 +66,16 @@ export const CreateCustomer = () => {
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='firstName'>
-                                        First name <span className='text-destructive'>*</span>
+                                        First name <RequiredMark />
                                     </FieldLabel>
-                                    <Input {...field} id='firstName' placeholder='Jane' autoComplete='given-name' />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    <Input
+                                        {...field}
+                                        id='firstName'
+                                        placeholder='Jane'
+                                        autoComplete='given-name'
+                                        aria-invalid={fieldState.invalid}
+                                    />
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -80,8 +85,14 @@ export const CreateCustomer = () => {
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='lastName'>Last name</FieldLabel>
-                                    <Input {...field} id='lastName' placeholder='Doe' autoComplete='family-name' />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    <Input
+                                        {...field}
+                                        id='lastName'
+                                        placeholder='Doe'
+                                        autoComplete='family-name'
+                                        aria-invalid={fieldState.invalid}
+                                    />
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -93,14 +104,13 @@ export const CreateCustomer = () => {
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor='email'>Email</FieldLabel>
-                                <Input
+                                <EmailInput
                                     {...field}
                                     id='email'
-                                    type='email'
                                     placeholder='jane@example.com'
-                                    autoComplete='email'
+                                    aria-invalid={fieldState.invalid}
                                 />
-                                {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                             </Field>
                         )}
                     />
@@ -112,8 +122,8 @@ export const CreateCustomer = () => {
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='dateOfBirth'>Date of birth</FieldLabel>
-                                    <Input {...field} id='dateOfBirth' type='date' />
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    <Input {...field} id='dateOfBirth' type='date' aria-invalid={fieldState.invalid} />
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />
@@ -125,7 +135,7 @@ export const CreateCustomer = () => {
                                 <Field data-invalid={fieldState.invalid}>
                                     <FieldLabel htmlFor='gender'>Gender</FieldLabel>
                                     <Select name='gender' value={field.value ?? null} onValueChange={field.onChange}>
-                                        <SelectTrigger id='gender' className='w-full'>
+                                        <SelectTrigger id='gender' className='w-full' aria-invalid={fieldState.invalid}>
                                             <SelectValue placeholder='Select gender' />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false}>
@@ -134,7 +144,7 @@ export const CreateCustomer = () => {
                                             <SelectItem value='Other'>Other</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                 </Field>
                             )}
                         />

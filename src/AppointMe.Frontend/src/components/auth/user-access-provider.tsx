@@ -3,6 +3,6 @@ import { useGetCurrentUserAccessSuspense } from '@/api/client';
 import type { ReactNode } from 'react';
 
 export const UserAccessProvider = ({ children }: { children: ReactNode }) => {
-    const { data } = useGetCurrentUserAccessSuspense();
-    return <UserAccessContext value={data}>{children}</UserAccessContext>;
+    const { data: userAccess } = useGetCurrentUserAccessSuspense();
+    return <UserAccessContext value={userAccess}>{children}</UserAccessContext>;
 };

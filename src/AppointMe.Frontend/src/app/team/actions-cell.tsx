@@ -1,6 +1,6 @@
-import { EditEmployeeRolesDialog } from './edit-employee-roles-dialog';
 import { removalBlockedReason, removalPermission } from './removal';
 import { rolesBlockedReason } from './roles';
+import { UpdateEmployeeRolesDialog } from './update-employee-roles';
 import { useCancelInvitation, useDeleteEmployee, useResendInvitation } from '@/api/client';
 import type { TeamMemberDto } from '@/api/client.schemas';
 import { TeamMemberType } from '@/api/client.schemas';
@@ -35,7 +35,13 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
     const rolesBlocked = rolesBlockedReason(row.original, canManageOwners);
     const removalBlocked = removalBlockedReason(row.original, canManageOwners);
 
-    if (!hasAnyAction) return null;
+    if (!hasAnyAction) {
+        return null;
+    }
+
+    const handleManageRoles = async () => {
+        await modalDialog.open(props => <UpdateEmployeeRolesDialog {...props} employee={row.original} />);
+    };
 
     const handleResendInvitation = async () => {
         await resendInvitation({ id: row.original.id });
@@ -94,14 +100,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
                 <Can permission='employees:update_roles'>
                     <Tooltip>
                         <TooltipTrigger render={<span className='inline-block w-full' />}>
-                            <DropdownMenuItem
-                                disabled={rolesBlocked !== null}
-                                onClick={async () => {
-                                    await modalDialog.open(props => (
-                                        <EditEmployeeRolesDialog {...props} employee={row.original} />
-                                    ));
-                                }}
-                            >
+                            <DropdownMenuItem disabled={rolesBlocked !== null} onClick={handleManageRoles}>
                                 Manage roles
                             </DropdownMenuItem>
                         </TooltipTrigger>
@@ -127,9 +126,7 @@ export const ActionsCell = ({ row }: { row: { original: TeamMemberDto } }) => {
                             <DropdownMenuItem
                                 variant='destructive'
                                 disabled={removalBlocked !== null}
-                                onClick={async () => {
-                                    await (isInvitation ? handleCancelInvitation() : handleRemoveEmployee());
-                                }}
+                                onClick={isInvitation ? handleCancelInvitation : handleRemoveEmployee}
                             >
                                 {isInvitation ? 'Cancel invitation' : 'Remove'}
                             </DropdownMenuItem>

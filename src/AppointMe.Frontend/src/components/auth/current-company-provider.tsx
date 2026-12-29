@@ -28,8 +28,8 @@ export const CurrentCompanyProvider = ({ children }: { children: ReactNode }) =>
 
     return (
         // The key starts every page afresh for the new company.
-        <CurrentCompanyContext.Provider key={currentCompany.companyId} value={{ currentCompany, setCurrentCompany }}>
+        <CurrentCompanyContext key={currentCompany.companyId} value={{ currentCompany, setCurrentCompany }}>
             {children}
-        </CurrentCompanyContext.Provider>
+        </CurrentCompanyContext>
     );
 };

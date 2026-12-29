@@ -10,7 +10,7 @@ interface CurrentUserProviderProps {
 }
 
 export const CurrentUserProvider = ({ children, loading }: CurrentUserProviderProps) => {
-    const { data, error } = useGetCurrentUser({
+    const { data: currentUser, error } = useGetCurrentUser({
         query: { throwOnError: (error, query) => !query.state.data && !isForbidden(error) },
     });
 
@@ -18,9 +18,9 @@ export const CurrentUserProvider = ({ children, loading }: CurrentUserProviderPr
         return <AccountRefused reason={apiErrorMessage(error)} />;
     }
 
-    if (!data) {
+    if (!currentUser) {
         return loading;
     }
 
-    return <CurrentUserContext value={data}>{children}</CurrentUserContext>;
+    return <CurrentUserContext value={currentUser}>{children}</CurrentUserContext>;
 };

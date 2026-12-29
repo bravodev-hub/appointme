@@ -19,7 +19,7 @@ export const Login = () => {
             query.set('provider', provider);
         }
 
-        window.location.href = `/api/v1/login?${query.toString()}`;
+        globalThis.location.href = `/api/v1/login?${query.toString()}`;
     }, [params, from]);
 
     return (

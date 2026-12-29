@@ -14,7 +14,7 @@ interface PermissionMatrixProps {
 const SKELETON_PLACEHOLDER_ROLE_COUNT = 4;
 const SKELETON_ROW_COUNT = 8;
 
-export const PermissionMatrix = ({ roles, groups, isLoading }: Readonly<PermissionMatrixProps>) => {
+export const PermissionMatrix = ({ roles, groups, isLoading }: PermissionMatrixProps) => {
     return (
         <div className='overflow-auto rounded-md border'>
             <Table>

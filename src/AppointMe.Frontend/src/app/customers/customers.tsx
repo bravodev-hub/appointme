@@ -1,13 +1,10 @@
-import { Columns } from './columns';
+import { columns } from './columns';
 import { useDeleteCustomer, useGetCustomers } from '@/api/client';
 import { Can } from '@/components/auth';
+import { DataTable, DataTablePagination, DataTableViewOptions, dataTableFeatures } from '@/components/data-table';
 import { ErrorWidget } from '@/components/error';
 import { ConfirmDialog, useModalDialog } from '@/components/modal-dialog';
 import { Button } from '@/components/ui/button';
-import { DataTable } from '@/components/ui/data-table';
-import { dataTableFeatures } from '@/components/ui/data-table-features';
-import { DataTablePagination } from '@/components/ui/data-table-pagination';
-import { DataTableViewOptions } from '@/components/ui/data-table-view-options';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { usePaginationQueryState } from '@/hooks/use-pagination-query-state';
 import { runForEach } from '@/lib/run-for-each';
@@ -28,6 +25,45 @@ export const Customers = () => {
     const [pagination, setPagination] = usePaginationQueryState();
 
     const { mutateAsync: deleteCustomer } = useDeleteCustomer({ mutation: { meta: { showsOwnError: true } } });
+
+    const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
+    const [debouncedSearch] = useDebouncedValue(search, {
+        wait: 400,
+        onExecute: () => setRowSelection({}),
+    });
+
+    const {
+        data: customersResponse,
+        isLoading,
+        isFetching,
+        isError,
+        refetch,
+    } = useGetCustomers(
+        {
+            search: debouncedSearch,
+            page: pagination.pageIndex + 1,
+            limit: pagination.pageSize,
+        },
+        { query: { placeholderData: keepPreviousData } },
+    );
+
+    const table = useTable({
+        features: dataTableFeatures,
+        data: customersResponse?.customers.items ?? [],
+        columns,
+        state: {
+            columnVisibility,
+            rowSelection,
+            pagination,
+        },
+        getRowId: row => row.id,
+        enableRowSelection: true,
+        onRowSelectionChange: setRowSelection,
+        onColumnVisibilityChange: setColumnVisibility,
+        onPaginationChange: setPagination,
+        manualPagination: true,
+        rowCount: customersResponse?.customers.totalCount,
+    });
 
     const handleBulkDelete = async () => {
         const selectedRows = table.getSelectedRowModel().rows;
@@ -51,44 +87,6 @@ export const Customers = () => {
         });
         setRowSelection(Object.fromEntries(failedRows.map(row => [row.id, true])));
     };
-    const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
-    const [debouncedSearch] = useDebouncedValue(search, {
-        wait: 400,
-        onExecute: () => setRowSelection({}),
-    });
-
-    const {
-        data: response,
-        isLoading,
-        isFetching,
-        isError,
-        refetch,
-    } = useGetCustomers(
-        {
-            search: debouncedSearch,
-            page: pagination.pageIndex + 1,
-            limit: pagination.pageSize,
-        },
-        { query: { placeholderData: keepPreviousData } },
-    );
-
-    const table = useTable({
-        features: dataTableFeatures,
-        data: response?.customers.items ?? [],
-        columns: Columns,
-        state: {
-            columnVisibility,
-            rowSelection,
-            pagination,
-        },
-        getRowId: row => row.id,
-        enableRowSelection: true,
-        onRowSelectionChange: setRowSelection,
-        onColumnVisibilityChange: setColumnVisibility,
-        onPaginationChange: setPagination,
-        manualPagination: true,
-        rowCount: response?.customers.totalCount,
-    });
 
     return (
         <div className='flex w-full flex-col gap-4'>

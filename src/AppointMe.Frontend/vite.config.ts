@@ -15,6 +15,18 @@ const notFromComponents = {
     message: 'Components and hooks use lib, not the other way round.',
 };
 
+// Written by others: shadcn's components and what they bring along, and orval's client. They keep their own style.
+const fromShadcn = ['src/components/ui/**', 'src/hooks/use-highlighted-code.ts', 'src/lib/highlighter.tsx'];
+const ownStyle = {
+    'typescript/consistent-type-imports': 'off',
+    'import/consistent-type-specifier-style': 'off',
+    'typescript/consistent-type-definitions': 'off',
+    'func-style': 'off',
+    curly: 'off',
+    'unicorn/prefer-global-this': 'off',
+    'id-length': 'off',
+} as const;
+
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
@@ -42,7 +54,7 @@ export default defineConfig(({ command, mode }) => {
             ignorePatterns: ['dist', '.agents', '.claude'],
             rules: {
                 'react/rules-of-hooks': 'error',
-                'react/only-export-components': ['warn', { allowConstantExport: true }],
+                'react/only-export-components': ['error', { allowConstantExport: true }],
                 // Kept from the ESLint / typescript-eslint recommended sets this config replaced.
                 'typescript/no-explicit-any': 'error',
                 'typescript/ban-ts-comment': 'error',
@@ -57,10 +69,27 @@ export default defineConfig(({ command, mode }) => {
                 // Together: a type is always imported with `import type { … }`, on a line of its own.
                 'typescript/consistent-type-imports': 'error',
                 'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+                'typescript/consistent-type-definitions': ['error', 'interface'],
+                'func-style': ['error', 'expression'],
+                curly: 'error',
+                'unicorn/prefer-global-this': 'error',
+                'id-length': ['error', { min: 3, exceptions: ['id', 'to', 'z', '_', 'T'], properties: 'never' }],
+                'unicorn/filename-case': ['error', { case: 'kebabCase' }],
                 'conventions/named-barrels': 'error',
+                'conventions/interface-name': 'error',
+                'conventions/react-context': 'error',
+                'conventions/context-files': 'error',
+                'conventions/action-folders': 'error',
+                'conventions/query-name': 'error',
+                'conventions/mutation-name': 'error',
+                'conventions/hooks-first': 'error',
+                'conventions/named-handlers': 'error',
                 'conventions/company-time-zone': 'error',
                 'conventions/app-locale': 'error',
                 'conventions/limit-with-message': 'error',
+                'conventions/form-setup': 'error',
+                'conventions/form-fields': 'error',
+                'conventions/submit-button': 'error',
             },
             overrides: [
                 {
@@ -75,22 +104,27 @@ export default defineConfig(({ command, mode }) => {
                     // Vendored shadcn/ui components ship cva variants and hooks alongside their components by
                     // upstream design. Keeping them unsplit makes future shadcn updates diff cleanly; the
                     // trade-off is full-reload HMR when editing these files.
-                    files: ['src/components/ui/**/*.tsx'],
+                    files: fromShadcn,
                     rules: {
+                        ...ownStyle,
                         'react/only-export-components': 'off',
                         'conventions/app-locale': 'off',
-                        'typescript/consistent-type-imports': 'off',
-                        'import/consistent-type-specifier-style': 'off',
+                        'conventions/react-context': 'off',
+                        'conventions/context-files': 'off',
                     },
                 },
                 {
                     // orval's generated client: every id is a string there, so a union of two ids looks like a duplicate.
                     files: ['src/api/**'],
                     rules: {
+                        ...ownStyle,
                         'typescript/no-duplicate-type-constituents': 'off',
-                        'typescript/consistent-type-imports': 'off',
-                        'import/consistent-type-specifier-style': 'off',
                     },
+                },
+                {
+                    // A table's columns contain JSX, but aren't a component.
+                    files: ['src/**/columns.tsx'],
+                    rules: { 'react/only-export-components': 'off' },
                 },
             ],
             jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }, './lint/conventions.ts'],

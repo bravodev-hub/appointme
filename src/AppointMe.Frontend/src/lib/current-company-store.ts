@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 type Listener = () => void;
 
-function createCurrentCompanyStore() {
+const createCurrentCompanyStore = () => {
     let companyId: string | null = localStorage.getItem(STORAGE_KEYS.currentCompanyId);
 
     const listeners = new Set<Listener>();
@@ -31,7 +31,7 @@ function createCurrentCompanyStore() {
     };
 
     return { get, set, subscribe };
-}
+};
 
 export const currentCompanyStore = createCurrentCompanyStore();
 

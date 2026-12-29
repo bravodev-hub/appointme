@@ -32,10 +32,12 @@ export const PeakHeatmap = () => {
         };
     }, [timeZone]);
 
-    const { data, isFetching, isError, refetch } = useGetPeakHours(
-        { from: range.from, to: range.to, timeZone },
-        { query: { staleTime: 5 * 60 * 1000 } },
-    );
+    const {
+        data: peakHours,
+        isFetching,
+        isError,
+        refetch,
+    } = useGetPeakHours({ from: range.from, to: range.to, timeZone }, { query: { staleTime: 5 * 60 * 1000 } });
 
     if (isError && !isFetching) {
         return (
@@ -45,12 +47,15 @@ export const PeakHeatmap = () => {
         );
     }
 
-    if (!data) {
+    if (!peakHours) {
         return <Skeleton className='h-[260px] sm:h-[300px]' />;
     }
 
-    const hasData = data.days.some(day => DISPLAY_HOURS.some(hour => (day.hourlyAverages[hour] ?? 0) > 0));
-    const max = Math.max(...data.days.flatMap(day => DISPLAY_HOURS.map(hour => day.hourlyAverages[hour] ?? 0)), 0.1);
+    const hasData = peakHours.days.some(day => DISPLAY_HOURS.some(hour => (day.hourlyAverages[hour] ?? 0) > 0));
+    const max = Math.max(
+        ...peakHours.days.flatMap(day => DISPLAY_HOURS.map(hour => day.hourlyAverages[hour] ?? 0)),
+        0.1,
+    );
 
     const swatchStyle = (intensity: number) =>
         intensity > 0
@@ -107,7 +112,7 @@ export const PeakHeatmap = () => {
                                     {hour}
                                 </div>
                             ))}
-                            {data.days.map(day => (
+                            {peakHours.days.map(day => (
                                 <div key={day.isoWeekday} className='contents'>
                                     <div className='text-muted-foreground flex items-center text-[11px] font-medium'>
                                         {DAY_LABELS[day.isoWeekday - 1]}

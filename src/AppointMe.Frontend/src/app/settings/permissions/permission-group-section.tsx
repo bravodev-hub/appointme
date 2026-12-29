@@ -8,7 +8,7 @@ interface PermissionGroupSectionProps {
     roles: RoleDefinitionDto[];
 }
 
-export const PermissionGroupSection = ({ group, roles }: Readonly<PermissionGroupSectionProps>) => (
+export const PermissionGroupSection = ({ group, roles }: PermissionGroupSectionProps) => (
     <TableBody>
         <TableRow className='bg-muted/10 hover:bg-muted/10'>
             <TableCell colSpan={roles.length + 1} className='text-muted-foreground py-2 text-xs font-medium'>

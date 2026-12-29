@@ -28,51 +28,51 @@ export type DateFormat =
     // numeric
     | 'numericDate'; // "03/05/2026"
 
-const formatters: Record<DateFormat, (date: Date, tz: string) => string> = {
+const formatters: Record<DateFormat, (date: Date, timeZone: string) => string> = {
     // single parts
-    year: (date, tz) => date.toLocaleDateString(LOCALE, { year: 'numeric', timeZone: tz }),
-    day: (date, tz) => date.toLocaleDateString(LOCALE, { day: 'numeric', timeZone: tz }),
-    weekday: (date, tz) => date.toLocaleDateString(LOCALE, { weekday: 'short', timeZone: tz }),
-    weekdayLong: (date, tz) => date.toLocaleDateString(LOCALE, { weekday: 'long', timeZone: tz }),
-    monthShort: (date, tz) => date.toLocaleDateString(LOCALE, { month: 'short', timeZone: tz }),
-    time: (date, tz) => date.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit', timeZone: tz }),
-    time24: (date, tz) =>
+    year: (date, timeZone) => date.toLocaleDateString(LOCALE, { year: 'numeric', timeZone }),
+    day: (date, timeZone) => date.toLocaleDateString(LOCALE, { day: 'numeric', timeZone }),
+    weekday: (date, timeZone) => date.toLocaleDateString(LOCALE, { weekday: 'short', timeZone }),
+    weekdayLong: (date, timeZone) => date.toLocaleDateString(LOCALE, { weekday: 'long', timeZone }),
+    monthShort: (date, timeZone) => date.toLocaleDateString(LOCALE, { month: 'short', timeZone }),
+    time: (date, timeZone) => date.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit', timeZone }),
+    time24: (date, timeZone) =>
         date.toLocaleTimeString(LOCALE, {
             hour: '2-digit',
             minute: '2-digit',
             hour12: false,
             hourCycle: 'h23',
-            timeZone: tz,
+            timeZone,
         }),
 
     // date-only
-    dayMonthShort: (date, tz) => date.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', timeZone: tz }),
-    monthShortYear: (date, tz) => date.toLocaleDateString(LOCALE, { month: 'short', year: 'numeric', timeZone: tz }),
-    weekdayDayMonthShort: (date, tz) =>
-        date.toLocaleDateString(LOCALE, { weekday: 'short', month: 'short', day: 'numeric', timeZone: tz }),
-    dayMonthShortYear: (date, tz) =>
-        date.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric', timeZone: tz }),
-    weekdayDayMonthShortYear: (date, tz) =>
+    dayMonthShort: (date, timeZone) => date.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', timeZone }),
+    monthShortYear: (date, timeZone) => date.toLocaleDateString(LOCALE, { month: 'short', year: 'numeric', timeZone }),
+    weekdayDayMonthShort: (date, timeZone) =>
+        date.toLocaleDateString(LOCALE, { weekday: 'short', month: 'short', day: 'numeric', timeZone }),
+    dayMonthShortYear: (date, timeZone) =>
+        date.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric', timeZone }),
+    weekdayDayMonthShortYear: (date, timeZone) =>
         date.toLocaleDateString(LOCALE, {
             weekday: 'short',
             month: 'short',
             day: 'numeric',
             year: 'numeric',
-            timeZone: tz,
+            timeZone,
         }),
-    dayMonthYear: (date, tz) =>
-        date.toLocaleDateString(LOCALE, { month: 'long', day: 'numeric', year: 'numeric', timeZone: tz }),
-    weekdayLongDayMonthYear: (date, tz) =>
+    dayMonthYear: (date, timeZone) =>
+        date.toLocaleDateString(LOCALE, { month: 'long', day: 'numeric', year: 'numeric', timeZone }),
+    weekdayLongDayMonthYear: (date, timeZone) =>
         date.toLocaleDateString(LOCALE, {
             weekday: 'long',
             month: 'long',
             day: 'numeric',
             year: 'numeric',
-            timeZone: tz,
+            timeZone,
         }),
 
     // date + time
-    dayMonthShortYearTime24: (date, tz) =>
+    dayMonthShortYearTime24: (date, timeZone) =>
         date.toLocaleString(LOCALE, {
             month: 'short',
             day: 'numeric',
@@ -81,19 +81,19 @@ const formatters: Record<DateFormat, (date: Date, tz: string) => string> = {
             minute: '2-digit',
             hour12: false,
             hourCycle: 'h23',
-            timeZone: tz,
+            timeZone,
         }),
 
     // numeric
-    numericDate: (date, tz) =>
-        date.toLocaleDateString(LOCALE, { month: '2-digit', day: '2-digit', year: 'numeric', timeZone: tz }),
+    numericDate: (date, timeZone) =>
+        date.toLocaleDateString(LOCALE, { month: '2-digit', day: '2-digit', year: 'numeric', timeZone }),
 };
 
-type FormatDateFn = {
+interface FormatDateFn {
     (date: Date | string | number, format?: DateFormat): string;
     (date: undefined | null, format?: DateFormat): undefined;
     (date: Date | string | number | undefined | null, format?: DateFormat): string | undefined;
-};
+}
 
 /**
  * Returns a memoised, timezone-aware single-date formatter bound to the current
@@ -120,7 +120,9 @@ export const useFormattedDate = (): FormatDateFn => {
             date: Date | string | number | undefined | null,
             format: DateFormat = 'dayMonthShortYear',
         ): string | undefined => {
-            if (date == null) return undefined;
+            if (date == null) {
+                return undefined;
+            }
             return formatters[format](toDate(date), timeZone);
         },
         [timeZone],

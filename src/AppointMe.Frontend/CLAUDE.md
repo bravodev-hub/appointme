@@ -39,17 +39,18 @@ src/
 │   ├── <feature>/            # Vertical slice per feature (appointments, customers, team, …)
 │   │   ├── <feature>.tsx     # page entry (route component)
 │   │   ├── index.ts          # barrel — exports the page
-│   │   └── <action>/         # one folder per user action (verb-first)
+│   │   └── <action>/         # one folder per user action, named after its operation
 │   │       ├── <action>-dialog.tsx
 │   │       └── index.ts
 │   ├── layouts/, router/, providers/, auth/, onboarding/, not-found/
-├── components/
-│   ├── ui/             # shadcn primitives (vendored, treat as semi-third-party)
+├── components/         # What several features use
+│   ├── ui/             # shadcn's components only (vendored, treat as semi-third-party)
+│   ├── data-table/     # the table of the list pages, with its paging and column menu
 │   ├── format/         # Date/time/timezone system (see below)
 │   ├── auth/           # current-user / current-company contexts, <Can>
 │   ├── modal-dialog/   # programmatic modal system
-│   ├── form/           # <SubmitButton>
-│   ├── error/, theme/, onboarding/, signup/
+│   ├── form/           # <SubmitButton>, <RequiredMark>, <EmailInput>
+│   ├── error/, theme/
 ├── hooks/              # global hooks (use-mobile.ts, …)
 ├── lib/                # what components and hooks build on; uses neither, except for ui/
 │   ├── axios.ts                  # axios instance + X-Company-Id interceptor + 401 redirect
@@ -62,9 +63,11 @@ src/
 
 ### Vertical slice convention (mirrors the backend)
 
-Each feature folder under `app/` has the route page at its root and one sub-folder per **user action**. Action folders are verb-first (`schedule-appointment/`, `reschedule-appointment/`, `cancel-appointment/`). Read-view concerns (the calendar) live alongside the page as their own slice folder (`calendar/`). See `app/appointments/` for the canonical example.
+Each feature folder under `app/` has its pages at the root, with what they show (`columns.tsx`, `actions-cell.tsx`), and one sub-folder per **user action** that has a dialog or form of its own. A larger view, such as the calendar, gets a folder too (`calendar/`). See `app/appointments/` and `app/customers/`.
 
-Slice contents typically include: the dialog/form component, its zod schema (co-located), any slice-private hooks. Cross-slice helpers stay at the feature root, not inside any one slice.
+- **An action has one name everywhere**, the name of its operation in the API: `useUpdateCustomer`, `update-customer/update-customer-dialog.tsx`, `UpdateCustomerDialog`, and the slice `UpdateCustomer/` in the backend. Only the button says what fits the user, such as "Edit". The linter checks the folders of dialogs.
+- **A folder contains** the dialog or form, its zod schema and the hooks only it needs. What several actions share stays at the root of the feature (`team/roles.ts`) and is imported with `'../roles'`.
+- **A component that only one page uses is next to that page** (`onboarding/onboarding-form.tsx`), not in `components/`.
 
 ### Imports
 
@@ -83,7 +86,16 @@ Oxlint enforces `react/only-export-components` (the port of `react-refresh/only-
 - `formatted-date.tsx` (component) + `use-formatted-date.ts` (hook + `DateFormat` type + internal formatters).
 - `calendar.tsx` (component) + `calendar-config.ts` (`ViewKey`, `VIEW_MAP`).
 
-If you add a helper to a `.tsx` file the lint warning fires and HMR drops to full reload.
+If you add a helper to a `.tsx` file, the check fails, because every change to it would reload the whole page. The `columns.tsx` of a table is the exception.
+
+### Components, types and contexts
+
+- **Components, hooks and functions are arrow functions**, `export const Customers = () => …`. An `if` always has braces.
+- **The shape of an object is an `interface`** without an `I` in front: `ModalProps`. Props aren't wrapped in `Readonly`.
+- **Inside a component: hooks, then handlers, then JSX.** An action (an `async` handler) gets a name, `handleDelete`, and isn't written inside the JSX.
+- **A context has two files.** `use-theme.ts` holds the context, created with `null`, and its hook, which reads it with `use(…)` and throws "useTheme must be used within a ThemeProvider". `theme-provider.tsx` holds the provider, which renders the context itself: `<ThemeContext value={…}>`.
+
+shadcn's components and orval's client are written by others and keep their own style (`fromShadcn` and `ownStyle` in `vite.config.ts`).
 
 ## Key Patterns
 
@@ -92,10 +104,13 @@ If you add a helper to a `.tsx` file the lint warning fires and HMR drops to ful
 All API calls go through orval-generated hooks in `src/api/client.ts`:
 
 ```ts
-const { data: appointments } = useGetAppointments(dateRange);
-const { mutateAsync: schedule } = useScheduleAppointment();
-await schedule({ data: { ... } });
+const { data: customer } = useGetCustomerById(id);
+const { data: appointmentsResponse } = useGetAppointments(dateRange);
+const { mutateAsync: scheduleAppointment } = useScheduleAppointment();
+await scheduleAppointment({ data: { ... } });
 ```
+
+- **The data of a query says what it is**, not `data` or `response`: the thing itself when the answer is the thing (`customer`), otherwise `…Response`. A mutation has the name of its operation.
 
 - **Cache invalidation is declared, not hand-written.** `mutationInvalidates` in `orval.config.ts` lists which queries each mutation makes stale, and the generated mutation hook invalidates them on success (before `mutateAsync` resolves). After adding a mutation endpoint, add it there and regenerate; do not call `queryClient.invalidateQueries` at the call site. A hook's own `onSuccess` still runs; `skipInvalidation: true` turns the generated invalidation off for one call site.
 - **A page uses the plain query hooks** (`useGetCustomers`) and shows its own loading state, such as a skeleton. orval also generates a `…Suspense` hook for every query; only `UserAccessProvider` uses one, because every page needs the permissions.
@@ -119,7 +134,7 @@ const ok = await modalDialog.open<boolean>(props => (
 ));
 ```
 
-The dialog component receives `{ resolve, visible }` from `IModalProps<T>`. It controls itself via `visible` and calls `resolve(value)` to close.
+The dialog component receives `{ resolve, visible }` from `ModalProps<T>`. It controls itself via `visible` and calls `resolve(value)` to close.
 
 A controlled Base UI `<Dialog>` needs no trigger, so these dialogs render `<Dialog open={visible} onOpenChange={…}>` with only `<DialogContent>` inside.
 
@@ -150,7 +165,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 const { control, formState, handleSubmit } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { … },
+    defaultValues: { date: '', notes: '' },
 });
 
 <Controller
@@ -158,13 +173,27 @@ const { control, formState, handleSubmit } = useForm<FormValues>({
     control={control}
     render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor='date'>Date</FieldLabel>
-            <Input id='date' {...field} type='date' />
-            {fieldState.error && <FieldError errors={[fieldState.error]} />}
+            <FieldLabel htmlFor='date'>
+                Date <RequiredMark />
+            </FieldLabel>
+            <Input id='date' {...field} type='date' aria-invalid={fieldState.invalid} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
     )}
 />
+
+<SubmitButton isSubmitting={formState.isSubmitting} submittingLabel='Saving…'>Save</SubmitButton>
 ```
+
+The linter checks all of this:
+
+- **`formSchema` and `FormValues`** in every form: a file has one form.
+- **`defaultValues` lists every field**, also one that a query fills in later.
+- **A form checks its fields on submit**, and after that while the user corrects them. That is the default, so no `mode`.
+- **An invalid field is red**: `data-invalid` on the `<Field>` colours the label, `aria-invalid` on the control its border. For a `<Select>`, the control is the `<SelectTrigger>`.
+- **`<RequiredMark />`** follows the label of every field that can't be left empty, and of no other.
+- **`<SubmitButton>`** submits the form and shows that it is being sent.
+- **`<EmailInput>`** for an email address, not `type='email'`: the browser checks that itself and stops the submit, so the messages of the form never appear. No `noValidate` on a form either: only the browser knows that a date is half typed, and without its check the field counts as empty.
 
 Every limit has a message for the user (the linter checks it): `.max(100, 'First name has to be 100 characters at max')`. Zod's own text is technical.
 
@@ -217,7 +246,9 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 ## Naming Conventions
 
 - **Filenames**: kebab-case everywhere (`schedule-appointment-dialog.tsx`, `use-formatted-date.ts`).
-- **Components**: PascalCase exports.
+- **Variables and parameters**: full names, also in short lambdas: `customer => customer.id`, `event => …`. Only `id`, `to`, `z` (zod), `_` and the type parameter `T` are shorter than three letters.
+- **Globals**: `globalThis.location`, not `window.location`.
+- **Components**: PascalCase exports. What isn't a component is camelCase, such as `columns`.
 - **Hooks**: `useX` exports, `use-x.ts` filenames.
 - **Index barrels**: every feature/slice folder has an `index.ts` that exports its public surface (see Imports).
 - **Permission keys**: `<resource>:<action>` (e.g., `appointments:schedule`).
@@ -241,7 +272,7 @@ Tailwind CSS 4 via `@tailwindcss/vite`. Always use shadcn theme tokens (`bg-back
 - **Don't hand-edit `src/api/client.ts` or `src/api/client.schemas.ts`** — they're regenerated by orval with `clean: true`, which overwrites everything. If the backend changes shape, run `npm run generate:api`.
 - **Don't import `date-fns` or `luxon`** — use Temporal (`temporal-polyfill`) for date arithmetic and `Intl` / `components/format/` helpers for display.
 - **Don't use the browser's local timezone for appointment display** — always go through `useTimeZone()` / `<FormattedDate>` / `parseInputDateTime`. The browser tz is only used as a fallback when no company context is loaded yet.
-- **Don't mix component and non-component exports in a `.tsx` file** — Oxlint's `react/only-export-components` warns and HMR breaks. Split helpers into a sibling `.ts` file.
+- **Don't mix component and non-component exports in a `.tsx` file** — Oxlint's `react/only-export-components` fails the check, and HMR breaks. Split helpers into a sibling `.ts` file.
 - **Don't use `asChild`, or put a `<DropdownMenuLabel>` outside a group** — the wrappers are Base UI; see "Base UI composition" above.
 - **Don't use raw hex colours** — use Tailwind theme tokens so dark mode / theme changes propagate.
 - **Don't put zod schemas in shared files** — co-locate with the dialog/form that uses them.

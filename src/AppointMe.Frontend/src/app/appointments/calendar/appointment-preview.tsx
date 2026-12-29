@@ -6,15 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { CalendarIcon, ClockIcon, StickyNoteIcon, UserIcon, XIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-type AppointmentPreviewProps = {
+interface AppointmentPreviewProps {
     appointment: AppointmentDto;
     x: number;
     y: number;
     onClose: () => void;
     onReschedule: () => void;
     onCancel: () => void;
-};
+}
 
 export const AppointmentPreview = ({ appointment, x, y, onClose, onReschedule, onCancel }: AppointmentPreviewProps) => {
     const isCancelled = appointment.status === 'Cancelled';
@@ -94,7 +95,7 @@ export const AppointmentPreview = ({ appointment, x, y, onClose, onReschedule, o
     );
 };
 
-const PreviewRow = ({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) => (
+const PreviewRow = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
     <div className='flex gap-2.5'>
         <div className='text-muted-foreground flex w-15 shrink-0 items-center gap-1.5'>
             {icon}

@@ -1,5 +1,5 @@
+import type { DataTableFeatures } from './data-table-features';
 import { Button } from '@/components/ui/button';
-import type { DataTableFeatures } from '@/components/ui/data-table-features';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { RowData, Table } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
@@ -8,7 +8,7 @@ interface DataTablePaginationProps<TData extends RowData> {
     table: Table<DataTableFeatures, TData>;
 }
 
-export function DataTablePagination<TData extends RowData>({ table }: DataTablePaginationProps<TData>) {
+export const DataTablePagination = <TData extends RowData>({ table }: DataTablePaginationProps<TData>) => {
     const { pagination } = table.store.state;
 
     return (
@@ -94,4 +94,4 @@ export function DataTablePagination<TData extends RowData>({ table }: DataTableP
             </div>
         </div>
     );
-}
+};
