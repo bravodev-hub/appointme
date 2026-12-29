@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Convert an id** in the Aspire dashboard, on the API, turns an id with a prefix into the GUID that
   the database and the logs have, and back. In a terminal it is
   `aspire resource appointme-api convert-id --id cus_…`.
+- **`/health` also checks Wolverine** and, with Azure Service Bus, the connection to it. A lost
+  connection is reported as `Degraded`, which still answers 200, so the app keeps getting requests.
 
 ### Changed
 

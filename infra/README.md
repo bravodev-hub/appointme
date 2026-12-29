@@ -390,6 +390,11 @@ auto-provisions queues on startup (`.AutoProvision()` in
 `WolverineHostBuilderExtensions.cs`); the SQL outbox stays active as the
 durability layer either way.
 
+`/health` then checks the connection to Service Bus too. A lost connection makes it
+answer `Degraded`, still with a 200, because App Service would otherwise replace the
+instance, which doesn't bring the broker back. The log names the reason, as a warning
+of the check `wolverine-transports`.
+
 ## Prod-hardening checklist
 
 When promoting beyond a demo environment:

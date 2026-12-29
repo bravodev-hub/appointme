@@ -43,6 +43,7 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" />
     <PackageReference Include="WolverineFx" />
     <PackageReference Include="WolverineFx.AzureServiceBus" />
+    <PackageReference Include="WolverineFx.HealthChecks" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" />
     <PackageReference Include="WolverineFx.SqlServer" />
     <PackageReference Include="WolverineFx.EntityFrameworkCore" />

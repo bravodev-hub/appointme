@@ -50,6 +50,7 @@
     <PackageVersion Include="Scrutor" Version="7.0.0" />
     <PackageVersion Include="WolverineFx" Version="7.0.1" />
     <PackageVersion Include="WolverineFx.AzureServiceBus" Version="7.0.1" />
+    <PackageVersion Include="WolverineFx.HealthChecks" Version="7.0.1" />
     <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.0.1" />
     <PackageVersion Include="WolverineFx.SqlServer" Version="7.0.1" />
     <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="7.0.1" />

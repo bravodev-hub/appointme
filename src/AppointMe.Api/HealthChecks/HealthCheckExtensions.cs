@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Wolverine.HealthChecks;
 
 namespace AppointMe.Api.HealthChecks;
 
@@ -18,7 +19,11 @@ public static class HealthCheckExtensions
             services
                 .AddHealthChecks()
                 .AddCheck("self", () => HealthCheckResult.Healthy(), tags: [LiveTag])
-                .AddCheck<DatabaseHealthCheck>("database", timeout: TimeSpan.FromSeconds(5));
+                .AddCheck<DatabaseHealthCheck>("database", timeout: TimeSpan.FromSeconds(5))
+                .AddWolverine()
+                .AddWolverineListeners()
+                // Without its message broker, the app can still answer requests, so it has to keep getting them.
+                .AddWolverineTransports(failureStatus: HealthStatus.Degraded, timeout: TimeSpan.FromSeconds(5));
 
             return services;
         }
