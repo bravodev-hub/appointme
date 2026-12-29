@@ -7,7 +7,6 @@ import { TrendChart } from './trend-chart';
 import { useDashboardPeriod } from './use-dashboard-period';
 import { useGetDashboardStats } from '@/api/client';
 import { Can, useCurrentCompany, usePermission } from '@/components/auth';
-import { ErrorWidget } from '@/components/error/error-widget';
 import { FormattedDate } from '@/components/format';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -40,12 +39,7 @@ const DashboardContent = () => {
     const { currentCompany } = useCurrentCompany();
     const canViewAppointmentStats = usePermission('appointments.statistics:view');
 
-    const {
-        data: stats,
-        isFetching,
-        isError,
-        refetch,
-    } = useGetDashboardStats(
+    const { data: stats } = useGetDashboardStats(
         {
             from: period.from,
             to: period.to,
@@ -54,16 +48,8 @@ const DashboardContent = () => {
             bucket: period.bucket,
             timeZone: period.timeZone,
         },
-        { query: { enabled: canViewAppointmentStats, placeholderData: keepPreviousData } },
+        { query: { enabled: canViewAppointmentStats, placeholderData: keepPreviousData, throwOnError: true } },
     );
-
-    if (isError && !isFetching) {
-        return (
-            <div className='flex min-h-[50vh] items-center justify-center p-6'>
-                <ErrorWidget title='Failed to load dashboard' onRetry={() => refetch()} />
-            </div>
-        );
-    }
 
     const revenue = stats ? totalRevenue(currentCompany.companyId, stats.trendBuckets) : 0;
     const compareRevenue =

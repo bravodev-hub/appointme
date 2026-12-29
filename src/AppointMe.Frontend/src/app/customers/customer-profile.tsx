@@ -1,12 +1,11 @@
 import { EditCustomerDialog } from './edit-customer-dialog';
 import { useGetCustomerById } from '@/api/client';
 import { Can } from '@/components/auth/can';
-import { ErrorWidget } from '@/components/error';
 import { FormattedDate } from '@/components/format';
 import { useModalDialog } from '@/components/modal-dialog';
 import { Avatar, AvatarFallback, Button, Skeleton } from '@/components/ui';
 import { ReactNode } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 const Field = ({ label, value }: { label: string; value: ReactNode }) => (
     <div>
@@ -18,25 +17,12 @@ const Field = ({ label, value }: { label: string; value: ReactNode }) => (
 export const CustomerProfile = () => {
     const { id } = useParams<{ id: string }>();
     const modalDialog = useModalDialog();
-    const {
-        data: customer,
-        error,
-        isFetching,
-        isError,
-        refetch,
-    } = useGetCustomerById(id!, {
+    const { data: customer } = useGetCustomerById(id!, {
         query: {
             enabled: !!id,
+            throwOnError: true,
         },
     });
-
-    if (error?.response?.status === 404) {
-        return <Navigate to='/not-found' replace />;
-    }
-
-    if (isError && !isFetching) {
-        return <ErrorWidget title='Failed to load the customer' onRetry={() => refetch()} />;
-    }
 
     if (!customer) {
         return (

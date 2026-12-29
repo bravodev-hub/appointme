@@ -1,5 +1,6 @@
 import { AnonymousRoutes, AppRoutes, AppShell, InvitationRoutes, OnboardingRoutes, StartPage } from './app-shell';
 import { FullScreenSpinner } from './full-screen-spinner';
+import { PageError } from './page-error';
 import { Appointments } from '@/app/appointments';
 import { Login } from '@/app/auth/login';
 import { Signup, VerifyEmail } from '@/app/auth/signup';
@@ -12,7 +13,7 @@ import { Onboarding } from '@/app/onboarding';
 import { Permissions } from '@/app/settings/permissions';
 import { Team } from '@/app/team';
 import { CurrentCompanyProvider, UserAccessProvider } from '@/components/auth';
-import { ErrorScreen, ErrorWidget } from '@/components/error';
+import { ErrorScreen } from '@/components/error';
 import { ModalDialogProvider } from '@/components/modal-dialog';
 import { Suspense } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router';
@@ -25,8 +26,6 @@ export const router = createBrowserRouter([
             {
                 element: <AppShell />,
                 children: [
-                    { path: '/not-found', element: <NotFound /> },
-
                     // Anonymous-only routes
                     {
                         element: <AnonymousRoutes />,
@@ -69,14 +68,8 @@ export const router = createBrowserRouter([
                                 path: '/',
                                 children: [
                                     {
-                                        // Replaces only a page that crashes: the menu around it stays.
-                                        errorElement: (
-                                            <ErrorWidget
-                                                title='Something went wrong'
-                                                description="This page can't be shown. Try again, or open another page from the menu."
-                                                onRetry={() => globalThis.location.reload()}
-                                            />
-                                        ),
+                                        // Replaces only the page that failed: the menu around it stays.
+                                        errorElement: <PageError />,
                                         children: [
                                             {
                                                 path: 'dashboard',

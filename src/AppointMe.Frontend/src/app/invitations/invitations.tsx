@@ -1,7 +1,6 @@
 import { useAcceptInvitation, useGetPendingInvitations } from '@/api/client';
 import { type PendingInvitationDto } from '@/api/client.schemas';
 import { useCurrentUser, useSwitchCompany } from '@/components/auth';
-import { ErrorWidget } from '@/components/error/error-widget';
 import { Badge, Button, Spinner } from '@/components/ui';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/toast';
@@ -14,27 +13,17 @@ export const Invitations = () => {
     const { hasMembership } = useCurrentUser();
     const switchCompany = useSwitchCompany();
 
-    const { data, isLoading, isError, refetch } = useGetPendingInvitations();
+    const { data } = useGetPendingInvitations({ query: { throwOnError: true } });
     const { mutateAsync: acceptInvitation } = useAcceptInvitation();
     const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
-    if (isLoading) {
+    if (!data) {
         return (
             <div className='flex min-h-svh items-center justify-center'>
                 <Spinner className='size-8' />
             </div>
         );
     }
-
-    if (isError) {
-        return (
-            <div className='flex min-h-svh items-center justify-center p-6'>
-                <ErrorWidget title='Failed to load invitations' onRetry={() => refetch()} />
-            </div>
-        );
-    }
-
-    const invitations = data?.invitations ?? [];
 
     const handleAccept = async (invitation: PendingInvitationDto) => {
         setAcceptingId(invitation.id);
@@ -64,7 +53,7 @@ export const Invitations = () => {
                     You have been invited to join the following companies.
                 </p>
                 <div className='flex flex-col gap-4'>
-                    {invitations.map(invitation => (
+                    {data.invitations.map(invitation => (
                         <Card key={invitation.id}>
                             <CardHeader>
                                 <CardTitle>{invitation.companyName}</CardTitle>

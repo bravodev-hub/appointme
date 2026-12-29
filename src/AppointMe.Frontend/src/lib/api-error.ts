@@ -16,3 +16,5 @@ export const errorMessage = (error: unknown): string =>
 export const isUnauthorized = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 401;
 
 export const isForbidden = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 403;
+
+export const isNotFound = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 404;

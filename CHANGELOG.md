@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The peak hours of the dashboard can be requested for at most 366 days, because every
   appointment of the period is read.
 - A customer's gender can no longer be saved as a number.
+- The page of a customer who doesn't exist says so in place. It led to `/not-found`, without the menu
+  and with the address lost.
 - Someone who isn't a member of the company is told so, instead of "User is not authenticated".
 - A release is deployed to devtest only after the image has been built and the Bicep compiled in
   CI, not only after the tests.
