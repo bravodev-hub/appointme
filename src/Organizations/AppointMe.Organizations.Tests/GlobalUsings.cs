@@ -1,3 +1,4 @@
+global using AppointMe.Organizations.Contracts.Employees;
 global using AppointMe.Organizations.Infrastructure;
 global using AppointMe.Organizations.Settings.Permissions;
 global using AppointMe.Organizations.Tests.Permissions;

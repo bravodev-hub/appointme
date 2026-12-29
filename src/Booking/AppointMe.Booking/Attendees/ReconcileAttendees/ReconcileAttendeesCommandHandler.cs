@@ -64,7 +64,7 @@ public sealed partial class ReconcileAttendeesCommandHandler(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            LogAttendeeReconciliationFailed(exception, new AttendeeId(snapshot.CustomerId), companyId.Value);
+            LogAttendeeReconciliationFailed(exception, snapshot.CustomerId, companyId.Value);
 
             dbContext.ChangeTracker.Clear();
         }
@@ -74,9 +74,5 @@ public sealed partial class ReconcileAttendeesCommandHandler(
     private partial void LogReconciliationFinished(Guid companyId);
 
     [LoggerMessage(LogLevel.Error, "Failed to reconcile attendee {AttendeeId} in company {CompanyId}.")]
-    private partial void LogAttendeeReconciliationFailed(
-        Exception exception,
-        ResourceId<AttendeeId> attendeeId,
-        Guid companyId
-    );
+    private partial void LogAttendeeReconciliationFailed(Exception exception, Guid attendeeId, Guid companyId);
 }

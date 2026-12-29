@@ -1,5 +1,3 @@
-using AppointMe.Organizations.Employees;
-
 namespace AppointMe.Organizations.Companies;
 
 public static class CompanyOwnership

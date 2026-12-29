@@ -14,10 +14,7 @@ public sealed class CancelAppointmentCommandHandler(BookingDbContext dbContext)
     {
         principal.Require(AppointmentPermissions.Cancel);
 
-        var appointment = await dbContext.Appointments.LoadAsync(
-            new AppointmentId(command.AppointmentId),
-            cancellationToken
-        );
+        var appointment = await dbContext.Appointments.LoadAsync(command.AppointmentId, cancellationToken);
 
         appointment.Cancel();
 

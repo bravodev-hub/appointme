@@ -19,15 +19,26 @@ public sealed class ResourceIdSchemaTransformer : IOpenApiSchemaTransformer
         CancellationToken cancellationToken
     )
     {
-        if (GetIdType(context.JsonTypeInfo.Type) is { } idType)
+        Describe(schema, context.JsonTypeInfo.Type);
+
+        // ASP.NET Core doesn't call a transformer for the cases of a union.
+        foreach (var (unionCase, caseSchema) in context.JsonTypeInfo.UnionCases.Zip(schema.AnyOf ?? []))
+        {
+            Describe((OpenApiSchema)caseSchema, unionCase.CaseType);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static void Describe(OpenApiSchema schema, Type type)
+    {
+        if (GetIdType(type) is { } idType)
         {
             var prefix = idType.GetProperty(nameof(IId.Prefix))!.GetValue(null);
 
             schema.Type = JsonSchemaType.String;
             schema.Pattern = $"^{prefix}_[0-7][0-9a-hjkmnp-tv-z]{{25}}$";
         }
-
-        return Task.CompletedTask;
     }
 
     private static Type? GetIdType(Type type)

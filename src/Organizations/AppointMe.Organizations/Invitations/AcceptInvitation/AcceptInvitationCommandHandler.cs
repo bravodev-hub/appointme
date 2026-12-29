@@ -19,7 +19,7 @@ public sealed class AcceptInvitationCommandHandler(OrganizationsDbContext dbCont
         }
 
         var invitation = await dbContext.Invitations.LoadForRecipientAsync(
-            new EmployeeInvitationId(command.InvitationId),
+            command.InvitationId,
             currentUser.Email,
             cancellationToken
         );

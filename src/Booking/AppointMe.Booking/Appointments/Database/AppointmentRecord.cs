@@ -1,4 +1,5 @@
 using AppointMe.Booking.Attendees;
+using AppointMe.Booking.ServiceProviders;
 
 namespace AppointMe.Booking.Appointments.Database;
 
@@ -28,11 +29,11 @@ internal static class AppointmentRecordExtensions
             var attendeeName = new PersonName(record.AttendeeFirstName, record.AttendeeLastName);
             return new AppointmentDto
             {
-                Id = record.Id,
+                Id = new AppointmentId(record.Id),
                 Start = record.Start,
                 End = record.End,
                 Status = record.Status,
-                ProviderId = record.ProviderId,
+                ProviderId = new ServiceProviderId(record.ProviderId),
                 ProviderFirstName = providerName.FirstName,
                 ProviderLastName = providerName.LastName,
                 ProviderName = providerName.FullName,

@@ -1,6 +1,5 @@
 using AppointMe.Booking.Appointments.Database;
 using AppointMe.Booking.Database;
-using AppointMe.Booking.ServiceProviders;
 
 namespace AppointMe.Booking.Appointments.RescheduleAppointment;
 
@@ -15,14 +14,10 @@ public sealed class RescheduleAppointmentCommandHandler(BookingDbContext dbConte
     {
         principal.Require(AppointmentPermissions.Reschedule);
 
-        var appointment = await dbContext.Appointments.LoadAsync(
-            new AppointmentId(command.AppointmentId),
-            cancellationToken
-        );
+        var appointment = await dbContext.Appointments.LoadAsync(command.AppointmentId, cancellationToken);
 
-        var providerId = new ServiceProviderId(command.ProviderId);
         var providerExists = await dbContext.ServiceProviders.AnyAsync(
-            provider => provider.Id == providerId,
+            provider => provider.Id == command.ProviderId,
             cancellationToken
         );
 
@@ -32,7 +27,7 @@ public sealed class RescheduleAppointmentCommandHandler(BookingDbContext dbConte
         }
 
         var timePeriod = DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration);
-        appointment.Reschedule(providerId, timePeriod);
+        appointment.Reschedule(command.ProviderId, timePeriod);
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }

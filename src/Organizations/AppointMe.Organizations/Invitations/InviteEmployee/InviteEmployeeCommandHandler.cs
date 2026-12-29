@@ -68,6 +68,6 @@ public sealed class InviteEmployeeCommandHandler(OrganizationsDbContext dbContex
         dbContext.Invitations.Add(invitation);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new InviteEmployeeResponse { Id = invitation.Id.Value };
+        return new InviteEmployeeResponse { Id = invitation.Id };
     }
 }

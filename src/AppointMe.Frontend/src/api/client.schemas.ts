@@ -41,6 +41,12 @@ export interface ApiProblem {
     code?: ErrorCode;
 }
 
+/**
+ * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
+ * @pattern ^apt_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type AppointmentId = string;
+
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus];
 
 export const AppointmentStatus = {
@@ -50,16 +56,22 @@ export const AppointmentStatus = {
 
 /**
  * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
+ * @pattern ^emp_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type ServiceProviderId = string;
+
+/**
+ * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
  * @pattern ^cus_[0-7][0-9a-hjkmnp-tv-z]{25}$
  */
 export type AttendeeId = string;
 
 export interface AppointmentDto {
-    id: string;
+    id: AppointmentId;
     start: string;
     end: string;
     status: AppointmentStatus;
-    providerId: string;
+    providerId: ServiceProviderId;
     providerFirstName: string;
     /** @nullable */
     providerLastName?: string | null;
@@ -117,6 +129,17 @@ export interface CustomerDto {
     registrationDate: string;
 }
 
+/**
+ * @pattern ^emp_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type EmployeeId = string;
+
+/**
+ * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
+ * @pattern ^inv_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type EmployeeInvitationId = string;
+
 export interface GetAppointmentsResponse {
     appointments: AppointmentDto[];
 }
@@ -163,7 +186,7 @@ export interface TrendBucketDto {
 }
 
 export interface StaffLoadDto {
-    providerId: string;
+    providerId: ServiceProviderId;
     name: string;
     bookings: number;
     bookedMinutes: number;
@@ -226,7 +249,7 @@ export const Role = {
 } as const;
 
 export interface PendingInvitationDto {
-    id: string;
+    id: EmployeeInvitationId;
     companyId: string;
     companyName: string;
     roles: Role[];
@@ -265,7 +288,7 @@ export interface GetPermissionsResponse {
 }
 
 export interface ServiceProviderDto {
-    id: string;
+    id: ServiceProviderId;
     firstName: string;
     /** @nullable */
     lastName?: string | null;
@@ -276,6 +299,11 @@ export interface GetServiceProvidersResponse {
     serviceProviders: ServiceProviderDto[];
 }
 
+/**
+ * The id of an employee, or of the invitation of a person who hasn't joined yet.
+ */
+export type TeamMemberId = EmployeeId | EmployeeInvitationId;
+
 export type TeamMemberType = (typeof TeamMemberType)[keyof typeof TeamMemberType];
 
 export const TeamMemberType = {
@@ -284,7 +312,7 @@ export const TeamMemberType = {
 } as const;
 
 export interface TeamMemberDto {
-    id: string;
+    id: TeamMemberId;
     /** @nullable */
     fullName?: string | null;
     /** @nullable */
@@ -326,7 +354,7 @@ export const InvitationStatus = {
 } as const;
 
 export interface InvitationDto {
-    id: string;
+    id: EmployeeInvitationId;
     email: string;
     roles: Role[];
     status: InvitationStatus;
@@ -340,7 +368,7 @@ export interface InviteEmployeeRequest {
 }
 
 export interface InviteEmployeeResponse {
-    id: string;
+    id: EmployeeInvitationId;
 }
 
 export interface LogoutResponse {
@@ -397,7 +425,7 @@ export interface RegisterCustomerResponse {
 }
 
 export interface RescheduleAppointmentRequest {
-    providerId: string;
+    providerId: ServiceProviderId;
     start: string;
     end: string;
 }
@@ -409,7 +437,7 @@ export interface RolePermissionGrantDto {
 }
 
 export interface ScheduleAppointmentRequest {
-    providerId: string;
+    providerId: ServiceProviderId;
     attendeeId: AttendeeId;
     start: string;
     end: string;
@@ -418,7 +446,7 @@ export interface ScheduleAppointmentRequest {
 }
 
 export interface ScheduleAppointmentResponse {
-    id: string;
+    id: AppointmentId;
 }
 
 export interface SignupRequest {

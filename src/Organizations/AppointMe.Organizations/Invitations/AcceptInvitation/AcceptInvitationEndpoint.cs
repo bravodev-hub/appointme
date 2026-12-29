@@ -7,13 +7,17 @@ internal sealed class AcceptInvitationEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
         builder
-            .MapPost("/invitations/{id:guid}/accept", AcceptInvitation)
+            .MapPost("/invitations/{id}/accept", AcceptInvitation)
             .WithName(nameof(AcceptInvitation))
             .WithoutCompany()
             .RequireAuthorization();
     }
 
-    private static async Task<NoContent> AcceptInvitation(Guid id, IMessageBus bus, CancellationToken cancellationToken)
+    private static async Task<NoContent> AcceptInvitation(
+        ResourceId<EmployeeInvitationId> id,
+        IMessageBus bus,
+        CancellationToken cancellationToken
+    )
     {
         await bus.InvokeAsync(new AcceptInvitationCommand { InvitationId = id }, cancellationToken);
         return TypedResults.NoContent();

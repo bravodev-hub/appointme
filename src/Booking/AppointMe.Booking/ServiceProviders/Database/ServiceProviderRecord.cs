@@ -16,7 +16,7 @@ internal static class ServiceProviderRecordExtensions
             var personName = new PersonName(record.FirstName, record.LastName);
             return new ServiceProviderDto
             {
-                Id = record.Id,
+                Id = new ServiceProviderId(record.Id),
                 FirstName = personName.FirstName,
                 LastName = personName.LastName,
                 FullName = personName.FullName,

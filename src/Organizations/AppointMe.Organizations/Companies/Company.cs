@@ -1,4 +1,3 @@
-using AppointMe.Organizations.Employees;
 using AppointMe.Shared.Domain;
 using AppointMe.Shared.Users;
 

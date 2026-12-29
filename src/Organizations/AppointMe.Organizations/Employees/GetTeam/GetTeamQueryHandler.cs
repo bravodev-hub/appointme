@@ -2,6 +2,7 @@ using AppointMe.Organizations.Companies;
 using AppointMe.Organizations.Companies.Database;
 using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees.Database;
+using AppointMe.Organizations.Invitations;
 using AppointMe.Shared.Pagination;
 using AppointMe.Shared.Utilities;
 
@@ -27,15 +28,17 @@ public sealed class GetTeamQueryHandler(TeamRepository repository, Organizations
 
         var company = await dbContext.Companies.LoadAsync(companyId, cancellationToken: cancellationToken);
         var enrichedMembers = members.Items.Select(member =>
-        {
-            var employeeId = new EmployeeId(member.Id);
-            return member with
+            member.Id switch
             {
-                IsCurrentUser = identity is UserIdentity user && user.Id.Value == member.UserId,
-                IsPrimaryOwner = company.IsPrimaryOwner(employeeId),
-                LockedRoles = [.. company.LockedRolesFor(employeeId)],
-            };
-        });
+                ResourceId<EmployeeId> employeeId => member with
+                {
+                    IsCurrentUser = identity is UserIdentity user && user.Id.Value == member.UserId,
+                    IsPrimaryOwner = company.IsPrimaryOwner(employeeId),
+                    LockedRoles = [.. company.LockedRolesFor(employeeId)],
+                },
+                ResourceId<EmployeeInvitationId> => member,
+            }
+        );
 
         return new GetTeamResponse { Members = enrichedMembers.ToPagedResult(query.Pagination, members.TotalCount) };
     }

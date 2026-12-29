@@ -1,3 +1,4 @@
+global using AppointMe.Organizations.Contracts.Employees;
 global using AppointMe.Shared.Authentication;
 global using AppointMe.Shared.Authorization.Principals;
 global using AppointMe.Shared.Authorization.Roles;
@@ -6,6 +7,7 @@ global using AppointMe.Shared.Domain.Common;
 global using AppointMe.Shared.Domain.Errors;
 global using static AppointMe.Shared.Domain.IId;
 global using AppointMe.Shared.Endpoints;
+global using AppointMe.Shared.Identifiers;
 global using Microsoft.AspNetCore.Builder;
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.AspNetCore.Routing;

@@ -4,11 +4,11 @@ internal sealed class GetAppointmentByIdEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/appointments/{id:guid}", GetAppointmentById).WithName(nameof(GetAppointmentById));
+        builder.MapGet("/appointments/{id}", GetAppointmentById).WithName(nameof(GetAppointmentById));
     }
 
     internal static async Task<AppointmentDto> GetAppointmentById(
-        Guid id,
+        ResourceId<AppointmentId> id,
         IMessageBus bus,
         CancellationToken cancellationToken
     )

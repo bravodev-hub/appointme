@@ -1,5 +1,4 @@
 using AppointMe.Organizations.Companies;
-using AppointMe.Organizations.Employees;
 using AppointMe.Shared.Users;
 
 namespace AppointMe.Organizations.Tests.Companies;

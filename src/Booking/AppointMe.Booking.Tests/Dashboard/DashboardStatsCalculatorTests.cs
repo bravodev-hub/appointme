@@ -19,7 +19,7 @@ public class DashboardStatsCalculatorTests
         string startUtc,
         int durationMinutes = 30,
         AppointmentStatus status = AppointmentStatus.Scheduled,
-        Guid? providerId = null,
+        ServiceProviderId? providerId = null,
         bool hasPrior = false
     )
     {
@@ -29,7 +29,7 @@ public class DashboardStatsCalculatorTests
             Start = start,
             End = start.AddMinutes(durationMinutes),
             Status = status,
-            ProviderId = providerId ?? NewId(),
+            ProviderId = providerId?.Value ?? NewId(),
             AttendeeId = NewId(),
             HasPriorAppointment = hasPrior,
         };
@@ -38,7 +38,7 @@ public class DashboardStatsCalculatorTests
     private static ServiceProviderDto NewProvider(string firstName = "Isla", string lastName = "Morgan") =>
         new()
         {
-            Id = NewId(),
+            Id = new ServiceProviderId(NewId()),
             FirstName = firstName,
             LastName = lastName,
             FullName = $"{firstName} {lastName}",

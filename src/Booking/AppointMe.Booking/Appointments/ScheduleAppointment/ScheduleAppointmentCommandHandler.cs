@@ -1,5 +1,4 @@
 using AppointMe.Booking.Database;
-using AppointMe.Booking.ServiceProviders;
 
 namespace AppointMe.Booking.Appointments.ScheduleAppointment;
 
@@ -14,9 +13,8 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
     {
         principal.Require(AppointmentPermissions.Schedule);
 
-        var providerId = new ServiceProviderId(command.ProviderId);
         var providerExists = await dbContext.ServiceProviders.AnyAsync(
-            provider => provider.Id == providerId,
+            provider => provider.Id == command.ProviderId,
             cancellationToken
         );
 
@@ -37,7 +35,7 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
 
         var appointment = Appointment.Schedule(
             companyId: companyId,
-            providerId: providerId,
+            providerId: command.ProviderId,
             attendeeId: command.AttendeeId,
             period: DateTimeOffsetPeriod.Create(command.Start, command.End, Appointment.MaxDuration),
             notes: LongString.CreateOrNull(command.Notes),
@@ -47,6 +45,6 @@ public sealed class ScheduleAppointmentCommandHandler(BookingDbContext dbContext
         dbContext.Appointments.Add(appointment);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new ScheduleAppointmentResponse { Id = appointment.Id.Value };
+        return new ScheduleAppointmentResponse { Id = appointment.Id };
     }
 }

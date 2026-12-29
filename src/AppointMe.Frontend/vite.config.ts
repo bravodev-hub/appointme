@@ -49,6 +49,11 @@ export default defineConfig(({ command, mode }) => {
                     files: ['src/components/ui/**/*.tsx'],
                     rules: { 'react/only-export-components': 'off' },
                 },
+                {
+                    // orval's generated client: every id is a string there, so a union of two ids looks like a duplicate.
+                    files: ['src/api/**'],
+                    rules: { 'typescript/no-duplicate-type-constituents': 'off' },
+                },
             ],
             jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
             options: {

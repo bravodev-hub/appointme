@@ -7,13 +7,11 @@ internal sealed class RescheduleAppointmentEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder
-            .MapPut("/appointments/{id:guid}/reschedule", RescheduleAppointment)
-            .WithName(nameof(RescheduleAppointment));
+        builder.MapPut("/appointments/{id}/reschedule", RescheduleAppointment).WithName(nameof(RescheduleAppointment));
     }
 
     private static async Task<NoContent> RescheduleAppointment(
-        Guid id,
+        ResourceId<AppointmentId> id,
         [FromBody] RescheduleAppointmentRequest request,
         IMessageBus bus,
         CancellationToken cancellationToken

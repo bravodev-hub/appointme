@@ -117,7 +117,7 @@ public static class DashboardStatsCalculator
     )
     {
         var scheduledByProvider = rows.Where(row => row.Status == AppointmentStatus.Scheduled)
-            .GroupBy(row => row.ProviderId)
+            .GroupBy(row => new ServiceProviderId(row.ProviderId))
             .ToDictionary(group => group.Key, group => group.ToList());
 
         return

@@ -1,7 +1,6 @@
 using AppointMe.Organizations.Companies;
 using AppointMe.Organizations.Companies.Onboarding;
 using AppointMe.Organizations.Contracts.Companies;
-using AppointMe.Organizations.Contracts.Employees;
 using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees;
 using AppointMe.Organizations.Employees.Database;

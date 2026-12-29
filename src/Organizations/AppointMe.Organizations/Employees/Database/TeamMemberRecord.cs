@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AppointMe.Organizations.Invitations;
 
 namespace AppointMe.Organizations.Employees.Database;
 
@@ -24,7 +25,10 @@ internal static class TeamMemberRecordExtensions
             var personName = record.FirstName is null ? null : new PersonName(record.FirstName, record.LastName);
             return new TeamMemberDto
             {
-                Id = record.Id,
+                Id =
+                    record.Type == TeamMemberType.Invitation
+                        ? new ResourceId<EmployeeInvitationId>(new EmployeeInvitationId(record.Id))
+                        : new ResourceId<EmployeeId>(new EmployeeId(record.Id)),
                 FirstName = personName?.FirstName,
                 LastName = personName?.LastName,
                 FullName = personName?.FullName,

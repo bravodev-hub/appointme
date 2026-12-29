@@ -1,14 +1,15 @@
 using AppointMe.Booking.Attendees;
+using AppointMe.Booking.ServiceProviders;
 
 namespace AppointMe.Booking.Appointments;
 
 public sealed record AppointmentDto
 {
-    public required Guid Id { get; init; }
+    public required ResourceId<AppointmentId> Id { get; init; }
     public required DateTimeOffset Start { get; init; }
     public required DateTimeOffset End { get; init; }
     public required AppointmentStatus Status { get; init; }
-    public required Guid ProviderId { get; init; }
+    public required ResourceId<ServiceProviderId> ProviderId { get; init; }
     public required string ProviderFirstName { get; init; }
     public string? ProviderLastName { get; init; }
     public required string ProviderName { get; init; }

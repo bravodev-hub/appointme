@@ -1,4 +1,3 @@
-using AppointMe.Organizations.Contracts.Employees;
 using AppointMe.Organizations.Database;
 using AppointMe.Organizations.Employees.Database;
 

@@ -17,11 +17,11 @@ public sealed class GetInvitationByIdQueryHandler(OrganizationsDbContext dbConte
 
         var invitation = await dbContext
             .Invitations.AsNoTracking()
-            .LoadAsync(new EmployeeInvitationId(query.InvitationId), companyId, cancellationToken);
+            .LoadAsync(query.InvitationId, companyId, cancellationToken);
 
         return new InvitationDto
         {
-            Id = invitation.Id.Value,
+            Id = invitation.Id,
             Email = invitation.Email.Value,
             Roles = invitation.Roles,
             Status = invitation.Status,
