@@ -65,7 +65,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The calendar can't be used to schedule or reschedule an appointment without the permission.
 - The button for a new appointment is fully visible on a phone, and on a tablet with the menu open. It was
   cut off at the right edge.
-- On a phone, the calendar shows the month. The month view didn't say which one it was.
+- The month view of the calendar says which month it is, such as "Jan 2027". It showed the first and the
+  last visible day, which belong to other months, and on a phone nothing. There, the other views show the
+  month too.
 - A manager finds the permissions page in the menu and can read it. Only an owner can change
   something there, and only an owner is offered to.
 - Removing several team members checks the permission to cancel invitations for the invitations

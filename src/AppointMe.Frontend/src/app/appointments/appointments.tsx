@@ -113,8 +113,7 @@ export const Appointments = () => {
         <div className='flex min-h-0 w-full flex-1 flex-col'>
             <CalendarToolbar
                 initialView={initialView}
-                range={dateRange && { start: dateRange.from, end: dateRange.to }}
-                month={calendarController.view?.currentStart}
+                currentView={calendarController.view}
                 onToday={() => calendarController.today()}
                 onPrev={() => calendarController.prev()}
                 onNext={() => calendarController.next()}
