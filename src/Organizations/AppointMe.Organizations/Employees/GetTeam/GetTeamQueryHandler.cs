@@ -32,7 +32,7 @@ public sealed class GetTeamQueryHandler(TeamRepository repository, Organizations
             {
                 ResourceId<EmployeeId> employeeId => member with
                 {
-                    IsCurrentUser = identity is UserIdentity user && user.Id.Value == member.UserId,
+                    IsCurrentUser = identity is UserIdentity user && user.Id == member.UserId?.Value,
                     IsPrimaryOwner = company.IsPrimaryOwner(employeeId),
                     LockedRoles = [.. company.LockedRolesFor(employeeId)],
                 },

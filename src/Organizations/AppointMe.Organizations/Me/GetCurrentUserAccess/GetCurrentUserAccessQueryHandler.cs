@@ -11,7 +11,7 @@ public sealed class GetCurrentUserAccessQueryHandler
 
         return new GetCurrentUserAccessResponse
         {
-            CompanyId = memberPrincipal.CompanyId.Value,
+            CompanyId = memberPrincipal.CompanyId,
             Roles = [.. memberPrincipal.Roles.Select(role => role.Name)],
             Permissions = [.. memberPrincipal.Permissions.Select(permission => permission.Code)],
         };

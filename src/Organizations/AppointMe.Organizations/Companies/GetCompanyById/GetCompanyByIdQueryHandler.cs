@@ -23,11 +23,11 @@ public sealed class GetCompanyByIdQueryHandler(OrganizationsDbContext dbContext)
             .IgnoreQueryFilters([EmployeeFilters.CompanyId])
             .Where(employee => employee.UserId == user.Id)
             .Join(dbContext.Companies, employee => employee.CompanyId, company => company.Id, (_, company) => company)
-            .LoadAsync(new CompanyId(query.CompanyId), cancellationToken);
+            .LoadAsync(query.CompanyId, cancellationToken);
 
         return new CompanyDto
         {
-            Id = company.Id.Value,
+            Id = company.Id,
             Name = company.Name.Value,
             TimeZone = company.TimeZone.Id,
         };

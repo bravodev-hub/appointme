@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AppointMe.Organizations.Invitations;
+using AppointMe.Shared.Users;
 
 namespace AppointMe.Organizations.Employees.Database;
 
@@ -37,7 +38,7 @@ internal static class TeamMemberRecordExtensions
                 Type = record.Type,
                 RegistrationDate = record.RegistrationDate,
                 Roles = JsonSerializer.Deserialize<string[]>(record.Roles)?.Select(Role.Create).ToArray() ?? [],
-                UserId = record.UserId,
+                UserId = record.UserId is { } userId ? new UserId(userId) : null,
             };
         }
     }

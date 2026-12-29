@@ -1,3 +1,5 @@
+using AppointMe.Shared.Users;
+
 namespace AppointMe.Organizations.Employees;
 
 public sealed record TeamMemberDto
@@ -11,7 +13,7 @@ public sealed record TeamMemberDto
     public required IReadOnlyList<Role> Roles { get; init; }
     public required TeamMemberType Type { get; init; }
     public required DateTimeOffset RegistrationDate { get; init; }
-    public Guid? UserId { get; init; }
+    public ResourceId<UserId>? UserId { get; init; }
     public bool IsCurrentUser { get; init; }
     public bool IsPrimaryOwner { get; init; }
     public IReadOnlyList<Role> LockedRoles { get; init; } = [];

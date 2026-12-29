@@ -27,7 +27,7 @@ public sealed class GetPendingInvitationsQueryHandler(OrganizationsDbContext dbC
                     new PendingInvitationDto
                     {
                         Id = invitation.Id,
-                        CompanyId = invitation.CompanyId.Value,
+                        CompanyId = invitation.CompanyId,
                         CompanyName = company.Name.Value,
                         Roles = invitation.Roles,
                         ExpiresAt = invitation.ExpiresAt,

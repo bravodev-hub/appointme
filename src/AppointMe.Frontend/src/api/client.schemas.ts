@@ -88,14 +88,20 @@ export interface AppointmentDto {
     scheduledAt: string;
 }
 
+/**
+ * An id in the TypeID format (https://github.com/jetify-com/typeid): the prefix of its type and the encoded GUID.
+ * @pattern ^com_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type CompanyId = string;
+
 export interface CompanyDto {
-    id: string;
+    id: CompanyId;
     name: string;
     timeZone: string;
 }
 
 export interface CompanyMembershipDto {
-    companyId: string;
+    companyId: CompanyId;
     companyName: string;
     timeZone: string;
 }
@@ -145,15 +151,19 @@ export interface GetAppointmentsResponse {
 }
 
 export interface GetCurrentUserAccessResponse {
-    companyId: string;
+    companyId: CompanyId;
     roles: string[];
     permissions: string[];
 }
 
+/**
+ * @pattern ^usr_[0-7][0-9a-hjkmnp-tv-z]{25}$
+ */
+export type UserId = string;
+
 export interface GetCurrentUserResponse {
     isAuthenticated: boolean;
-    /** @nullable */
-    userId?: string | null;
+    userId?: null | UserId;
     /** @nullable */
     name?: string | null;
     /** @nullable */
@@ -250,7 +260,7 @@ export const Role = {
 
 export interface PendingInvitationDto {
     id: EmployeeInvitationId;
-    companyId: string;
+    companyId: CompanyId;
     companyName: string;
     roles: Role[];
     expiresAt: string;
@@ -325,8 +335,7 @@ export interface TeamMemberDto {
     roles: Role[];
     type: TeamMemberType;
     registrationDate: string;
-    /** @nullable */
-    userId?: string | null;
+    userId?: null | UserId;
     isCurrentUser?: boolean;
     isPrimaryOwner?: boolean;
     lockedRoles?: Role[];
@@ -381,7 +390,7 @@ export interface OnboardingRequest {
 }
 
 export interface OnboardingResponse {
-    id: string;
+    id: CompanyId;
 }
 
 export type Permission = (typeof Permission)[keyof typeof Permission];

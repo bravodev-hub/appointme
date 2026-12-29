@@ -29,7 +29,7 @@ public sealed class GetCurrentUserQueryHandler(
             .OrderBy(company => company.Name)
             .Select(company => new CompanyMembershipDto
             {
-                CompanyId = company.Id.Value,
+                CompanyId = company.Id,
                 CompanyName = company.Name.Value,
                 TimeZone = company.TimeZone.Id,
             })
@@ -43,7 +43,7 @@ public sealed class GetCurrentUserQueryHandler(
         return new GetCurrentUserResponse
         {
             IsAuthenticated = true,
-            UserId = user.Id.Value,
+            UserId = user.Id,
             Name = user.Name.FullName,
             Initials = user.Name.Initials,
             Email = user.Email.Value,
