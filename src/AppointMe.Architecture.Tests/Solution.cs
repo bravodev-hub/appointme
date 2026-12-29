@@ -1,5 +1,6 @@
 using System.Reflection;
 using AppointMe.Api;
+using AppointMe.Shared.Identifiers;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Domain.Dependencies;
 using ArchUnitNET.Loader;
@@ -76,6 +77,9 @@ internal static class Solution
                 .Where(dependency => All.Any(assembly => assembly.ShortName == dependency.Assembly));
 
         public bool HasNamespaceSegment(params string[] segments) => type.Namespace!.Split('.').Any(segments.Contains);
+
+        /// <summary>An id with its prefix, as the API has it.</summary>
+        public bool IsResourceId => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ResourceId<>);
 
         public bool HasNameEnding(string suffix) => type.Name.EndsWith(suffix, StringComparison.Ordinal);
 

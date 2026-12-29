@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Ids in the API have a prefix that says what they identify**, such as
+  `cus_01h455vb4pex5vsknk084sn02q` for a customer. The generated client covers it; another caller of
+  the API has to change, because a GUID is refused:
+
+  | Prefix | Identifies                       |
+  | ------ | -------------------------------- |
+  | `com`  | a company                        |
+  | `usr`  | a user                           |
+  | `emp`  | an employee, a service provider  |
+  | `inv`  | an invitation                    |
+  | `cus`  | a customer, an attendee          |
+  | `apt`  | an appointment                   |
+
+  - The `X-Company-Id` header takes the id with its prefix too. With a GUID, the request counts as one
+    without a company.
+  - The format is [TypeID](https://github.com/jetify-com/typeid), so a caller that has stored GUIDs can
+    convert them with one of its libraries.
+  - Links to a customer from before the update no longer work, and a user with several companies
+    starts in the first one once.
+  - The database, the queue and the logs keep the GUIDs, so there is nothing to migrate.
+
 ### Fixed
 
 - An address whose invitation has expired can be invited again. It was refused, because the

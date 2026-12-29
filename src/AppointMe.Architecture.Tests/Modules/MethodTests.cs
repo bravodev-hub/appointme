@@ -71,13 +71,15 @@ public class MethodTests
             .Where(method =>
                 method
                     .GetParameters()
-                    .Any(parameter => IsOurs(parameter.ParameterType) && parameter.ParameterType.HasNameEnding("Id"))
+                    .Select(parameter => Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType)
+                    .Any(type => type.IsResourceId || (IsOurs(type) && type.HasNameEnding("Id")))
             )
             .Select(Describe);
 
         Rule.HasNoViolations(
             violations,
-            "The log would say `CompanyId { Value = … }`. A log method takes the `Guid` of an id, `companyId.Value`:"
+            "The log would say `CompanyId { Value = … }`, or have a prefixed id, which can't be used in a SQL query. A log method "
+                + "takes the `Guid` of an id, `companyId.Value`:"
         );
     }
 }

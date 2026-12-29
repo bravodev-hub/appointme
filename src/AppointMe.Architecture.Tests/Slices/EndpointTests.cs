@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using AppointMe.Shared.Domain;
 using AppointMe.Shared.Domain.Common;
 using AppointMe.Shared.Domain.Errors;
 using AppointMe.Shared.Endpoints;
@@ -55,6 +56,12 @@ public class EndpointTests
         answer == typeof(void) || answer == typeof(Task) || answer == typeof(ValueTask) || answer == typeof(Ok);
 
     private static bool IsList(Type answer) => answer != typeof(string) && answer.IsAssignableTo(typeof(IEnumerable));
+
+    private static bool IsIdWithoutPrefix(ParameterInfo parameter)
+    {
+        var type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
+        return type == typeof(Guid) || type.IsAssignableTo(typeof(IId));
+    }
 
     private static string Describe(MethodInfo method) => $"{method.DeclaringType!.FullName}.{method.Name}";
 
@@ -178,6 +185,17 @@ public class EndpointTests
             violations,
             "Nothing can be added next to a bare list without breaking its callers. Return a response with the list in a "
                 + "property:"
+        );
+    }
+
+    [Fact]
+    public void should_take_ids_with_their_prefix()
+    {
+        var violations = Operations.Where(method => method.GetParameters().Any(IsIdWithoutPrefix)).Select(Describe);
+
+        Rule.HasNoViolations(
+            violations,
+            "Callers write an id with its prefix, so an endpoint takes a `ResourceId<CustomerId>`:"
         );
     }
 

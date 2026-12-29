@@ -66,7 +66,7 @@ dotnet test src/AppointMe.Architecture.Tests   # Architecture rules only
 
 `src/AppointMe.Architecture.Tests` turns the conventions in this file into failing tests: module
 boundaries, endpoint and handler shape, where Dapper may be used and that its repositories take the
-company, the company filter of entities, missing migrations, value-object construction, event naming,
+company, the company filter of entities, missing migrations, value-object construction, ids and their prefixes, event naming,
 permission declarations, the permission check of handlers and the rate-limit choice of anonymous endpoints. A failure lists every offending type and says what the rule wants.
 Fix the code; do not add an exception to the test. Modules are found by convention (an assembly
 with a matching `.Contracts` assembly), so a new module is covered without editing a rule.
@@ -273,7 +273,7 @@ Next to it, the module declares `[assembly: WolverineModule]`. Without it, Wolve
 
 `infra/README.md` (Messaging section) documents what to provision when switching production to Service Bus.
 
-**Which company**: A request says which company it is for, or that it needs none. If it says neither, its command or query is refused with a 403 before the handler runs, whatever the handler takes. The `X-Company-Id` header names the company. An endpoint that needs none declares `.WithoutCompany()`, and the header is then ignored. What a handler sends, events included, is for the same company, unless the sender names another one. The company is read from the message that a handler runs for: a behavior passes it on as a parameter, and the query filters of a `DbContext` take it from `IMessageContext`. Outside a handler there is no company, so an endpoint that queries a `DbContext` itself is refused; it sends a query instead.
+**Which company**: A request says which company it is for, or that it needs none. If it says neither, its command or query is refused with a 403 before the handler runs, whatever the handler takes. The `X-Company-Id` header names the company (`com_…`). An endpoint that needs none declares `.WithoutCompany()`, and the header is then ignored. What a handler sends, events included, is for the same company, unless the sender names another one. The company is read from the message that a handler runs for: a behavior passes it on as a parameter, and the query filters of a `DbContext` take it from `IMessageContext`. Outside a handler there is no company, so an endpoint that queries a `DbContext` itself is refused; it sends a query instead.
 
 **Who may act for the company**: When there is a company, every handler checks that the caller is a member of it, or is the system. The check doesn't depend on what the handler takes. What a member may do is still up to the handler: `principal.Require(permission)`. An architecture test fails a handler behind an endpoint that needs a company when it doesn't check.
 
@@ -287,7 +287,14 @@ Next to it, the module declares `[assembly: WolverineModule]`. Without it, Wolve
 
 **Authentication**: Hybrid auth scheme (JWT Bearer for API calls, Cookies for browser flows) with Keycloak.
 
-**Strongly-Typed IDs**: Each module defines its own ID types wrapping `Guid` (e.g. `CustomerId`, `EmployeeId`, `AttendeeId`, `ServiceProviderId`). Cross-module projections use module-local ID types, not source module IDs.
+**Strongly-Typed IDs**: An id is a `readonly record struct` that wraps a `Guid` and implements `IId`, which gives it a prefix (`CustomerId` has `cus`). Each module defines its own types. A projection of another module's record has one too, with the prefix of the original: `AttendeeId.Prefix => CustomerId.Prefix`. An id that another module needs for this lives in the `Contracts` project of its own module.
+
+**Ids in the API**: Callers see an id with its prefix, `cus_01h455vb4pex5vsknk084sn02q`, in the [TypeID](https://github.com/jetify-com/typeid) format. In the address or the body of a request, an id with another prefix, or a GUID, is a 400.
+
+- A request, response or DTO has a `ResourceId<CustomerId>`, and so does the route parameter of an endpoint. `ResourceId` reads and writes the text, and converts to and from a `CustomerId` implicitly.
+- A command or query has the `CustomerId` itself.
+- Events, the other types in `Contracts`, the queue, the database and the logs have the `Guid`.
+- A property that can have ids of several kinds is a union, such as `TeamMemberId`.
 
 **Value Objects**: Value objects like `PersonName`, `DateOfBirth`, `Email`, `LongString` live in `AppointMe.Shared/Domain/Common`. They expose two kinds of constructors:
 
@@ -329,7 +336,7 @@ The same rule applies inside event handlers that build projections from cross-mo
 
 **One type per file**: A file holds one type and has its name. Its extensions and its factory, private helpers, and the cases of a union stay in the same file.
 
-**Log messages**: A `[LoggerMessage]` method takes the `Guid` of an id (`companyId.Value`). The id itself is logged as `CompanyId { Value = … }`.
+**Log messages**: A `[LoggerMessage]` method takes the `Guid` of an id (`companyId.Value`). The id itself is logged as `CompanyId { Value = … }`, and an id with its prefix can't be used in a SQL query.
 
 ### Naming Conventions
 

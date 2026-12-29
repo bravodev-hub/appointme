@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using AppointMe.Shared.Domain;
 
 namespace AppointMe.Architecture.Tests.Slices;
 
@@ -34,9 +35,17 @@ public class DataTypeTests
     private static bool IsReadOnlyCollection(Type type) =>
         type.IsGenericType && ReadOnlyCollections.Contains(type.GetGenericTypeDefinition());
 
-    /// <summary>The type of a value, or of the items of a list, a page or a dictionary.</summary>
+    /// <summary>The type of a value, of the items of a list, a page or a dictionary, or of the cases of a union.</summary>
     private static IEnumerable<Type> TypesIn(Type type) =>
-        type.IsGenericType ? type.GetGenericArguments().SelectMany(TypesIn) : [type];
+        type switch
+        {
+            { IsResourceId: true } => [type],
+            { IsGenericType: true } => type.GetGenericArguments().SelectMany(TypesIn),
+            _ when type.IsAssignableTo(typeof(IUnion)) => type.GetConstructors()
+                .SelectMany(unionCase => unionCase.GetParameters())
+                .SelectMany(parameter => TypesIn(parameter.ParameterType)),
+            _ => [type],
+        };
 
     [Fact]
     public void should_find_data_types_of_every_kind()
@@ -100,6 +109,37 @@ public class DataTypeTests
             .Select(property => $"{property.DeclaringType!.FullName}.{property.Name}");
 
         Rule.HasNoViolations(violations, "An id in a command or query is named in full, `EmployeeId` and not `Id`:");
+    }
+
+    [Fact]
+    public void should_say_what_an_id_identifies()
+    {
+        var violations = Properties
+            .Where(property => !property.DeclaringType!.HasNameEnding("Record"))
+            .Where(property => !property.DeclaringType!.Assembly.IsContracts)
+            .Where(property => TypesIn(property.PropertyType).Contains(typeof(Guid)))
+            .Select(property => $"{property.DeclaringType!.FullName}.{property.Name}");
+
+        Rule.HasNoViolations(
+            violations,
+            "A `Guid` can be the id of anything. A request, response or DTO has a `ResourceId<CustomerId>`, and a command or "
+                + "query a `CustomerId`:"
+        );
+    }
+
+    [Fact]
+    public void should_have_ids_with_their_prefix_in_the_api()
+    {
+        var violations = Properties
+            .Where(property => !Messages.Append("Record").Any(property.DeclaringType!.HasNameEnding))
+            .Where(property => TypesIn(property.PropertyType).Any(type => type.IsAssignableTo(typeof(IId))))
+            .Select(property => $"{property.DeclaringType!.FullName}.{property.Name}");
+
+        Rule.HasNoViolations(
+            violations,
+            "Callers would see `{ \"value\": … }` instead of the id with its prefix. A request, response or DTO has a "
+                + "`ResourceId<CustomerId>`:"
+        );
     }
 
     [Fact]
