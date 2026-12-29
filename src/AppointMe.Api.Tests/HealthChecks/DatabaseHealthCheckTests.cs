@@ -1,4 +1,4 @@
-using System.Data;
+using System.Data.Common;
 using AppointMe.Api.HealthChecks;
 using AppointMe.Shared.Database;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -40,7 +40,7 @@ public class DatabaseHealthCheckTests
 
     private sealed class FailingConnectionFactory(Exception exception) : IDbConnectionFactory
     {
-        public Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken) =>
-            Task.FromException<IDbConnection>(exception);
+        public Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken) =>
+            Task.FromException<DbConnection>(exception);
     }
 }

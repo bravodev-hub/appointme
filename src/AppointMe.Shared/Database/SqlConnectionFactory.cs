@@ -1,11 +1,11 @@
-using System.Data;
+using System.Data.Common;
 using Microsoft.Data.SqlClient;
 
 namespace AppointMe.Shared.Database;
 
 public sealed class SqlConnectionFactory(string connectionString) : IDbConnectionFactory
 {
-    public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken)
+    public async Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken)
     {
         var sqlConnection = new SqlConnection(connectionString);
         try

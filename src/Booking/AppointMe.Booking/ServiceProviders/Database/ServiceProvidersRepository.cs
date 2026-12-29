@@ -22,7 +22,7 @@ public sealed class ServiceProvidersRepository(IDbConnectionFactory connectionFa
         CancellationToken cancellationToken
     )
     {
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var records = await connection.QueryAsync<ServiceProviderRecord>(
             new CommandDefinition(Sql, new { CompanyId = companyId.Value }, cancellationToken: cancellationToken)
         );

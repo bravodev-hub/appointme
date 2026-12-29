@@ -64,7 +64,7 @@ public sealed class TeamRepository(IDbConnectionFactory connectionFactory)
 
         var template = builder.AddTemplate(TeamSqlTemplate, parameters);
 
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var (records, totalCount) = await connection.QueryWithPaginationAsync<TeamMemberRecord>(
             template.RawSql,
             template.Parameters,

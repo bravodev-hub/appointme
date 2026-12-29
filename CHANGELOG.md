@@ -76,6 +76,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The dates and numbers of the dashboard are in the language of the app, not of the browser.
 - A customer's name that is too long is refused with a readable message.
 - Searching the customers clears the selected rows, as it does on the team page.
+- With the transport `AzureServiceBus` and no connection string, the app says at startup that
+  `AppointMeMessaging` is missing. An empty default hid that.
+- The health check of the database answers within seconds when the server hangs. It took more than half a
+  minute, and blocked a thread.
+- The architecture tests pass after the Booking module has been removed.
 - A release is deployed to devtest only after the image has been built and the Bicep compiled in
   CI, not only after the tests.
 

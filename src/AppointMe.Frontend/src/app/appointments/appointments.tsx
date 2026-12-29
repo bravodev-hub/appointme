@@ -112,7 +112,6 @@ export const Appointments = () => {
     return (
         <div className='flex min-h-0 w-full flex-1 flex-col'>
             <CalendarToolbar
-                initialView={initialView}
                 currentView={calendarController.view}
                 onToday={() => calendarController.today()}
                 onPrev={() => calendarController.prev()}

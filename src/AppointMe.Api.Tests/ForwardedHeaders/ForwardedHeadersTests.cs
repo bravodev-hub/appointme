@@ -40,7 +40,7 @@ public class ForwardedHeadersTests
 
     private static async Task<HttpContext> Forward(params (string Name, string Value)[] headers)
     {
-        using var services = new ServiceCollection()
+        await using var services = new ServiceCollection()
             .AddSingleton(Options.Create(new FrontendOptions { BaseUrl = new Uri("https://app.example.test") }))
             .AddAppointMeForwardedHeaders()
             .BuildServiceProvider();

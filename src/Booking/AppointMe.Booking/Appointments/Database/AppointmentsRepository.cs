@@ -38,7 +38,7 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
 
         var template = builder.AddTemplate(AppointmentsSqlTemplate);
 
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var commandDefinition = new CommandDefinition(
             template.RawSql,
             template.Parameters,
@@ -73,7 +73,7 @@ public sealed class AppointmentsRepository(IDbConnectionFactory connectionFactor
 
         var template = builder.AddTemplate(AppointmentsSqlTemplate);
 
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var commandDefinition = new CommandDefinition(
             template.RawSql,
             template.Parameters,

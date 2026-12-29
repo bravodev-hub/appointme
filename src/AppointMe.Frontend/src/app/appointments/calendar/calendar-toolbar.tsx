@@ -1,4 +1,5 @@
 import type { ViewKey } from './calendar-config';
+import { VIEW_MAP } from './calendar-config';
 import { CurrentPeriod } from './current-period';
 import { Can } from '@/components/auth';
 import { Button } from '@/components/ui/button';
@@ -7,7 +8,6 @@ import type { ViewApi } from '@fullcalendar/react';
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react';
 
 interface CalendarToolbarProps {
-    initialView: ViewKey;
     currentView: ViewApi | undefined;
     onToday: () => void;
     onPrev: () => void;
@@ -17,7 +17,6 @@ interface CalendarToolbarProps {
 }
 
 export const CalendarToolbar = ({
-    initialView,
     currentView,
     onToday,
     onPrev,
@@ -47,10 +46,15 @@ export const CalendarToolbar = ({
             {currentView && <CurrentPeriod view={currentView} />}
         </div>
         <div className='flex items-center gap-3'>
-            <Tabs defaultValue={initialView}>
+            <Tabs value={currentView?.type ?? null}>
                 <TabsList>
                     {(['day', 'week', 'month'] as const).map(view => (
-                        <TabsTrigger key={view} value={view} className='capitalize' onClick={() => onViewChange(view)}>
+                        <TabsTrigger
+                            key={view}
+                            value={VIEW_MAP[view]}
+                            className='capitalize'
+                            onClick={() => onViewChange(view)}
+                        >
                             {view}
                         </TabsTrigger>
                     ))}

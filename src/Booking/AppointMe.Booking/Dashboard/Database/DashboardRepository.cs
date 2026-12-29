@@ -44,7 +44,7 @@ public sealed class DashboardRepository(IDbConnectionFactory connectionFactory)
         CancellationToken cancellationToken
     )
     {
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var commandDefinition = new CommandDefinition(
             AppointmentsSql,
             new

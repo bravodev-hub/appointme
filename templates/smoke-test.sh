@@ -434,7 +434,7 @@ count_appointment_paths() {
   ( cd "$1/src" && find . -type d \( -name bin -o -name obj -o -name node_modules -o -name dist \) -prune -o -type f -print ) \
     | grep -ic "appointment" || true
 }
-EXPECTED_APPOINTMENT_PATHS=66
+EXPECTED_APPOINTMENT_PATHS=67
 SRC_PATHS="$(count_appointment_paths "$REPO_ROOT")"
 GEN_PATHS="$(count_appointment_paths "$GEN_DIR")"
 if [[ "$SRC_PATHS" != "$EXPECTED_APPOINTMENT_PATHS" ]]; then

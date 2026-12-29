@@ -1,8 +1,8 @@
-using System.Data;
+using System.Data.Common;
 
 namespace AppointMe.Shared.Database;
 
 public interface IDbConnectionFactory
 {
-    Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken);
+    Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken);
 }

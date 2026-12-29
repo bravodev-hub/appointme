@@ -36,7 +36,7 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
 
         var template = builder.AddTemplate(CustomersSqlTemplate);
 
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var record = await connection.QuerySingleOrDefaultAsync<CustomerRecord>(
             new CommandDefinition(template.RawSql, template.Parameters, cancellationToken: cancellationToken)
         );
@@ -68,7 +68,7 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
 
         var template = builder.AddTemplate(CustomersSqlTemplate);
 
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var (records, totalCount) = await connection.QueryWithPaginationAsync<CustomerRecord>(
             template.RawSql,
             template.Parameters,
@@ -83,7 +83,7 @@ public sealed class CustomersRepository(IDbConnectionFactory connectionFactory)
         CancellationToken cancellationToken
     )
     {
-        using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var commandDefinition = new CommandDefinition(
             """
             SELECT
