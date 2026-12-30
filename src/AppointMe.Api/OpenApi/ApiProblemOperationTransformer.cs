@@ -18,6 +18,8 @@ public sealed class ApiProblemOperationTransformer : IOpenApiOperationTransforme
         var schema = await context.GetOrCreateSchemaAsync(typeof(ApiProblem), null, cancellationToken);
         // GetOrCreateSchemaAsync writes the type of a property in place instead of as a reference.
         schema.Properties!["code"] = new OpenApiSchemaReference(nameof(ErrorCode), context.Document);
+        // ASP.NET Core adds the id of the trace to every problem that it writes.
+        schema.Properties["traceId"] = new OpenApiSchema { Type = JsonSchemaType.String };
         context.Document!.AddComponent(nameof(ApiProblem), schema);
 
         operation.Responses ??= [];

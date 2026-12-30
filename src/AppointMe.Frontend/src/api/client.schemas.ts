@@ -39,6 +39,12 @@ export interface ApiProblem {
     /** @nullable */
     instance?: string | null;
     code?: ErrorCode;
+    /**
+     * The cause of an unexpected error, with its stack trace. It is only there in Development.
+     * @nullable
+     */
+    exception?: string | null;
+    traceId?: string;
 }
 
 /**

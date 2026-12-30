@@ -36,7 +36,8 @@ public static class BookingModule
                                 builder.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.DefaultSchema);
                             }
                         );
-                    }
+                    },
+                    optionsLifetime: ServiceLifetime.Singleton
                 )
                 .AddDatabaseMigration<BookingDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)

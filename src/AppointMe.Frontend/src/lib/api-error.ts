@@ -18,3 +18,12 @@ export const isUnauthorized = (error: unknown): boolean => isAxiosError(error) &
 export const isForbidden = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 403;
 
 export const isNotFound = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 404;
+
+/** Something is broken, as opposed to a request that the API refused. */
+export const isServerError = (error: unknown): boolean => {
+    if (!isAxiosError(error)) {
+        return true;
+    }
+    const status = error.response?.status;
+    return status === undefined || status >= 500;
+};

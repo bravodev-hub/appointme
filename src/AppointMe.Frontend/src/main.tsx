@@ -1,6 +1,8 @@
 import './index.css';
 import './lib/configure-zod';
 import { App } from '@/app';
+import { isNotFound } from '@/lib/api-error';
+import { errorLog } from '@/lib/error-log';
 import { createRoot } from 'react-dom/client';
 
 const reportError = (
@@ -11,6 +13,9 @@ const reportError = (
     },
 ) => {
     console.error(`[React ${context.kind} error]`, error, context);
+    if (import.meta.env.DEV && !isNotFound(error)) {
+        errorLog.add(error);
+    }
 };
 
 const container = document.getElementById('root');

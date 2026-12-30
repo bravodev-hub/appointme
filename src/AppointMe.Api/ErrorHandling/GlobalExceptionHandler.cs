@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 
 namespace AppointMe.Api.ErrorHandling;
 
@@ -22,18 +21,14 @@ internal sealed partial class GlobalExceptionHandler(
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
+            ProblemDetails = new ApiProblem
             {
                 Title = "Internal Server Error",
                 Detail = "Unexpected error occurred.",
                 Status = StatusCodes.Status500InternalServerError,
+                Exception = environment.IsDevelopment() ? exception.ToString() : null,
             },
         };
-
-        if (environment.IsDevelopment())
-        {
-            context.ProblemDetails.Extensions["exception"] = exception.ToString();
-        }
 
         return await problemDetailsService.TryWriteAsync(context);
     }

@@ -36,7 +36,8 @@ public static class IdentityModule
                                 );
                             }
                         );
-                    }
+                    },
+                    optionsLifetime: ServiceLifetime.Singleton
                 )
                 .AddDatabaseMigration<IdentityDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)

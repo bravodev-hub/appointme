@@ -14,9 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `aspire resource appointme-api convert-id --id cus_…`.
 - **`/health` also checks Wolverine** and, with Azure Service Bus, the connection to it. A lost
   connection is reported as `Degraded`, which still answers 200, so the app keeps getting requests.
+- **An error dock in Development**, at the bottom of every page, collects the unexpected errors of the
+  API and the frontend. It shows the failed request, the exception and the lines of your own code in
+  it. A click on a file name opens the file in the editor.
 
 ### Changed
 
+- **The frontend is sent compressed**, so the first visit downloads about 0.6 MB of code instead of
+  2.1 MB.
 - **Ids in the API have a prefix that says what they identify**, such as
   `cus_01h455vb4pex5vsknk084sn02q` for a customer. The generated client covers it; another caller of
   the API has to change, because a GUID is refused:

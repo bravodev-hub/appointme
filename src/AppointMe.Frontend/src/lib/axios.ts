@@ -1,6 +1,8 @@
+import { isServerError } from './api-error';
 import { currentCompanyStore } from './current-company-store';
+import { errorLog } from './error-log';
 import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
-import axios from 'axios';
+import axios, { isCancel } from 'axios';
 
 /** The error type of the generated hooks: orval looks for this name. */
 export type ErrorType<TProblem> = AxiosError<TProblem>;
@@ -15,6 +17,9 @@ export const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
     response => response,
     error => {
+        if (import.meta.env.DEV && isServerError(error) && !isCancel(error)) {
+            errorLog.add(error);
+        }
         if (error?.response?.status === 401) {
             const { pathname, search } = globalThis.location;
             if (!pathname.startsWith('/auth/login')) {

@@ -279,18 +279,14 @@ if [[ ! -d "$GEN_DIR/src" ]]; then
   fail "$GEN_DIR/src does not exist -- generation must have failed; skipping rename-correctness checks"
 else
 
-# Domain vocabulary must survive byte-for-byte. Pinned to the literal baseline
-# (not just "source count == generated count") so a broken grep that silently
-# counts 0 on both sides can't pass vacuously; source is also asserted against
-# the same literal so a legitimate future change to the domain code surfaces
-# here as a deliberate "update this baseline" edit rather than silent drift.
-EXPECTED_APPOINTMENT=876
+# Domain vocabulary must survive byte-for-byte: the generated output has the word
+# as often as the source. A broken grep would count 0 on both sides, so 0 fails.
 SRC_APPOINTMENT="$(grep -rIoh "Appointment" "$REPO_ROOT/src" --exclude-dir=node_modules --exclude-dir=obj --exclude-dir=bin --exclude-dir=dist | wc -l | tr -d ' ')"
 GEN_APPOINTMENT="$(grep -rIoh "Appointment" "$GEN_DIR/src" --exclude-dir=node_modules --exclude-dir=obj --exclude-dir=bin --exclude-dir=dist | wc -l | tr -d ' ')"
-if [[ "$SRC_APPOINTMENT" != "$EXPECTED_APPOINTMENT" ]]; then
-  fail "source Appointment count is $SRC_APPOINTMENT, expected $EXPECTED_APPOINTMENT -- update EXPECTED_APPOINTMENT if the source legitimately changed"
-elif [[ "$GEN_APPOINTMENT" != "$EXPECTED_APPOINTMENT" ]]; then
-  fail "generated Appointment count is $GEN_APPOINTMENT, expected $EXPECTED_APPOINTMENT -- the rename corrupted the domain vocabulary"
+if [[ "$SRC_APPOINTMENT" == 0 ]]; then
+  fail "no Appointment found in the source -- the count itself is broken"
+elif [[ "$GEN_APPOINTMENT" != "$SRC_APPOINTMENT" ]]; then
+  fail "generated Appointment count is $GEN_APPOINTMENT, the source has $SRC_APPOINTMENT -- the rename corrupted the domain vocabulary"
 else
   pass "Appointment survived intact ($GEN_APPOINTMENT occurrences)"
 fi
@@ -415,14 +411,13 @@ assert_present_file "src/$NAME.Frontend/src/api/client.schemas.ts"
 # module paths under src/Booking and the lowercase "appointment" frontend
 # route paths under src/AppointMe.Frontend) since an unguarded rename by
 # EITHER token family could corrupt this vocabulary, and this is the
-# regression check for both at once. Scoped to src/ (where all 65 of them
+# regression check for both at once. Scoped to src/ (where all of them
 # live) and pruned of bin/obj/node_modules/dist identically on both sides:
 # this check now runs before either the generated solution or its frontend
 # has been built, so neither side should have any of those directories yet --
 # the prune is belt-and-suspenders rather than load-bearing here, kept anyway
 # so this check's correctness never depends on where it sits in the script.
-# Pinned against a literal baseline rather than "source == generated" alone,
-# so a broken `grep`/`find` returning 0 on both sides can't pass vacuously.
+# A broken `grep`/`find` would return 0 on both sides, so 0 fails.
 # Counts relative to "$1/src" (via a subshell `cd`, not an absolute `find "$1/src"`):
 # every line `find` prints otherwise carries the `$1` prefix verbatim, and both
 # callers below pass a prefix that itself contains "appointment"-adjacent text
@@ -434,13 +429,12 @@ count_appointment_paths() {
   ( cd "$1/src" && find . -type d \( -name bin -o -name obj -o -name node_modules -o -name dist \) -prune -o -type f -print ) \
     | grep -ic "appointment" || true
 }
-EXPECTED_APPOINTMENT_PATHS=67
 SRC_PATHS="$(count_appointment_paths "$REPO_ROOT")"
 GEN_PATHS="$(count_appointment_paths "$GEN_DIR")"
-if [[ "$SRC_PATHS" != "$EXPECTED_APPOINTMENT_PATHS" ]]; then
-  fail "source appointment-named path count is $SRC_PATHS, expected $EXPECTED_APPOINTMENT_PATHS -- update EXPECTED_APPOINTMENT_PATHS if the source legitimately changed"
-elif [[ "$GEN_PATHS" != "$EXPECTED_APPOINTMENT_PATHS" ]]; then
-  fail "appointment-named path count changed: generated $GEN_PATHS, expected $EXPECTED_APPOINTMENT_PATHS -- the rename corrupted a domain path"
+if [[ "$SRC_PATHS" == 0 ]]; then
+  fail "no appointment-named path found in the source -- the count itself is broken"
+elif [[ "$GEN_PATHS" != "$SRC_PATHS" ]]; then
+  fail "generated output has $GEN_PATHS appointment-named paths, the source has $SRC_PATHS -- the rename corrupted a domain path"
 else
   pass "appointment-named paths preserved ($GEN_PATHS)"
 fi

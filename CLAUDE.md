@@ -156,15 +156,10 @@ and structurally compares `git ls-files` against the packed nupkg in both
 directions. CI runs it on every PR (`.github/workflows/template.yml`) and
 publishes on a `v*` tag.
 
-Two literal baselines inside that script move with the app, not with the
-template — an otherwise unrelated PR can legitimately push either of them out of
-date: the `appointment` occurrence count (`EXPECTED_APPOINTMENT`) and the
-`appointment`-named path count (`EXPECTED_APPOINTMENT_PATHS`). Touching booking
-code or adding a file under that domain word will fail the smoke test against one
-of them; the failure message names which constant to bump. That is the fix — it
-is not evidence the rename broke. Tests have no baseline: the script requires
-every test project in the generated solution to report a result, with at least
-one test each and none failed or skipped.
+The script has no numbers to keep up to date. It checks that the generated project
+has the word `appointment` and the paths named after it as often as the source, and
+that every test project in the generated solution reports a result, with at least one
+test each and none failed or skipped.
 
 **Never replace a bare occurrence of the lowercase brand token.** It is chosen to
 be a strict prefix of the domain word `appointment` — the aggregate, the
@@ -330,7 +325,7 @@ The same rule applies inside event handlers that build projections from cross-mo
 
 **Permission Auto-Discovery**: Permissions are auto-discovered by assembly scanning. Define permissions as `public static readonly Permission` fields on static classes ending with `Permissions`. Register via `.AddPermissions(assembly)` which also auto-discovers `IDefaultGrantPolicy` implementations via Scrutor.
 
-**Error messages**: The message of a `DomainException` is what the user reads, so write it for them, without ids, permission names or other internal words. It uses the words of the pages: "customer", "staff member" (who provides the service), "team member" (everyone in the company). An exception that needs such details in the log keeps them in `Message` and overrides `UserMessage`, which is what the API answers (`NotFoundException`, `MissingPermissionException`). Refused requests (400, 404, 409) are logged at `Debug`, which is on only in Development. There, the answer to an unexpected error (500) also contains the exception.
+**Error messages**: The message of a `DomainException` is what the user reads, so write it for them, without ids, permission names or other internal words. It uses the words of the pages: "customer", "staff member" (who provides the service), "team member" (everyone in the company). An exception that needs such details in the log keeps them in `Message` and overrides `UserMessage`, which is what the API answers (`NotFoundException`, `MissingPermissionException`). Refused requests (400, 404, 409) are logged at `Debug`, which is on only in Development. There, the answer to an unexpected error (500) also contains the exception, and the frontend shows it in the error dock at the bottom of the page (`components/dev-tools`).
 
 **Error codes**: An error that a caller reacts to in particular gets an `ErrorCode`: `throw new ConflictException("…", code: InvitationErrorCodes.EmployeeAlreadyExists)`. Declare it as a `public static readonly ErrorCode` field on a static class ending with `ErrorCodes`, next to the feature that throws it. `.AddErrorCodes(assembly)` in the module's registration finds the codes and puts them on the `ErrorCode` list in the API contract, so a new code needs `/regenerate-api`.
 

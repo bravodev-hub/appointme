@@ -1,7 +1,6 @@
-import { errorMessage, isUnauthorized } from './api-error';
+import { errorMessage, isServerError, isUnauthorized } from './api-error';
 import { toast } from '@/components/ui/toast';
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 
 declare module '@tanstack/react-query' {
     interface Register {
@@ -11,14 +10,6 @@ declare module '@tanstack/react-query' {
         };
     }
 }
-
-const isServerError = (error: unknown): boolean => {
-    if (!isAxiosError(error)) {
-        return true;
-    }
-    const status = error.response?.status;
-    return status === undefined || status >= 500;
-};
 
 const showErrorToast = (error: unknown) => {
     const message = errorMessage(error);

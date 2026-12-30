@@ -32,7 +32,8 @@ public static class CrmModule
                                 builder.MigrationsHistoryTable("__EFMigrationsHistory", CrmDbContext.DefaultSchema);
                             }
                         );
-                    }
+                    },
+                    optionsLifetime: ServiceLifetime.Singleton
                 )
                 .AddDatabaseMigration<CrmDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)

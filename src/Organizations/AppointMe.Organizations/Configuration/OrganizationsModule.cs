@@ -40,7 +40,8 @@ public static class OrganizationsModule
                                 );
                             }
                         );
-                    }
+                    },
+                    optionsLifetime: ServiceLifetime.Singleton
                 )
                 .AddDatabaseMigration<OrganizationsDbContext>()
                 .AddEndpoints(ModuleAssembly.Instance)

@@ -50,6 +50,7 @@ builder
     .AddAppointMeRateLimiting()
     .AddAppointMeJsonOptions()
     .AddAppointMeOpenApi()
+    .AddResponseCompression()
     .AddAppointMeOpenTelemetry(builder.Configuration)
     .AddAppointMeHealthChecks();
 

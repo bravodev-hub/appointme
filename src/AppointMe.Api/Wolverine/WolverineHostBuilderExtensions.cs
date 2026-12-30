@@ -50,6 +50,8 @@ public static class WolverineHostBuilderExtensions
                     options.CodeGeneration.TypeLoadMode = TypeLoadMode.Dynamic;
                 }
 
+                // Modules keep the classes behind their contracts internal, so the generated code can't create them
+                // itself and has to ask the container for them.
                 options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
                 options.Durability.MessageIdentity = MessageIdentity.IdAndDestination;

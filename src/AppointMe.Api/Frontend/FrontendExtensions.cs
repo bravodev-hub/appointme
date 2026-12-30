@@ -9,6 +9,10 @@ public static class FrontendExtensions
     {
         public IApplicationBuilder UseAppointMeFrontendFiles()
         {
+            // Over HTTPS, this compresses only static files. The answers of the API stay as they are, because the
+            // size of a compressed answer can give away what is in it.
+            app.UseResponseCompression();
+
             return app.UseStaticFiles(
                 new StaticFileOptions
                 {
